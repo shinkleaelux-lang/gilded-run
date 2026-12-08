@@ -1,0 +1,112 @@
+// Connects Gilded Run to its own server when it's hosted outside Claude:
+// shared online games over a WebSocket, a player name, and push notifications.
+(function () {
+  var KEY = 'gilded-hosted';
+  var me = {};
+  try { me = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function rnd() { return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return (b % 36).toString(36); }).join(''); }
+  if (!me.uid) me.uid = 'u_' + rnd();
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
+  keep();
+
+  var ws = null, open = false, out = [], subs = new Map(), reqs = new Map(), n = 0;
+  function send(m) { var s = JSON.stringify(m); if (open) ws.send(s); else out.push(s); }
+  function snap(id, exists, data) {
+    return { id: id, exists: !!exists, metadata: { fromCache: false }, data: function () { return data ? JSON.parse(JSON.stringify(data)) : undefined; } };
+  }
+  function connect() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = function () {
+      open = true;
+      ws.send(JSON.stringify({ t: 'hello', uid: me.uid, name: me.name || '' }));
+      ws.send(JSON.stringify({ t: 'vis', v: document.visibilityState === 'visible' }));
+      subs.forEach(function (s, sid) { ws.send(JSON.stringify(Object.assign({}, s.req, { sid: sid }))); });
+      out.splice(0).forEach(function (x) { ws.send(x); });
+    };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.t === 'snap' || m.t === 'list') {
+        var s = subs.get(m.sid); if (!s) return;
+        s.cb(m.t === 'snap' ? snap(m.id, m.exists, m.data) : { docs: m.docs.map(function (d) { return snap(d.id, true, d.data); }) });
+      } else if (m.rid && reqs.has(m.rid)) {
+        var r = reqs.get(m.rid); reqs.delete(m.rid);
+        if (m.t === 'err') r.no(new Error(m.msg)); else r.ok(m);
+      }
+    };
+    ws.onclose = function () { open = false; setTimeout(connect, 2000); };
+  }
+  function req(m) {
+    return new Promise(function (ok, no) {
+      var rid = ++n; reqs.set(rid, { ok: ok, no: no }); send(Object.assign({}, m, { rid: rid }));
+      setTimeout(function () { if (reqs.has(rid)) { reqs.delete(rid); no(new Error('timeout')); } }, 10000);
+    });
+  }
+  function listen(r, cb) {
+    var sid = ++n; subs.set(sid, { req: r, cb: cb }); send(Object.assign({}, r, { sid: sid }));
+    return function () { subs.delete(sid); send({ t: 'unsub', sid: sid }); };
+  }
+  var db = {
+    doc: function (p) {
+      return {
+        set: function (d) { return req({ t: 'set', path: p, data: d }).then(function () {}); },
+        update: function (d) { return req({ t: 'update', path: p, data: d }).then(function () {}); },
+        delete: function () { return req({ t: 'delete', path: p }).then(function () {}); },
+        onSnapshot: function (cb) { return listen({ t: 'sub', kind: 'doc', path: p }, cb); },
+      };
+    },
+    collection: function (c) {
+      var q = { o: 'updated', d: 'desc', l: 40 };
+      q.orderBy = function (f, d) { q.o = f; q.d = d || 'asc'; return q; };
+      q.limit = function (x) { q.l = x; return q; };
+      q.onSnapshot = function (cb) { return listen({ t: 'sub', kind: 'list', coll: c, order: q.o, dir: q.d, limit: q.l }, cb); };
+      return q;
+    },
+  };
+  var user = {
+    id: function () { return Promise.resolve(me.uid); },
+    profiles: function (ids) { return req({ t: 'profiles', ids: ids }).then(function (r) { return r.map || {}; }, function () { return {}; }); },
+  };
+  window.claude = { use: function (x) { return Promise.resolve(x === 'db' ? db : x === 'user' ? user : null); } };
+
+  function b64(s) {
+    var p = '='.repeat((4 - (s.length % 4)) % 4), raw = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+  }
+  var H = (window.claudeHosted = {
+    name: function () { return me.name || ''; },
+    setName: function (v) {
+      me.name = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 18); keep();
+      send({ t: 'name', name: me.name }); window.dispatchEvent(new Event('gilded-name'));
+    },
+    pushSupported: function () { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+    pushOn: function () { return me.push === true && window.Notification && Notification.permission === 'granted'; },
+    pushHint: function () {
+      return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        ? 'To get turn alerts on iPhone or iPad, add Gilded Run to your Home Screen (Share, then Add to Home Screen) and open it from there.'
+        : 'This browser can’t show turn alerts. The game still chimes when it’s open.';
+    },
+    enablePush: function () {
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') throw new Error('denied');
+        return Promise.all([navigator.serviceWorker.ready, fetch('/vapid').then(function (r) { return r.json(); })]);
+      }).then(function (a) {
+        return a[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(a[1].key) });
+      }).then(function (sub) {
+        return req({ t: 'push-sub', sub: sub.toJSON() });
+      }).then(function () { me.push = true; keep(); });
+    },
+  });
+
+  document.addEventListener('input', function (e) { if (e.target.id === 'nick') { me.name = e.target.value; keep(); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'nick') H.setName(e.target.value); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-hosted=push]'); if (!b) return;
+    b.disabled = true; b.textContent = 'Turning on…';
+    H.enablePush().then(function () { b.textContent = 'Turn alerts are on for this device'; }, function () {
+      b.disabled = false; b.textContent = 'Alerts are blocked. Allow notifications for this site, then tap again';
+    });
+  });
+  document.addEventListener('visibilitychange', function () { send({ t: 'vis', v: document.visibilityState === 'visible' }); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+  connect();
+})();
