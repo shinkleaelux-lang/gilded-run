@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0c2e28">
 <title>Gilded Run</title>
-<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Easy, Normal and Hard computer opponents and turn alerts. Players take turns drawing numbered cards to build a score, standing to bank it before drawing a duplicate and busting, with gleaming bonus cards and animated action cards: a dealer for Encore, closing stage curtains for Curtain Call and a diamond that blooms into a shield for Charm. It is styled as a 1920s Art Deco casino deck with ivory cards, gold foil frames and sunburst rays on a jade felt table.">
+<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players take turns drawing numbered cards to build a score, standing to bank it before drawing a duplicate and busting, with gleaming bonus cards and animated action cards: a dealer for Encore, closing stage curtains for Curtain Call and a diamond that blooms into a shield for Charm. It is styled as a 1920s Art Deco casino deck with ivory cards, gold foil frames and sunburst rays on a jade felt table.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .logo{font-family:Limelight,serif;font-size:clamp(20px,5.5vw,26px);color:var(--gold);line-height:1;white-space:nowrap}
 .meta{margin-left:auto;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo,.top .sm{flex:none}
+.sm.ic{display:grid;place-items:center;width:44px;padding:0}
+.sndrow{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}
 .sm{min-height:44px;padding:0 14px;background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--gold);font-weight:600}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
 .chip{flex:none;display:flex;gap:8px;align-items:baseline;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;white-space:nowrap}
@@ -222,16 +224,16 @@ const over=()=>S.players.some(p=>p.st==='run')||!actives().length;
 /* game rules */
 function makeGame(seats){return{phase:'play',players:seats.map(x=>({bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),total:0,cards:[],mods:[],charm:null,st:'in'})),deck:buildDeck(),disc:[],cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,last:-1,res:null,drv:null}}
 function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats);startRound();VIEW='local'}
-function startRound(){S.players.forEach(p=>{p.cards=[];p.mods=[];p.charm=null;p.st='in'});S.cur=S.dealer;S.phase='play';S.tasks=[];S.pend=null;S.log=[];log(`Round ${S.round} begins. ${N(S.cur)} goes first.`)}
+function startRound(){S.players.forEach(p=>{p.cards=[];p.mods=[];p.charm=null;p.st='in'});S.cur=S.dealer;S.phase='play';S.tasks=[];S.pend=null;S.log=[];log(`Round ${S.round} begins. ${N(S.cur)} goes first.`);snd('shuffle')}
 function take(){if(!S.deck.length){S.deck=shuffle(S.disc);S.disc=[];if(S.deck.length)log('The discards are shuffled into a fresh deck.')}return S.deck.pop()||null}
 function doDraw(i){const p=S.players[i],c=take();if(!c){log('No cards left to draw.');return}S.last=c.id;
  if(c.k==='num'){
   if(p.cards.some(x=>x.v===c.v)){
-   if(p.charm){S.disc.push(c,p.charm);p.charm=null;log(`${N(i)} drew another ${c.v}. The Charm saves them.`);fx({t:'charm',msg:`The Charm shields ${N(i)} from a second ${c.v}.`})}
-   else{p.cards.push(c);p.st='bust';log(`${N(i)} drew another ${c.v} and busts.`)}
-  }else{p.cards.push(c);if(distinct(p)>=RUN){p.st='run';log(`${N(i)} completes a Gilded Run!`)}else log(`${N(i)} drew a ${c.v}.`)}
- }else if(c.k!=='act'){p.mods.push(c);log(`${N(i)} drew ${c.k==='mul'?'Double':'+'+c.v}.`)}
- else action(i,c)}
+   if(p.charm){snd('flip');S.disc.push(c,p.charm);p.charm=null;log(`${N(i)} drew another ${c.v}. The Charm saves them.`);fx({t:'charm',msg:`The Charm shields ${N(i)} from a second ${c.v}.`})}
+   else{snd('bust');p.cards.push(c);p.st='bust';log(`${N(i)} drew another ${c.v} and busts.`)}
+  }else{p.cards.push(c);snd('num',c.v);if(distinct(p)>=RUN){p.st='run';snd('run');log(`${N(i)} completes a Gilded Run!`)}else log(`${N(i)} drew a ${c.v}.`)}
+ }else if(c.k!=='act'){p.mods.push(c);snd(c.k==='mul'?'double':'bonus');log(`${N(i)} drew ${c.k==='mul'?'Double':'+'+c.v}.`)}
+ else{snd('flip');action(i,c)}}
 function action(i,c){const p=S.players[i];
  if(c.v==='charm'){if(!p.charm){p.charm=c;log(`${N(i)} keeps a Charm.`);fx({t:'charm',msg:`${N(i)} is shielded from one duplicate.`});return}
   const t=actives().filter(j=>j!==i&&!S.players[j].charm);
@@ -248,9 +250,9 @@ function run(){while(S.tasks.length&&!S.pend&&!over()){const t=S.tasks.shift();i
  let n=S.cur;do{n=(n+1)%S.players.length}while(S.players[n].st!=='in');S.cur=n}
 function score(p){if(p.st==='bust')return 0;let s=p.cards.reduce((a,c)=>a+c.v,0);if(p.mods.some(m=>m.k==='mul'))s*=2;
  s+=p.mods.filter(m=>m.k==='add').reduce((a,m)=>a+m.v,0);return s+(p.st==='run'?RUNB:0)}
-function endRound(){S.res=S.players.map(score);S.players.forEach((p,i)=>p.total+=S.res[i]);S.phase=Math.max(...S.players.map(p=>p.total))>=TARGET?'over':'end'}
+function endRound(){S.res=S.players.map(score);S.players.forEach((p,i)=>p.total+=S.res[i]);S.phase=Math.max(...S.players.map(p=>p.total))>=TARGET?'over':'end';snd(S.phase==='over'?'win':'round')}
 function nextRound(){S.players.forEach(p=>{S.disc.push(...p.cards,...p.mods);if(p.charm)S.disc.push(p.charm)});S.round++;S.dealer=(S.dealer+1)%S.players.length;startRound()}
-function stand(i){S.players[i].st='stood';log(`${N(i)} stands on ${score(S.players[i])}.`);run()}
+function stand(i){snd('stand');S.players[i].st='stood';log(`${N(i)} stands on ${score(S.players[i])}.`);run()}
 
 /* card faces */
 const P1='16,6 84,6 94,16 94,124 84,134 16,134 6,124 6,16',P2='19,10 81,10 90,19 90,121 81,130 19,130 10,121 10,19';
@@ -306,11 +308,44 @@ let botT=null,botWake=null;
 function botTick(){if(botT||fxOn||FXQ.length||!S||S.phase!=='play'||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;
  const who=S.pend?S.pend.from:S.cur;if(!S.players[who]?.bot)return;
  if(VIEW==='net'&&S.drv!==ME&&Date.now()-(ON?.data?.updated||0)<15000){clearTimeout(botWake);botWake=setTimeout(botTick,16000);return}
- botT=setTimeout(()=>{botT=null;if(fxOn||!S||S.phase!=='play'||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;LASTFX=[];
+ botT=setTimeout(()=>{botT=null;if(fxOn||!S||S.phase!=='play'||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;LASTFX=[];LASTSND=[];
   if(S.pend){const pd=S.pend;if(!S.players[pd.from].bot)return;S.pend=null;apply(pd.c,pd.from,botPick(pd));run()}
   else{const i=S.cur,p=S.players[i];if(!p.bot||p.st!=='in')return;if(botDraw(i)){S.tasks=[{p:i}];run()}else stand(i)}
   if(VIEW==='net'){S.drv=ME;push()}render()},S.pend?1000:1100)}
 
+/* sound effects: all synthesised in the browser, no audio files */
+let SOUND=true;try{SOUND=localStorage.getItem('gilded-sound')!=='off'}catch(e){}
+let MG=null,NB=null,LASTSND=[];const SQ=[];
+const snd=(n,v)=>{const o={n,v};SQ.push(o);LASTSND.push(o)};
+function ac(){if(!AC||!SOUND)return null;if(AC.state==='suspended')AC.resume().catch(()=>{});if(!MG){MG=AC.createGain();MG.gain.value=1.8;MG.connect(AC.destination)}return AC}
+function tone(f,t,d,o={}){const os=AC.createOscillator(),g=AC.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ let nd=os;if(o.lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);nd=fl}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g??.15,t+(o.a??.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);nd.connect(g).connect(MG);os.start(t);os.stop(t+d+.05)}
+function noise(t,d,o={}){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const ch=NB.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}
+ const sr=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();sr.buffer=NB;fl.type=o.type||'bandpass';fl.frequency.setValueAtTime(o.f||2000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+d);fl.Q.value=o.q||1;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g??.2,t+(o.a??.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);sr.connect(fl).connect(g).connect(MG);sr.start(t,Math.random()*.9);sr.stop(t+d+.05)}
+const note=v=>392*2**((12*Math.floor(v/5)+[0,2,4,7,9][v%5])/12);
+const bell=(f,t,d=.8,g=.12)=>{tone(f,t,d,{g});tone(f*2.01,t,d*.6,{g:g*.35});tone(f*3.02,t,d*.35,{g:g*.15})};
+const flip=t=>{noise(t,.09,{f:3200,f2:1100,q:.8,g:.3});tone(1900,t+.005,.03,{type:'triangle',g:.04})};
+const SFX={
+ num:(t,v)=>{flip(t);tone(note(+v||0),t+.04,.35,{type:'triangle',g:.09})},
+ flip:t=>flip(t),
+ bonus:t=>{flip(t);[1047,1319,1568].forEach((f,i)=>bell(f,t+.05+i*.07,.6,.08))},
+ double:t=>{flip(t);[1047,1319,1568,2093].forEach((f,i)=>bell(f,t+.05+i*.06,.7,.08))},
+ bust:t=>{flip(t);tone(233,t+.08,.22,{type:'sawtooth',to:220,lp:900,g:.12});tone(220,t+.32,.6,{type:'sawtooth',to:110,lp:700,g:.13});noise(t+.08,.3,{type:'lowpass',f:220,g:.25})},
+ stand:t=>{[0,.08,.15].forEach((d,i)=>{tone(2600+i*500,t+d,.06,{type:'triangle',g:.13});noise(t+d,.03,{f:5000,g:.14})})},
+ run:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.1,.3,{type:'triangle',g:.1}));[523,659,784,1047].forEach(f=>tone(f,t+.45,1,{type:'triangle',g:.05}));bell(2093,t+.45,1.2,.06)},
+ round:t=>{bell(880,t,.9,.1);bell(1320,t+.12,.9,.08)},
+ win:t=>{[392,523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.35,{type:'triangle',g:.1}));[523,659,784,1047,1319].forEach(f=>tone(f,t+.6,1.6,{type:'triangle',g:.04}));bell(2093,t+.6,1.6,.07)},
+ shuffle:t=>{for(let i=0;i<16;i++)noise(t+i*.022,.03,{f:2500+Math.random()*1500,g:.3,q:2})},
+ encore:t=>{SFX.shuffle(t);flip(t+.55);flip(t+1.05)},
+ curtain:t=>{noise(t,.75,{type:'lowpass',f:300,f2:1400,g:.22,a:.3});for(let i=0;i<40;i++)noise(t+.75+Math.random()*.9,.04,{f:1500+Math.random()*2500,q:3,g:.05+Math.random()*.06});noise(t+1.7,.7,{type:'lowpass',f:1400,f2:300,g:.2,a:.05})},
+ charm:t=>{for(let i=0;i<8;i++)tone(1568*2**(i/6)+Math.random()*40,t+i*.07,.35,{g:.05});[784,1175,1568].forEach(f=>bell(f,t+1,1.4,.07))},
+ turn:t=>{bell(784,t,.6,.12);bell(1175,t+.14,.6,.12)}};
+function sfx(n,v,dt=0){const a=ac();if(!a||!SFX[n])return;try{SFX[n](a.currentTime+.02+dt,v)}catch(e){}}
+function flushSnd(){SQ.splice(0).slice(-6).forEach((o,i)=>sfx(o.n,o.v,i*.16))}
+const SPK=()=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${SOUND?'<path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
+const sndBtn=()=>`<button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="${SOUND?'Turn sound off':'Turn sound on'}">${SPK()}</button>`;
 /* action animations */
 const FXQ=[];let fxOn=false,LASTFX=[];const fx=o=>{FXQ.push(o);LASTFX.push(o)};
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -336,13 +371,13 @@ function fxHtml(o){
  if(o.t==='curtain')return `<div class="fx fx-curtain"><div class="drape l"></div><div class="drape r"></div><div class="val"></div><div class="cap"><h3>Curtain Call</h3><p>${fmt(o.name)} takes a bow and banks ${+o.pts||0}.</p></div></div>`;
  if(o.t==='charm')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxCharm()}</div><div><h3>Charm</h3><p>${fmt(o.msg)}</p></div></div></div>`;
  return `<div class="fx fx-dim"><div class="col"><div class="stg enc">${DEALER}<div class="rail"><span>${fmt(o.name)}</span></div><div class="card fly" style="--x:30%;--r:-8deg;animation-delay:.55s">${face(null)}</div><div class="card fly" style="--x:52%;--r:8deg;animation-delay:1.05s">${face(null)}</div></div><div><h3>Encore</h3><p>The dealer deals ${fmt(o.name)} two cards.</p></div></div></div>`}
-function playFx(){if(fxOn||!FXQ.length)return;fxOn=true;const o=FXQ.shift(),w=document.createElement('div');w.innerHTML=fxHtml(o);const el=w.firstElementChild;document.body.appendChild(el);
- let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300}[o.t]||2000)}
+function playFx(){if(fxOn||!FXQ.length)return;fxOn=true;const o=FXQ.shift(),w=document.createElement('div');w.innerHTML=fxHtml(o);const el=w.firstElementChild;document.body.appendChild(el);sfx(o.t);
+ let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300}[o.t]||2000)}
 
 /* online play: one shared document per game */
 let AC=null,listSub=null,docSub=null;const baseTitle=document.title;
 document.addEventListener('pointerdown',()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}});
-function chime(){try{if(!AC)return;const t=AC.currentTime;[[784,0],[1175,.14]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.6);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.65)})}catch(e){}}
+function chime(){sfx('turn')}
 function toast(msg,id){document.getElementById('toast')?.remove();const el=document.createElement('div');el.id='toast';el.setAttribute('role','status');
  el.innerHTML=`<span></span>${id?`<button data-open="${esc(id)}">Open</button>`:''}<button data-x="1" aria-label="Dismiss">×</button>`;el.firstChild.textContent=msg;document.body.appendChild(el);
  el.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openGame(o.dataset.open);if(e.target.closest('button'))el.remove()});setTimeout(()=>el.remove(),9000)}
@@ -373,16 +408,16 @@ function openGame(id){if(!DB)return;docSub?.();ON={id,data:null,seq:-1};VIEW='lo
   const d=sn.data(),prevTurn=ON.data?.turn;ON.data=d;
   if(d.status==='lobby'){VIEW='lobby';ON.seq=-1;need(seatsOf(d).map(s=>s.uid));render();return}
   if(d.state&&d.seq>ON.seq){const first=ON.seq<0||VIEW!=='net';S=JSON.parse(JSON.stringify(d.state));ON.seq=d.seq;VIEW='net';
-   if(first)S.last=-1;else if(d.by!==ME)(d.fx||[]).forEach(o=>FXQ.push(o));
+   if(first)S.last=-1;else if(d.by!==ME){(d.fx||[]).forEach(o=>FXQ.push(o));(d.snd||[]).slice(-6).forEach(o=>SQ.push(o))}
    need(S.players.map(p=>p.uid));
    if(!first&&d.turn===ME&&prevTurn!==ME&&d.by!==ME)alertTurn(id,true);render()}},()=>{})}
 function leaveOnline(){docSub?.();docSub=null;ON=null;S=LS;VIEW='online';FXQ.length=0;render()}
 function push(){if(!ON||!DB)return;const st=JSON.parse(JSON.stringify(S));delete st.menu;ON.seq++;
- DB.doc('games/'+ON.id).update({state:st,seq:ON.seq,updated:Date.now(),by:ME,fx:LASTFX.slice(0,6),turn:turnOf(S),status:S.phase==='over'?'done':'play'}).catch(()=>toast("That move didn't save. Check your connection."))}
+ DB.doc('games/'+ON.id).update({state:st,seq:ON.seq,updated:Date.now(),by:ME,fx:LASTFX.slice(0,6),snd:LASTSND.slice(-6),turn:turnOf(S),status:S.phase==='over'?'done':'play'}).catch(()=>toast("That move didn't save. Check your connection."))}
 const lob=(o)=>DB.doc('games/'+ON.id).update({...o,updated:Date.now()}).catch(()=>toast("That change didn't save."));
 function setSeats(arr){const o={n:arr.length};for(let k=0;k<8;k++)o['s'+k]=arr[k]||null;return lob(o)}
 function startOnline(){const g=ON.data,seats=seatsOf(g);if(seats.length<2||seats.some(s=>!s.uid&&!s.bot))return;
- S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):''})));startRound();S.drv=ME;LASTFX=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
+ S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):''})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
 const mine=i=>VIEW!=='net'||S.players[i]?.uid===ME;
 const meIn=()=>VIEW!=='net'||S.players.some(p=>p.uid===ME);
 
@@ -406,10 +441,11 @@ function vSetup(){const fan=[{k:'num',v:7},{k:'add',v:5},null,{k:'act',v:'charm'
  <h1>Gilded Run</h1><p class="lead">A push-your-luck card game for 2 to 8 players. Draw for points, and stop before you pull a duplicate.</p>
  <div class="tabs"><button class="tab${VIEW==='setup'?' on':''}" data-a="tab-local" aria-pressed="${VIEW==='setup'}">On this device</button><button class="tab${VIEW==='online'?' on':''}" data-a="tab-online" aria-pressed="${VIEW==='online'}">Online</button></div>
  ${VIEW==='online'?vOnline():vLocal()}
+ <button class="btn ghost wide sndrow" data-a="sound" aria-pressed="${SOUND}">${SPK()} Sound effects ${SOUND?'on':'off'}</button>
  ${document.getElementById('rules').innerHTML}</div>`}
 function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="note">Opening game ${esc(ON.id)}…</p><button class="btn ghost wide" data-a="games">All games</button></div>`;
  const seats=seatsOf(g),host=g.host===ME,inn=seated(g),ready=seats.length>=2&&seats.every(s=>s.uid||s.bot);
- return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">Game ${esc(ON.id)}</div><button class="sm" data-a="games">All games</button></header>
+ return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">Game ${esc(ON.id)}</div>${sndBtn()}<button class="sm" data-a="games">All games</button></header>
  <div class="setup"><h2 class="h2">Game ${esc(ON.id)}</h2><p class="note">Friends open Gilded Run, tap Online, and join game ${esc(ON.id)}. ${host?'Set each open seat to a friend or a computer, then start.':'The host starts the game when every seat is filled.'}</p>
  <div class="names">${seats.map((s,k)=>{const nm=s.bot?'Computer '+(k+1):s.uid?(PROF[s.uid]||(s.uid===ME?'You':'Player')):'Open seat';
   const b=[];if(!s.uid&&!s.bot&&!inn)b.push(`<button class="who on" data-a="sit" data-i="${k}">Take seat</button>`);
@@ -422,7 +458,7 @@ function vPlay(){const p=S.players[S.cur],sc=score(p),net=VIEW==='net',my=mine(S
  const others=S.players.map((q,i)=>i).filter(i=>i!==S.cur||S.phase!=='play');
  const lead=S.phase==='play'?p:null;
  const tag=p.bot?'is thinking…':my?'your turn':'is playing';
- return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:'Round '+S.round+' · first to '+TARGET}</div><button class="sm" data-a="menu">Menu</button></header>
+ return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:'Round '+S.round+' · first to '+TARGET}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
  <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&S.phase==='play'?' on':''}${q.st==='bust'?' out':''}">${esc(dn(q))} <b>${q.total}</b></div>`).join('')}</nav>
  <div class="main">${lead?`<section class="stage" aria-live="polite">
   <div class="turn"><h1>${esc(dn(p))}</h1><span${p.bot?' class="think"':''}>${tag}</span></div>
@@ -446,7 +482,7 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${tally()}<div class="opts">${net?`${host?'<button class="btn" data-a="again">Play again</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
 function render(){if(S){NEW=S.last;S.last=-1}
- app.innerHTML=VIEW==='setup'||VIEW==='online'?vSetup():VIEW==='lobby'?vLobby():vPlay();save();playFx();botTick()}
+ app.innerHTML=VIEW==='setup'||VIEW==='online'?vSetup():VIEW==='lobby'?vLobby():vPlay();save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
@@ -469,16 +505,17 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='drop'){setSeats(seats.filter((s,k)=>k!==i));return}
  else if(a==='go'){startOnline();return}
  else if(a==='del'){DB.doc('games/'+ON.id).delete().catch(()=>{});leaveOnline();return}
+ else if(a==='sound'){SOUND=!SOUND;try{localStorage.setItem('gilded-sound',SOUND?'on':'off')}catch(e){}if(SOUND)sfx('bonus')}
  else if(a==='menu')S.menu=true;
  else if(a==='close')S.menu=false;
- else if(['draw','stand','pick','next'].includes(a)){LASTFX=[];
+ else if(['draw','stand','pick','next'].includes(a)){LASTFX=[];LASTSND=[];
   if(a==='draw'){if(!mine(S.cur)||S.players[S.cur].bot)return;S.tasks=[{p:S.cur}];run()}
   else if(a==='stand'){if(!mine(S.cur)||S.players[S.cur].bot)return;stand(S.cur)}
   else if(a==='pick'){const pd=S.pend;if(!pd||S.players[pd.from].bot||!mine(pd.from))return;S.pend=null;apply(pd.c,pd.from,i);run()}
   else{if(S.phase!=='end'||!meIn())return;nextRound()}
   if(VIEW==='net'){S.drv=ME;push()}}
  else if(a==='again'){S.menu=false;
-  if(VIEW==='net'){if(ON.data?.host!==ME)return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name})));startRound();S.drv=ME;LASTFX=[];push()}
+  if(VIEW==='net'){if(ON.data?.host!==ME)return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
   else{L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false)};newLocal()}}
  else if(a==='setup'){L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false)};S.menu=false;VIEW='setup'}
  render()});
