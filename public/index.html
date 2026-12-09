@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0c2e28">
 <title>Gilded Run</title>
-<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players take turns drawing numbered cards to build a score, standing to bank it before drawing a duplicate and busting, with gleaming bonus cards and animated action cards: a dealer for Encore, closing stage curtains for Curtain Call and a diamond that blooms into a shield for Charm. It is styled as a 1920s Art Deco casino deck with ivory cards, gold foil frames and sunburst rays on a jade felt table.">
+<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Art Deco player icons, Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players take turns drawing numbered cards to build a score, standing to bank it before drawing a duplicate and busting, with gleaming bonus cards and animated action cards: a dealer for Encore, closing stage curtains for Curtain Call and a diamond that blooms into a shield for Charm. It is styled as a 1920s Art Deco casino deck with ivory cards, gold foil frames and sunburst rays on a jade felt table.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,17 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .logo{font-family:Limelight,serif;font-size:clamp(20px,5.5vw,26px);color:var(--gold);line-height:1;white-space:nowrap}
 .meta{margin-left:auto;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo,.top .sm{flex:none}
+.ico{display:inline-block;width:var(--s);height:var(--s);vertical-align:middle;flex:none;margin-left:.3em;position:relative;top:-.06em}
+.ico svg{display:block;width:100%;height:100%}
+.turn h1 .ico{margin-left:.25em;top:-.1em}
+.chip .ico{margin:0 6px 0 4px;top:-1px}
+.icb{width:48px;min-width:48px;padding:0;display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:4px}
+.icb .ico{margin:0}
+.seat .ico{margin-left:8px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
+.ipick{display:grid;justify-items:center;gap:6px;padding:12px 4px 10px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:4px;color:var(--iv);font-size:14px}
+.ipick .ico{margin:0}
+.ipick.on{border:2px solid var(--gold);background:rgba(214,177,90,.16)}
 .sm.ic{display:grid;place-items:center;width:44px;padding:0}
 .sndrow{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}
 .sm{min-height:44px;padding:0 14px;background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--gold);font-weight:600}
@@ -211,7 +222,7 @@ function buildDeck(){const d=[];for(let n=0;n<=12;n++)for(let i=0;i<Math.max(1,n
 [['add',3],['add',3],['add',5],['add',5],['add',8],['mul',2]].forEach(([k,v])=>d.push({k,v}));
 ['encore','curtain','charm'].forEach(v=>{for(let i=0;i<3;i++)d.push({k:'act',v})});
 d.forEach((c,i)=>c.id=i);return shuffle(d)}
-const freshL=()=>({names:['Player 1','Player 2','Computer 3'],bots:[false,false,'normal']});
+const freshL=()=>({names:['Player 1','Player 2','Computer 3'],bots:[false,false,'normal'],icons:['tophat','coupe','martini']});
 const snap=()=>({v:2,L,S:LS,VIEW:VIEW==='local'&&LS?'local':'setup'});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}return migrate(o)}
@@ -224,8 +235,8 @@ const distinct=p=>new Set(p.cards.map(c=>c.v)).size;
 const over=()=>S.players.some(p=>p.st==='run')||!actives().length;
 
 /* game rules */
-function makeGame(seats){return{phase:'play',players:seats.map(x=>({bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),total:0,cards:[],mods:[],charm:null,st:'in'})),deck:buildDeck(),disc:[],cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,last:-1,res:null,drv:null}}
-function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats);startRound();VIEW='local'}
+function makeGame(seats){return{phase:'play',players:seats.map((x,i)=>({icon:x.icon||defIcon(i),bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),total:0,cards:[],mods:[],charm:null,st:'in'})),deck:buildDeck(),disc:[],cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,last:-1,res:null,drv:null}}
+function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i)})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats);startRound();VIEW='local'}
 function startRound(){S.players.forEach(p=>{p.cards=[];p.mods=[];p.charm=null;p.st='in'});S.cur=S.dealer;S.phase='play';S.tasks=[];S.pend=null;S.log=[];log(`Round ${S.round} begins. ${N(S.cur)} goes first.`);snd('shuffle')}
 function take(){if(!S.deck.length){S.deck=shuffle(S.disc);S.disc=[];if(S.deck.length)log('The discards are shuffled into a fresh deck.')}return S.deck.pop()||null}
 function doDraw(i){const p=S.players[i],c=take();if(!c){log('No cards left to draw.');return}S.last=c.id;
@@ -402,7 +413,7 @@ function subList(){if(listSub||!DB)return;
   listReady=true;need(LIST.flatMap(g=>seatsOf(g).map(s=>s.uid)));if(VIEW==='online')render()},()=>{})}
 const gid=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 async function createGame(){if(!DB)return;const id=gid(),now=Date.now();
- try{await DB.doc('games/'+id).set({status:'lobby',host:ME,created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal'},state:null,fx:[],by:ME,turn:null});openGame(id)}
+ try{await DB.doc('games/'+id).set({status:'lobby',host:ME,created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false,icon:MYICON},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal',icon:defIcon(2)},state:null,fx:[],by:ME,turn:null});openGame(id)}
  catch(e){toast("Couldn't create a game. You may need permission to play: ask the owner to share Gilded Run with you.")}}
 function openGame(id){if(!DB)return;docSub?.();ON={id,data:null,seq:-1};VIEW='lobby';render();
  docSub=DB.doc('games/'+id).onSnapshot(sn=>{if(!ON||ON.id!==id)return;
@@ -419,21 +430,50 @@ function push(){if(!ON||!DB)return;const st=JSON.parse(JSON.stringify(S));delete
 const lob=(o)=>DB.doc('games/'+ON.id).update({...o,updated:Date.now()}).catch(()=>toast("That change didn't save."));
 function setSeats(arr){const o={n:arr.length};for(let k=0;k<8;k++)o['s'+k]=arr[k]||null;return lob(o)}
 function startOnline(){const g=ON.data,seats=seatsOf(g);if(seats.length<2||seats.some(s=>!s.uid&&!s.bot))return;
- S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):''})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
+ S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):'',icon:s.icon||defIcon(k)})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
 const mine=i=>VIEW!=='net'||S.players[i]?.uid===ME;
 const meIn=()=>VIEW!=='net'||S.players.some(p=>p.uid===ME);
 
+/* player icons: Art Deco medallions, gold line art on jewel grounds */
+const ICONS=[['tophat','Top hat','#1f4f8a'],['coupe','Champagne','#6d3a8c'],['martini','Cocktail','#a3263a'],['sax','Saxophone','#1d6b5c'],['fan','Fan','#a8621a'],['tower','Skyline','#17130e'],['peacock','Peacock','#0f4a40'],['gem','Diamond','#1f4f8a'],['plume','Plume','#6d3a8c'],['sunrise','Sunrise','#a3263a'],['moon','Moon','#17130e'],['lotus','Lotus','#1d6b5c']];
+const defIcon=i=>ICONS[i%ICONS.length][0];
+function icoArt(id,B){const G='url(#gold)',st=(w,c=G)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+ switch(id){
+ case 'tophat':return `<path d="M17.5 10.5h13l-1.2 21.5H18.7z" fill="${G}"/><path d="M16.5 10.5h15" ${st(2.2)}/><rect x="18.3" y="25" width="11.4" height="3.2" fill="${B}"/><path d="M9.5 31.5c3 4 26 4 29 0" ${st(3)}/>`;
+ case 'coupe':return `<path d="M13 17h22c0 6-5 9.5-11 9.5S13 23 13 17z" fill="${G}"/><path d="M24 26.5V35M18 36h12" ${st(2.4)}/><circle cx="21" cy="13" r="1.3" fill="${G}"/><circle cx="26" cy="10.5" r="1.1" fill="${G}"/><circle cx="23.5" cy="7.5" r=".9" fill="${G}"/>`;
+ case 'martini':return `<path d="M27.5 8l-5.5 12" ${st(1.4)}/><path d="M12 13h24L24 26z" fill="${G}"/><circle cx="22.4" cy="17.4" r="2.3" fill="${B}" stroke="${G}" stroke-width="1"/><path d="M24 26v10M18.5 37h11" ${st(2.2)}/>`;
+ case 'sax':return `<path d="M13 10.5l3-1.5 5 3.5c1.6 1.1 2.2 2.4 2.2 4.2V30c0 4.4 3 7 6.6 6.6 3.4-.4 5.2-3.2 5.2-6.6v-5" ${st(3.4)}/><path d="M30 23.5c2-1.2 7.5-1.2 9.5 0l-2.6 4.2h-4.3z" fill="${G}"/><circle cx="23.2" cy="20" r="1.1" fill="${B}"/><circle cx="23.2" cy="24.2" r="1.1" fill="${B}"/><circle cx="23.2" cy="28.4" r="1.1" fill="${B}"/>`;
+ case 'fan':return `<path d="M24 33L9 27.5A16 16 0 0 1 39 27.5z" fill="${G}"/>${[140,120,100,80,60,40].map(a=>`<path d="M24 33L${(24+15*Math.cos(a*Math.PI/180)).toFixed(1)} ${(33-15*Math.sin(a*Math.PI/180)).toFixed(1)}" ${st(1,B)}/>`).join('')}<circle cx="24" cy="33" r="2.4" fill="${B}" stroke="${G}" stroke-width="1.4"/><path d="M24 35.5v3.5" ${st(1.6)}/>`;
+ case 'tower':return `<path d="M17 38V25h3v-6h2.5v-6L24 7l1.5 6v6H28v6h3v13z" fill="${G}"/><path d="M21.5 28v8M24 21v15M26.5 28v8" ${st(1.1,B)}/>`;
+ case 'peacock':return `${[-75,-50,-25,0,25,50,75].map(a=>`<g transform="rotate(${a} 24 31)"><path d="M24 31V18" ${st(1)}/><ellipse cx="24" cy="15.5" rx="3" ry="4" fill="${G}"/><circle cx="24" cy="16" r="1.3" fill="${B}"/></g>`).join('')}<path d="M24 38c-3 0-4.5-3-3.5-6.5s1.5-5.5 3.5-6.5c2 1 2.5 3 3.5 6.5S27 38 24 38z" fill="${G}"/>`;
+ case 'gem':return `<path d="M24 11l11 10-11 17-11-17z" fill="${G}"/><path d="M13 21h22M19 15.6l5 5.4 5-5.4M18.5 21L24 38l5.5-17" ${st(1.1,B)}/>`;
+ case 'plume':return `<path d="M31 8c-11 4-15 14-13 24l-3 6 2 1 3-6c9-2 15-12 11-25z" fill="${G}"/><path d="M29 12c-4 6-7 13-9 21M23 20l4 2M21 25l5 1.5M20 30l4.5.5" ${st(1.1,B)}/>`;
+ case 'sunrise':return `${[15,40,65,90,115,140,165].map(a=>{const c=Math.cos(a*Math.PI/180),n=Math.sin(a*Math.PI/180);return `<path d="M${(24+13*c).toFixed(1)} ${(31-13*n).toFixed(1)}L${(24+17*c).toFixed(1)} ${(31-17*n).toFixed(1)}" ${st(2)}/>`}).join('')}<path d="M13.5 31a10.5 10.5 0 0 1 21 0z" fill="${G}"/><path d="M10 34h28M14.5 37.5h19" ${st(1.8)}/>`;
+ case 'moon':return `<circle cx="23" cy="25" r="13" fill="${G}"/><circle cx="29.5" cy="20" r="11" fill="${B}"/><path d="M32 23l1.2 3.3 3.3 1.2-3.3 1.2L32 32l-1.2-3.3-3.3-1.2 3.3-1.2z" fill="${G}"/>`;
+ default:return `<path d="M24 11c5 6 5.5 14 0 22.5c-5.5-8.5-5-16.5 0-22.5z" fill="${G}"/><path d="M23 34c-8-1-13-7-12.5-14.5c6.5 1 11 6.5 12.5 14.5zM25 34c8-1 13-7 12.5-14.5c-6.5 1-11 6.5-12.5 14.5z" fill="${G}"/><path d="M24 15v16" ${st(1,B)}/><path d="M14 37.5h20" ${st(2)}/>`}}
+const ICO={};
+function ico(id,sz=24){const e=ICONS.find(x=>x[0]===id)||ICONS[0];
+ const svg=ICO[e[0]]||(ICO[e[0]]=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.6" fill="${e[2]}" stroke="url(#gold)" stroke-width="2"/><circle cx="24" cy="24" r="19.2" fill="none" stroke="url(#gold)" stroke-width=".6" opacity=".75"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M24 2.4l1.3 1.7-1.3 1.7-1.3-1.7z" fill="url(#gold)" transform="rotate(${a} 24 24)"/>`).join('')}${icoArt(e[0],e[2])}</svg>`);
+ return `<span class="ico" style="--s:${sz}px" title="${e[1]}">${svg}</span>`}
+const icoName=id=>(ICONS.find(x=>x[0]===id)||ICONS[0])[1];
+const pIco=(p,sz)=>ico(p.icon||defIcon(S.players.indexOf(p)),sz);
+const nameI=(p,sz=22)=>`${esc(dn(p))}${pIco(p,sz)}`;
+let MYICON='tophat';try{MYICON=localStorage.getItem('gilded-icon')||'tophat'}catch(e){}
+let PICK=null;
+function vPick(){if(!PICK)return '';const cur=PICK.k==='me'?MYICON:PICK.k==='local'?(L.icons[PICK.i]||defIcon(PICK.i)):(seatsOf(ON.data)[PICK.i]?.icon||defIcon(PICK.i));
+ return `<div class="scrim"><div class="dlg"><h2>Choose an icon</h2><p>${PICK.k==='local'?esc(L.names[PICK.i]||'This player'):PICK.k==='me'?'Shown after your name in online games.':'For this seat.'}</p><div class="igrid">${ICONS.map(([id,nm])=>`<button class="ipick${cur===id?' on':''}" data-a="setico" data-ic="${id}" aria-pressed="${cur===id}">${ico(id,56)}<span>${nm}</span></button>`).join('')}</div><div class="opts"><button class="btn ghost" data-a="pickclose">Cancel</button></div></div></div>`}
 /* views */
 function vLocal(){return `${LS&&LS.phase!=='over'?`<button class="btn ghost wide" data-a="resume">Resume your game (round ${LS.round})</button>`:''}
- <div class="names">${L.names.map((n,i)=>`<div class="nrow"><input id="name-${i}" data-i="${i}" value="${esc(n)}" maxlength="18" aria-label="Player ${i+1} name" autocomplete="off"><button class="who${L.bots[i]?' on':''}" data-a="bot" data-i="${i}">${seatLabel(L.bots[i])}</button>${L.names.length>2?`<button data-a="rm" data-i="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</div>`).join('')}</div>
+ <div class="names">${L.names.map((n,i)=>`<div class="nrow"><button class="icb" data-a="pickico" data-i="${i}" aria-label="Choose an icon for player ${i+1}, now ${icoName(L.icons[i]||defIcon(i))}">${ico(L.icons[i]||defIcon(i),38)}</button><input id="name-${i}" data-i="${i}" value="${esc(n)}" maxlength="18" aria-label="Player ${i+1} name" autocomplete="off"><button class="who${L.bots[i]?' on':''}" data-a="bot" data-i="${i}">${seatLabel(L.bots[i])}</button>${L.names.length>2?`<button data-a="rm" data-i="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</div>`).join('')}</div>
  <div class="sbtns">${L.names.length<8?'<button class="btn ghost" data-a="add">Add a player</button>':''}<button class="btn" data-a="start">Deal the first round</button></div>`}
 function gName(g){return seatsOf(g).map(s=>s.bot?LV[s.bot]+' CPU':s.uid?(PROF[s.uid]||(s.uid===ME?'You':'Player')):'Open seat').join(', ')}
 function gRow(g,join){const yt=g.status==='play'&&g.turn===ME;const st=g.status==='lobby'?'Waiting to start':g.status==='done'?'Finished':yt?'Your turn':'Round '+(g.state?.round||1);
  return `<div class="grow"><div class="gi"><b>Game ${esc(g.id)}</b><small>${esc(gName(g))}</small></div><span class="pill${yt?' you':''}">${st}</span><button class="sm" data-a="open" data-id="${esc(g.id)}">${join?'Join':'Open'}</button></div>`}
 function vOnline(){if(DBST!=='on')return `<p class="note">${DBST==='off'?'Online play isn’t available here. Players need to be signed in to Claude, and the owner of Gilded Run must share it with them with permission to take part.':DBST==='slow'?'Still connecting…':'Connecting…'}</p>`;
  const my=LIST.filter(g=>seated(g)),open=LIST.filter(g=>g.status==='lobby'&&!seated(g)&&seatsOf(g).some(s=>!s.uid&&!s.bot)),H=window.claudeHosted;
- return `${H?`<label class="lbl" for="nick">Your name for online games</label><div class="nrow"><input id="nick" maxlength="18" value="${esc(H.name())}" placeholder="Your name" autocomplete="nickname"></div>
- ${H.pushSupported()?`<button class="btn ghost wide" data-hosted="push" ${H.pushOn()?'disabled':''}>${H.pushOn()?'Turn alerts are on for this device':'Turn on turn alerts'}</button>`:`<p class="note">${esc(H.pushHint())}</p>`}`:''}
+ return `<label class="lbl" for="${H?'nick':'myico'}">${H?'Your name and icon for online games':'Your icon for online games'}</label><div class="nrow"><button class="icb" id="myico" data-a="pickme" aria-label="Choose your icon, now ${icoName(MYICON)}">${ico(MYICON,38)}</button>${H?`<input id="nick" maxlength="18" value="${esc(H.name())}" placeholder="Your name" autocomplete="nickname">`:`<span class="seat">${icoName(MYICON)}. Tap to change.</span>`}</div>
+ ${H?`
+ ${H.pushSupported()?`<button class="btn ghost wide" data-hosted="push" ${H.pushOn()?'disabled':''}>${H.pushOn()?'Turn alerts are on for this device':'Turn on turn alerts'}</button>`:`<p class="note">${esc(H.pushHint())}</p>`}`:'<div style="height:12px"></div>'}
  <button class="btn wide" data-a="create">Create an online game</button>
  <h3 class="h3s">Your games</h3>${my.length?`<div class="glist">${my.map(g=>gRow(g,false)).join('')}</div>`:'<p class="note">No games yet. Create one, or join an open game below.</p>'}
  <h3 class="h3s">Open to join</h3>${open.length?`<div class="glist">${open.map(g=>gRow(g,true)).join('')}</div>`:'<p class="note">No open games right now.</p>'}
@@ -442,7 +482,7 @@ function vSetup(){const fan=[{k:'num',v:7},{k:'add',v:5},null,{k:'act',v:'charm'
  return `<div class="setup"><div class="fan">${fan.map((c,i)=>`<div class="card" style="transform:rotate(${(i-2)*13}deg)">${face(c)}</div>`).join('')}</div>
  <h1>Gilded Run</h1><p class="lead">A push-your-luck card game for 2 to 8 players. Draw for points, and stop before you pull a duplicate.</p>
  <div class="tabs"><button class="tab${VIEW==='setup'?' on':''}" data-a="tab-local" aria-pressed="${VIEW==='setup'}">On this device</button><button class="tab${VIEW==='online'?' on':''}" data-a="tab-online" aria-pressed="${VIEW==='online'}">Online</button></div>
- ${VIEW==='online'?vOnline():vLocal()}
+ ${VIEW==='online'?vOnline():vLocal()}${vPick()}
  <button class="btn ghost wide sndrow" data-a="sound" aria-pressed="${SOUND}">${SPK()} Sound effects ${SOUND?'on':'off'}</button>
  ${document.getElementById('rules').innerHTML}</div>`}
 function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="note">Opening game ${esc(ON.id)}…</p><button class="btn ghost wide" data-a="games">All games</button></div>`;
@@ -454,8 +494,9 @@ function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="not
   if(host&&!s.uid)b.push(`<button class="who${s.bot?' on':''}" data-a="seat" data-i="${k}">${s.bot?LV[s.bot]+' CPU':'Friend'}</button>`);
   if(s.uid===ME&&!host)b.push(`<button class="who" data-a="unsit" data-i="${k}">Leave</button>`);
   if(host&&k>0&&seats.length>2)b.push(`<button data-a="drop" data-i="${k}" aria-label="Remove seat ${k+1}">×</button>`);
-  return `<div class="nrow"><div class="seat${s.uid||s.bot?'':' open'}"></div>${b.join('')}</div>`.replace('<div class="seat'+(s.uid||s.bot?'':' open')+'"></div>',`<div class="seat${s.uid||s.bot?'':' open'}">${esc(nm)}</div>`)}).join('')}</div>
- ${host?`<div class="sbtns">${seats.length<8?'<button class="btn ghost" data-a="addseat">Add a seat</button>':''}<button class="btn" data-a="go" ${ready?'':'disabled'}>${ready?'Deal the first round':'Waiting for every seat to fill'}</button><button class="btn ghost" data-a="del">Delete this game</button></div>`:''}</div>`}
+  const ic=s.icon||defIcon(k),canIc=s.uid===ME||(host&&s.bot);
+  return `<div class="nrow">${canIc?`<button class="icb" data-a="pickseat" data-i="${k}" aria-label="Choose the icon for seat ${k+1}">${ico(ic,38)}</button>`:''}<div class="seat${s.uid||s.bot?'':' open'}">${esc(nm)}${s.uid||s.bot?ico(ic,26):''}</div>${b.join('')}</div>`}).join('')}</div>
+ ${host?`<div class="sbtns">${seats.length<8?'<button class="btn ghost" data-a="addseat">Add a seat</button>':''}<button class="btn" data-a="go" ${ready?'':'disabled'}>${ready?'Deal the first round':'Waiting for every seat to fill'}</button><button class="btn ghost" data-a="del">Delete this game</button></div>`:''}</div>${vPick()}`}
 function focusIdx(){const P=S.players;
  if(VIEW==='net'){const m=P.findIndex(p=>p.uid===ME);return m>=0?m:S.cur}
  if(!P[S.cur].bot)return S.cur;
@@ -467,9 +508,9 @@ function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=scor
  const others=S.players.map((q,i)=>i).filter(i=>i!==fi);
  const tag=!play?ST[p.st]:fi===S.cur?(cp.bot?'is thinking…':my?'your turn':'is playing'):`${p.st!=='in'?ST[p.st]+' · ':''}${cp.bot?esc(dn(cp))+' is thinking…':'waiting for '+esc(dn(cp))}`;
  return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:'Round '+S.round+' · first to '+TARGET}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
- <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&play?' on':''}${q.st==='bust'?' out':''}">${esc(dn(q))} <b>${q.total}</b></div>`).join('')}</nav>
+ <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&play?' on':''}${q.st==='bust'?' out':''}">${nameI(q,22)}<b>${q.total}</b></div>`).join('')}</nav>
  <div class="main"><section class="stage" aria-live="polite">
-  <div class="turn"><h1>${esc(dn(p))}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
+  <div class="turn"><h1>${nameI(p,48)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
   <div class="stats"><div><b>${sc}</b>this round</div><div><b>${distinct(p)}/${RUN}</b>toward a Gilded Run</div>${p.charm?'<div><b>✦</b>Charm held</div>':''}</div>
   <div class="hand">${spread(p)||`<p class="empty">${my?'No cards yet. Draw to begin.':'No cards yet.'}</p>`}</div>
   <div class="controls"><div class="deck">${cardEl(null)}<span>${S.deck.length}</span></div>
@@ -477,14 +518,14 @@ function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=scor
    <button class="btn ghost" data-a="stand" ${p.cards.length+p.mods.length&&my?'':'disabled'}>Stand on ${sc}</button></div>
   <ol class="log">${S.log.map(l=>`<li>${fmt(l)}</li>`).join('')}</ol></section>
  <section class="others"><h2>At the table</h2><div class="orows">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
-  return `<div class="row${now?' now':''}"><div class="hd"><span class="nm">${esc(dn(q))}</span>${now?`<span class="pill you${q.bot?' think':''}">${q.bot?'Thinking…':'Their turn'}</span>`:`<span class="pill ${q.st}">${ST[q.st]}</span>`}${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}</span></div>${q.cards.length+q.mods.length||q.charm?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</div></section></div>
+  return `<div class="row${now?' now':''}"><div class="hd"><span class="nm">${nameI(q,30)}</span>${now?`<span class="pill you${q.bot?' think':''}">${q.bot?'Thinking…':'Their turn'}</span>`:`<span class="pill ${q.st}">${ST[q.st]}</span>`}${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}</span></div>${q.cards.length+q.mods.length||q.charm?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</div></section></div>
  ${vModal()}`}
 function tally(){const mx=Math.max(...S.players.map(p=>p.total));
- return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${esc(dn(p))}${p.st==='run'?' ✦':''}</td><td>${p.st==='bust'?'Bust':'+'+S.res[i]}</td><td>${p.total}</td></tr>`).join('')}</tbody></table>`}
+ return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${nameI(p,24)}${p.st==='run'?' ✦':''}</td><td>${p.st==='bust'?'Bust':'+'+S.res[i]}</td><td>${p.total}</td></tr>`).join('')}</tbody></table>`}
 function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
  if(S.menu)return `<div class="scrim"><div class="dlg"><h2>Paused</h2><p>Round ${S.round}, first to ${TARGET} points.</p>${document.getElementById('rules').innerHTML.replace('<details class="rules">','<details class="rules" open>')}<div class="opts"><button class="btn" data-a="close">Back to the game</button>${net?`<button class="btn ghost" data-a="games">All games</button>${host?'<button class="btn ghost" data-a="again">Restart this game</button>':''}`:'<button class="btn ghost" data-a="again">Restart with these players</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`;
  if(S.pend){const[t,d]=ACT[S.pend.c.v],f=S.players[S.pend.from],can=mine(S.pend.from)&&!f.bot;
-  return `<div class="scrim"><div class="dlg"><h2>${t}</h2><p>${esc(dn(f))} drew ${t}. ${can?d:''}</p><div class="opts">${f.bot?'<p class="think">Choosing…</p>':!can?`<p class="think">Waiting for ${esc(dn(f))} to choose…</p>`:S.pend.t.map(i=>`<button class="btn${i===S.pend.from?' ghost':''}" data-a="pick" data-i="${i}">${esc(dn(S.players[i]))}${i===S.pend.from?' (you)':''} · ${score(S.players[i])}</button>`).join('')}</div></div></div>`}
+  return `<div class="scrim"><div class="dlg"><h2>${t}</h2><p>${esc(dn(f))} drew ${t}. ${can?d:''}</p><div class="opts">${f.bot?'<p class="think">Choosing…</p>':!can?`<p class="think">Waiting for ${esc(dn(f))} to choose…</p>`:S.pend.t.map(i=>`<button class="btn${i===S.pend.from?' ghost':''}" data-a="pick" data-i="${i}">${nameI(S.players[i],26)}${i===S.pend.from?' (you)':''} · ${score(S.players[i])}</button>`).join('')}</div></div></div>`}
  if(S.phase==='end')return `<div class="scrim"><div class="dlg"><h2>Round ${S.round} tally</h2><p>${fmt(S.log[0]||'')}</p>${tally()}<div class="opts">${meIn()?`<button class="btn" data-a="next">Deal round ${S.round+1}</button>`:''}${net?'<button class="btn ghost" data-a="games">All games</button>':''}</div></div></div>`;
  if(S.phase==='over'){const mx=Math.max(...S.players.map(p=>p.total)),w=S.players.filter(p=>p.total===mx).map(p=>esc(dn(p)));
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${tally()}<div class="opts">${net?`${host?'<button class="btn" data-a="again">Play again</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
@@ -506,14 +547,23 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='create'){createGame();return}
  else if(a==='open'){openGame(b.dataset.id);return}
  else if(a==='games'){leaveOnline();return}
- else if(a==='sit'){if(!seats[i]||seats[i].uid||seated(g))return;lob({['s'+i]:{uid:ME,bot:false}});return}
+ else if(a==='sit'){if(!seats[i]||seats[i].uid||seated(g))return;lob({['s'+i]:{uid:ME,bot:false,icon:MYICON}});return}
  else if(a==='unsit'){lob({['s'+i]:{uid:null,bot:false}});return}
- else if(a==='seat'){const s=seats[i];if(s.uid)return;const cy=[false,'easy','normal','hard'];lob({['s'+i]:{uid:null,bot:cy[(cy.indexOf(s.bot||false)+1)%4]}});return}
+ else if(a==='seat'){const s=seats[i];if(s.uid)return;const cy=[false,'easy','normal','hard'];lob({['s'+i]:{uid:null,bot:cy[(cy.indexOf(s.bot||false)+1)%4],icon:s.icon||defIcon(i)}});return}
  else if(a==='addseat'){setSeats([...seats,{uid:null,bot:false}]);return}
  else if(a==='drop'){setSeats(seats.filter((s,k)=>k!==i));return}
  else if(a==='go'){startOnline();return}
  else if(a==='del'){DB.doc('games/'+ON.id).delete().catch(()=>{});leaveOnline();return}
  else if(a==='sound'){SOUND=!SOUND;try{localStorage.setItem('gilded-sound',SOUND?'on':'off')}catch(e){}if(SOUND)sfx('bonus')}
+ else if(a==='pickico')PICK={k:'local',i};
+ else if(a==='pickme')PICK={k:'me'};
+ else if(a==='pickseat'){if(seats[i])PICK={k:'seat',i}}
+ else if(a==='pickclose')PICK=null;
+ else if(a==='setico'){const id=b.dataset.ic;if(!ICONS.some(x=>x[0]===id))return;
+  if(PICK?.k==='local')L.icons[PICK.i]=id;
+  else if(PICK?.k==='me'){MYICON=id;try{localStorage.setItem('gilded-icon',id)}catch(e){}const k=seats.findIndex(x=>x.uid===ME);if(ON&&VIEW==='lobby'&&k>=0)lob({['s'+k]:{...seats[k],icon:id}})}
+  else if(PICK?.k==='seat'&&seats[PICK.i]){const sk=seats[PICK.i];if(sk.uid===ME){MYICON=id;try{localStorage.setItem('gilded-icon',id)}catch(e){}}lob({['s'+PICK.i]:{...sk,icon:id}})}
+  PICK=null}
  else if(a==='menu')S.menu=true;
  else if(a==='close')S.menu=false;
  else if(['draw','stand','pick','next'].includes(a)){LASTFX=[];LASTSND=[];
@@ -523,12 +573,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   else{if(S.phase!=='end'||!meIn())return;nextRound()}
   if(VIEW==='net'){S.drv=ME;push()}}
  else if(a==='again'){S.menu=false;
-  if(VIEW==='net'){if(ON.data?.host!==ME)return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
-  else{L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false)};newLocal()}}
- else if(a==='setup'){L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false)};S.menu=false;VIEW='setup'}
+  if(VIEW==='net'){if(ON.data?.host!==ME)return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name,icon:p.icon})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
+  else{L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i))};newLocal()}}
+ else if(a==='setup'){L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i))};S.menu=false;VIEW='setup'}
  render()});
 function start(d){const o=(d&&d.v===2?d:migrate(d&&d.players?d:null))||load()||{v:2,L:null,S:null,VIEW:'setup'};
- L=o.L||freshL();L.bots=(L.bots||[]).map(b=>b===true?'normal':b||false);LS=o.S||null;if(LS){LS.menu=false;LS.players.forEach(p=>{if(p.bot===true)p.bot='normal'})}
+ L=o.L||freshL();L.icons=L.names.map((n,i)=>(L.icons||[])[i]||defIcon(i));L.bots=(L.bots||[]).map(b=>b===true?'normal':b||false);LS=o.S||null;if(LS){LS.menu=false;LS.players.forEach(p=>{if(p.bot===true)p.bot='normal'})}
  VIEW=o.VIEW==='local'&&LS?'local':'setup';S=VIEW==='local'?LS:null;render()}
 window.claude?.hot?.snapshot?.(()=>snap());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
