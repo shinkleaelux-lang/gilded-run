@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .chip.on b{color:var(--ink)}
 .chip.out{opacity:.5}
 .main{display:grid;gap:18px}
-@media(min-width:860px){.main{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}}
+
 .stage{padding:clamp(16px,3vw,28px);border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:4px;box-shadow:inset 0 0 0 5px rgba(0,0,0,.15),inset 0 0 0 6px rgba(214,177,90,.18)}
 .turn{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .turn h1{font-family:Limelight,serif;font-weight:400;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;text-wrap:balance}
@@ -106,7 +106,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .log li{opacity:.6}
 .log li:first-child{opacity:1}
 .others h2{font-family:Limelight,serif;font-weight:400;font-size:24px;color:var(--gold);margin:0 0 4px}
-.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row{padding:14px 0;border-bottom:1px solid var(--line)}
+.row.now{border-left:3px solid var(--gold);padding-left:12px;background:linear-gradient(90deg,rgba(214,177,90,.1),transparent 70%)}
+@media(min-width:860px){.orows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}}
 .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .nm{font-weight:700;font-size:17px}
 .pts{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
@@ -115,7 +117,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .pill.bust{background:var(--ruby);border-color:var(--ruby)}
 .pill.stood{color:var(--gold);border-color:var(--gold)}
 .pill.run{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-.mini{--cw:42px;display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mini{--cw:clamp(54px,13vw,80px);display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mini .card{box-shadow:none}
 .scrim{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(3,14,12,.75)}
 .dlg{width:min(480px,100%);max-height:92%;overflow:auto;background:var(--felt);border:1.5px solid var(--gold);border-radius:4px;padding:24px;box-shadow:inset 0 0 0 5px var(--felt),inset 0 0 0 6px var(--line)}
@@ -454,22 +456,28 @@ function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="not
   if(host&&k>0&&seats.length>2)b.push(`<button data-a="drop" data-i="${k}" aria-label="Remove seat ${k+1}">×</button>`);
   return `<div class="nrow"><div class="seat${s.uid||s.bot?'':' open'}"></div>${b.join('')}</div>`.replace('<div class="seat'+(s.uid||s.bot?'':' open')+'"></div>',`<div class="seat${s.uid||s.bot?'':' open'}">${esc(nm)}</div>`)}).join('')}</div>
  ${host?`<div class="sbtns">${seats.length<8?'<button class="btn ghost" data-a="addseat">Add a seat</button>':''}<button class="btn" data-a="go" ${ready?'':'disabled'}>${ready?'Deal the first round':'Waiting for every seat to fill'}</button><button class="btn ghost" data-a="del">Delete this game</button></div>`:''}</div>`}
-function vPlay(){const p=S.players[S.cur],sc=score(p),net=VIEW==='net',my=mine(S.cur)&&!p.bot;
- const others=S.players.map((q,i)=>i).filter(i=>i!==S.cur||S.phase!=='play');
- const lead=S.phase==='play'?p:null;
- const tag=p.bot?'is thinking…':my?'your turn':'is playing';
+function focusIdx(){const P=S.players;
+ if(VIEW==='net'){const m=P.findIndex(p=>p.uid===ME);return m>=0?m:S.cur}
+ if(!P[S.cur].bot)return S.cur;
+ const hum=P.map((p,i)=>i).filter(i=>!P[i].bot);if(!hum.length)return S.cur;if(hum.length===1)return hum[0];
+ let n=S.cur;for(let k=0;k<P.length;k++){n=(n+1)%P.length;if(!P[n].bot&&P[n].st==='in')return n}
+ return hum[0]}
+function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=score(p),net=VIEW==='net',play=S.phase==='play';
+ const my=play&&fi===S.cur&&mine(S.cur)&&!cp.bot;
+ const others=S.players.map((q,i)=>i).filter(i=>i!==fi);
+ const tag=!play?ST[p.st]:fi===S.cur?(cp.bot?'is thinking…':my?'your turn':'is playing'):`${p.st!=='in'?ST[p.st]+' · ':''}${cp.bot?esc(dn(cp))+' is thinking…':'waiting for '+esc(dn(cp))}`;
  return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:'Round '+S.round+' · first to '+TARGET}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
- <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&S.phase==='play'?' on':''}${q.st==='bust'?' out':''}">${esc(dn(q))} <b>${q.total}</b></div>`).join('')}</nav>
- <div class="main">${lead?`<section class="stage" aria-live="polite">
-  <div class="turn"><h1>${esc(dn(p))}</h1><span${p.bot?' class="think"':''}>${tag}</span></div>
+ <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&play?' on':''}${q.st==='bust'?' out':''}">${esc(dn(q))} <b>${q.total}</b></div>`).join('')}</nav>
+ <div class="main"><section class="stage" aria-live="polite">
+  <div class="turn"><h1>${esc(dn(p))}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
   <div class="stats"><div><b>${sc}</b>this round</div><div><b>${distinct(p)}/${RUN}</b>toward a Gilded Run</div>${p.charm?'<div><b>✦</b>Charm held</div>':''}</div>
   <div class="hand">${spread(p)||`<p class="empty">${my?'No cards yet. Draw to begin.':'No cards yet.'}</p>`}</div>
   <div class="controls"><div class="deck">${cardEl(null)}<span>${S.deck.length}</span></div>
-   <button class="btn" data-a="draw" ${my?'':'disabled'}>${my||p.bot?'Draw a card':'Waiting for '+esc(dn(p))}</button>
+   <button class="btn" data-a="draw" ${my?'':'disabled'}>${my||!play?'Draw a card':esc(dn(cp))+'\u2019s turn'}</button>
    <button class="btn ghost" data-a="stand" ${p.cards.length+p.mods.length&&my?'':'disabled'}>Stand on ${sc}</button></div>
-  <ol class="log">${S.log.map(l=>`<li>${fmt(l)}</li>`).join('')}</ol></section>`:''}
- <section class="others"${lead?'':' style="grid-column:1/-1"'}><h2>At the table</h2>${others.map(i=>{const q=S.players[i];
-  return `<div class="row"><div class="hd"><span class="nm">${esc(dn(q))}</span><span class="pill ${q.st}">${ST[q.st]}</span>${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}</span></div>${q.cards.length+q.mods.length||q.charm?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</section></div>
+  <ol class="log">${S.log.map(l=>`<li>${fmt(l)}</li>`).join('')}</ol></section>
+ <section class="others"><h2>At the table</h2><div class="orows">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
+  return `<div class="row${now?' now':''}"><div class="hd"><span class="nm">${esc(dn(q))}</span>${now?`<span class="pill you${q.bot?' think':''}">${q.bot?'Thinking…':'Their turn'}</span>`:`<span class="pill ${q.st}">${ST[q.st]}</span>`}${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}</span></div>${q.cards.length+q.mods.length||q.charm?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</div></section></div>
  ${vModal()}`}
 function tally(){const mx=Math.max(...S.players.map(p=>p.total));
  return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${esc(dn(p))}${p.st==='run'?' ✦':''}</td><td>${p.st==='bust'?'Bust':'+'+S.res[i]}</td><td>${p.total}</td></tr>`).join('')}</tbody></table>`}
