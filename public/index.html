@@ -499,7 +499,7 @@ body.athome #app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:ma
 
 .lights{position:fixed;left:0;top:0;height:var(--sky);display:flex;pointer-events:none;z-index:1;overflow:visible}
 .lights svg{flex:none;height:100%;width:calc(var(--sky)*1600/360);overflow:hidden}
-.lbl{animation:lblink 14s steps(1) infinite}.lb2{animation-name:lblink2}
+.wbl{animation:lblink 14s steps(1) infinite}.wb2{animation-name:lblink2}
 @keyframes lblink{0%{opacity:0}35%{opacity:.8}80%{opacity:0}}
 @keyframes lblink2{0%{opacity:.75}45%{opacity:0}62%{opacity:.6}90%{opacity:0}}
 .lrm{fill:url(#lrg);animation:lroom 40s steps(1) infinite}
@@ -507,7 +507,7 @@ body.athome #app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:ma
 .lfig{fill:#060303}
 .lwk{animation:lwalk 18s linear infinite}
 @keyframes lwalk{0%{transform:translateX(-4px)}45%,100%{transform:translateX(16px)}}
-@media(prefers-reduced-motion:reduce){.lbl,.lrm,.lwk{animation:none}.lwk{transform:translateX(-9px)}}
+@media(prefers-reduced-motion:reduce){.wbl,.lrm,.lwk{animation:none}.lwk{transform:translateX(-9px)}}
 @media(prefers-reduced-motion:reduce){.spots i{animation:none;transform:rotate(var(--a))}}
 
 body{--sky:min(50vh,440px)}
@@ -522,6 +522,7 @@ body.athome #app{z-index:auto}
 .htitle h1{margin:4px 0 2px;font-family:Limelight,serif;font-weight:400;font-size:clamp(48px,14vw,84px);line-height:1;background:linear-gradient(#ffffff,#c9d1cd 48%,#7e8a86 52%,#eef1ec);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #000) drop-shadow(0 0 18px rgba(255,220,150,.35));letter-spacing:.03em}
 .htitle p{margin:0;font-size:15px;opacity:.9;text-shadow:2px 2px 0 #000}
 .home{justify-content:flex-start}.home .modes{margin-top:auto}
+.mkme{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.mkme .icb,.prof .icb{width:auto;min-width:0;padding:4px}.mkme small{opacity:.8}.prof .icb{flex:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -592,7 +593,7 @@ const over=()=>S.players.some(p=>p.st==='run')||!actives().length;
 
 /* game rules */
 function makeGame(seats,o={}){const sd=o.daily?{rs:hsh('gilded-daily-'+o.daily)}:null,deck=buildDeck(sd?()=>rstep(sd):undefined);return{rs:sd?sd.rs:null,deck,phase:'play',target:o.target||TARGET,rules:o.rules||null,tour:o.tour||null,daily:o.daily||null,players:seats.map((x,i)=>({icon:x.icon||defIcon(i),bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),pt:x.pt||null,cid:x.cid||null,total:0,heat:0,cards:[],mods:[],charm:null,act:null,win:false,wt:0,plays:0,st:'in'})),disc:[],win:[],gid:Math.random().toString(36).slice(2,10),cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,draft:null,last:-1,res:null,drv:null}}
-function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i),pt:!L.bots[i]&&RW.me&&n.trim()===RW.me.name?RW.me.pt:null})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats,{target:L.len==='quick'?QUICK:TARGET});startRound();VIEW='local'}
+function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i),pt:null})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats,{target:L.len==='quick'?QUICK:TARGET});startRound();VIEW='local'}
 function startRound(){S.players.forEach(p=>{if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in'});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
  if(S.daily){S.phase='play';S.draft=null;log(`Daily Deal, round ${S.round} of ${DDR}.`);snd('shuffle');return}
  const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle')}
@@ -830,7 +831,7 @@ function subList(){if(listSub||!DB)return;
   listReady=true;need(LIST.flatMap(g=>seatsOf(g).map(s=>s.uid)));if(VIEW==='online')render()},()=>{})}
 const gid=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 async function createGame(){if(!DB)return;const id=gid(),now=Date.now();
- try{await DB.doc('games/'+id).set({status:'lobby',host:ME,created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false,icon:MYICON,pt:RW.me?.pt||null},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal',icon:defIcon(2)},state:null,fx:[],by:ME,turn:null});openGame(id)}
+ try{await DB.doc('games/'+id).set({status:'lobby',host:ME,created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false,icon:MYICON,pt:null},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal',icon:defIcon(2)},state:null,fx:[],by:ME,turn:null});openGame(id)}
  catch(e){toast("Couldn't create a game. You may need permission to play: ask the owner to share Empire Run with you.")}}
 function openGame(id){if(!DB)return;docSub?.();ON={id,data:null,seq:-1};VIEW='lobby';render();
  docSub=DB.doc('games/'+id).onSnapshot(sn=>{if(!ON||ON.id!==id)return;
@@ -934,10 +935,6 @@ function vDaily(){dayRoll();const st=liveStreak(),lit=st?(st-1)%7+1:0,nx=STIP[st
 /* portraits: layered Art Deco faces for you and the people of the Empire Palace; expressions react to play */
 const SKIN=['#f1d3b8','#e2b48b','#c68e62','#9a6542','#6b4429'],HAIRC=['#17130e','#4a2e1c','#8a3b1d','#d9b45f','#c3c7cc'];
 const OUTC=['#a3263a','#1f4f8a','#1d6b5c','#6d3a8c','#a8621a','#17130e'],BGC=['#0f4a40','#3a0f17','#0f1a3a','#2a1036','#3b3220'];
-const POPT=[['skin','Skin',SKIN.map((c,i)=>i)],['face','Face',['oval','square']],['hair','Hair',['bob','waves','slick','curls','updo','bald']],['hairc','Hair colour',HAIRC.map((c,i)=>i)],
- ['hat','Hat',['none','fedora','cloche','tophat','feather','pillbox']],['beard','Moustache',['none','pencil','handlebar']],['outfit','Outfit',['tux','gown','suit','waistcoat']],['col','Colour',OUTC.map((c,i)=>i)],
- ['acc','Accessory',['none','monocle','pearls','earrings','carnation']],['lips','Lips',['natural','rouge']],['lash','Lashes',['no','yes']],['bg','Backdrop',BGC.map((c,i)=>i)]];
-const PNAME={oval:'Oval',square:'Square',bob:'Bob',waves:'Finger waves',slick:'Slicked',curls:'Curls',updo:'Updo',bald:'Bald',none:'None',fedora:'Fedora',cloche:'Cloche',tophat:'Top hat',feather:'Feather band',pillbox:'Pillbox',pencil:'Pencil',handlebar:'Handlebar',tux:'Tuxedo',gown:'Gown',suit:'Suit',waistcoat:'Waistcoat',monocle:'Monocle',pearls:'Pearls',earrings:'Earrings',carnation:'Carnation',natural:'Natural',rouge:'Rouge',no:'No',yes:'Yes'};
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=k=>Math.max(0,Math.min(255,Math.round(((n>>k)&255)*f)));return '#'+[16,8,0].map(k=>c(k).toString(16).padStart(2,'0')).join('')};
 const mix=(a,b,t)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),c=k=>Math.round(((x>>k)&255)*(1-t)+((y>>k)&255)*t);return '#'+[16,8,0].map(k=>c(k).toString(16).padStart(2,'0')).join('')};
 let PORN=0;
@@ -1101,7 +1098,7 @@ const say=t=>esc(String(t||'').replace(/\{you\}/g,RW.me?.name||'friend'));
 const rec=id=>RW.rec[id]||{w:0,l:0};
 function startTour(v,m,ok){if(!TOUR[v]||!TOUR[v].m[m]||!tOpen(v,m))return;const V=TOUR[v];
  if(!ok&&busy()&&!(LS.tour&&LS.tour.v===v&&LS.tour.m===m)&&!armed('t'+v+m))return;
- LS=S=makeGame([{name:myName(),icon:MYICON,pt:RW.me?.pt||null},...V.m[m].map(([n,ic,b,id])=>({name:n,icon:ic,bot:b,pt:CH[id].pt,cid:id}))],{target:TOURT,rules:V.rules,tour:{v,m}});startRound();VIEW='local';TALK=null}
+ LS=S=makeGame([{name:myName(),icon:MYICON,pt:null},...V.m[m].map(([n,ic,b,id])=>({name:n,icon:ic,bot:b,pt:CH[id].pt,cid:id}))],{target:TOURT,rules:V.rules,tour:{v,m}});startRound();VIEW='local';TALK=null}
 function tourResult(me){const t=S.tour,P=S.players,i=me[0],p=P[i],mx=Math.max(...P.map(q=>q.total)),win=p.total===mx;
  const second=Math.max(0,...P.filter((q,j)=>j!==i).map(q=>q.total));
  const st=win?1+((p.runs||0)>0?1:0)+(p.total-second>=50?1:0):0,prev=tStars(t.v,t.m);let g=0;
@@ -1132,7 +1129,7 @@ const doorScene=()=>({scene:'door',id:'ambrose',i:0,lines:['Evening. Invitation?
 function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  const me=RW.me;
  return `${LS&&LS.tour&&LS.phase!=='over'?`<button class="btn ghost wide" data-a="resume">Return to your table in ${esc(TOUR[LS.tour.v].name)}</button>`:''}
- <div class="prof">${porEl(me.pt,'smile',84)}<div><h3>${esc(fullName())}</h3><p>${RW.legend?'<b class="legend">Legend of the Palace</b> · ':''}${title(RW.lvl)} · ${all} of 36 stars</p>${xpBar()}</div><button class="sm" data-a="mkchar">Edit</button></div>
+ <div class="prof"><button class="icb" data-a="pickme" aria-label="Choose your icon">${ico(MYICON,72)}</button><div><h3>${esc(fullName())}</h3><p>${RW.legend?'<b class="legend">Legend of the Palace</b> · ':''}${title(RW.lvl)} · ${all} of 36 stars</p>${xpBar()}</div><button class="sm" data-a="mkchar">Edit</button></div>
  ${tower(cf,sel)}
  <section class="floor"><h3>${esc(F.name)}</h3><p class="note">${esc(F.sub)}. ${floorOpen(sel)?esc(F.rule):'Beat '+esc(CH[FLOORS[sel-1].enc[2].who[0]].name)+' to take the elevator here.'}</p>
  ${F.enc.map((e,m)=>{const ok=tOpen(sel,m),c=CH[e.who[0]],r=rec(e.who[0]),met=r.w+r.l>0;
@@ -1146,7 +1143,7 @@ function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,41
   ${Array.from({length:win},(_,k)=>`<rect x="${x0+12+k*16}" y="${y0+8}" width="8" height="12" fill="${open?'#f0a848':'#1d1210'}" opacity="${open?(.55+((k*7+v*3)%5)/12).toFixed(2):1}"/>`).join('')}
   <text x="150" y="${y0+42}" text-anchor="middle" font-family="Limelight,serif" font-size="${w<150?13:15}" fill="${open?'#d6b15a':'#5d5a50'}">${esc(F.name)}</text>
   <text x="150" y="${y0+60}" text-anchor="middle" font-size="11" fill="${open?'#f4ead4':'#5d5a50'}" font-family="Josefin Sans,sans-serif">${open?'★ '+s+' / 9':'Locked'}</text>
-  ${cur?`<g transform="translate(${x0+8} ${y1-30})"><circle cx="13" cy="13" r="14" fill="#d6b15a"/><foreignObject x="1" y="1" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="pmk">${portrait(RW.me.pt,'smile',true)}</div></foreignObject></g>`:''}
+  ${cur?`<g transform="translate(${x0+8} ${y1-30})"><circle cx="13" cy="13" r="14" fill="#d6b15a"/><foreignObject x="1" y="1" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="pmk">${ico(MYICON,24)}</div></foreignObject></g>`:''}
   ${!open?`<path d="M${150-6} ${y1-14}v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#5d5a50" stroke-width="2"/><rect x="${150-8}" y="${y1-15}" width="16" height="11" rx="2" fill="#5d5a50"/>`:''}</g>`}).join('');
  return `<svg viewBox="0 0 300 430" class="tower" role="group" aria-label="The Empire Palace. Tap a floor.">
  <g stroke="url(#gold)" fill="none" stroke-width="1.4"><path d="M150 4V40"/><path d="M128 78V58H172V78"/><path d="M136 58V46H164V58"/><path d="M143 46V38H157V46"/>${[0,1,2].map(k=>`<path d="M${120-k*0} ${78}A${30-k*7} ${30-k*7} 0 0 1 ${180} 78" opacity="${.9-k*.25}"/>`).join('')}</g>
@@ -1155,15 +1152,13 @@ function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,41
  <path d="M10 328H290" stroke="url(#gold)" stroke-width="2"/><g fill="#d6b15a" opacity=".6"><rect x="24" y="300" width="2" height="28"/><circle cx="25" cy="298" r="4"/><rect x="274" y="300" width="2" height="28"/><circle cx="275" cy="298" r="4"/></g>
  <text x="150" y="426" text-anchor="middle" font-size="10" fill="#d6b15a" opacity=".7" font-family="Josefin Sans,sans-serif" letter-spacing="2">BELOW THE STREET</text></svg>`}
 /* character creator */
-function newChar(){return{name:(L.names.find((n,i)=>!L.bots[i]&&n.trim()&&!/^Player \d+$/.test(n))||'').trim(),nick:'',pt:{skin:Math.floor(Math.random()*5),face:'oval',hair:['bob','waves','slick','curls','updo'][Math.floor(Math.random()*5)],hairc:Math.floor(Math.random()*4),hat:'none',beard:'none',outfit:['tux','gown','suit','waistcoat'][Math.floor(Math.random()*4)],col:Math.floor(Math.random()*5),acc:'none',lips:'natural',lash:'no',bg:Math.floor(Math.random()*5)},ex:'smile'}}
-function vCreate(){if(!CREATE)return '';const pt=CREATE.pt,first=!RW.me;
- const val=(k,v)=>k==='skin'?`<i class="sw2" style="background:${SKIN[v]}"></i>`:k==='hairc'?`<i class="sw2" style="background:${HAIRC[v]}"></i>`:k==='col'?`<i class="sw2" style="background:${OUTC[v]}"></i>`:k==='bg'?`<i class="sw2" style="background:${BGC[v]}"></i>`:esc(PNAME[v]||v);
- return `<div class="scrim"><div class="dlg mkd"><h2>${first?'Who are you?':'Your gambler'}</h2>${first?'<p>An invitation has arrived from the Empire Palace. Who walks through the door?</p>':''}
- <div class="mkp">${porEl(pt,CREATE.ex,150)}<div class="exr">${[['neutral','Calm'],['smile','Pleased'],['worry','Nervous'],['wince','Bust'],['grin','Triumph'],['smug','Smug']].map(([e,t])=>`<button class="sm${CREATE.ex===e?' on':''}" data-a="mkex" data-e="${e}">${t}</button>`).join('')}</div></div>
+function newChar(){return{name:(L.names.find((n,i)=>!L.bots[i]&&n.trim()&&!/^Player \d+$/.test(n))||'').trim(),nick:''}}
+function vCreate(){if(!CREATE)return '';const first=!RW.me;
+ return `<div class="scrim"><div class="dlg mkd"><h2>${first?'Who are you?':'Your name at the Palace'}</h2>${first?'<p>An invitation has arrived from the Empire Palace. Who walks through the door?</p>':''}
+ <div class="mkme"><button class="icb" data-a="pickme" aria-label="Choose your icon">${ico(MYICON,64)}</button><small>Your icon at the tables. Tap to change it.</small></div>
  <label class="lbl" for="mkname">Name</label><input id="mkname" maxlength="16" value="${esc(CREATE.name)}" placeholder="Vivian Hart" autocomplete="off">
  <label class="lbl" for="mknick">Nickname <small>(optional)</small></label><input id="mknick" maxlength="14" value="${esc(CREATE.nick)}" placeholder="Lucky" autocomplete="off">
- <div class="mko">${POPT.map(([k,t,vals])=>`<div class="mkr"><span>${t}</span><button class="sm" data-a="mkopt" data-k="${k}" data-d="-1" aria-label="Previous ${t}">‹</button><b>${val(k,pt[k])}</b><button class="sm" data-a="mkopt" data-k="${k}" data-d="1" aria-label="Next ${t}">›</button></div>`).join('')}</div>
- <div class="opts"><button class="btn" data-a="mksave">${first?'Open the invitation':'Save'}</button><button class="btn ghost" data-a="mkrand">Surprise me</button>${first?'':'<button class="btn ghost" data-a="mkx">Cancel</button>'}</div></div></div>`}
+ <div class="opts"><button class="btn" data-a="mksave">${first?'Open the invitation':'Save'}</button>${first?'':'<button class="btn ghost" data-a="mkx">Cancel</button>'}</div></div></div>`}
 /* expressions in play, and what the people at the table say */
 function exprOf(p){if(!S)return 'neutral';const sc=score(p);if(p.st==='bust')return 'wince';if(p.st==='run')return 'grin';
  if(S.phase==='over'){const mx=Math.max(...S.players.map(q=>q.total));return p.total===mx?'grin':'wince'}
@@ -1211,7 +1206,7 @@ function vShop(){if(!SHOP)return '';
  <p class="note">${RW.st.games} games played · ${RW.st.wins} won · ${RW.st.runs} Empire Runs · best round ${RW.st.best}</p>
  <div class="opts"><button class="btn" data-a="shopclose">Done</button></div></div></div>`}
 function vPick(){if(!PICK)return '';const cur=PICK.k==='me'?MYICON:PICK.k==='local'?(L.icons[PICK.i]||defIcon(PICK.i)):(seatsOf(ON.data)[PICK.i]?.icon||defIcon(PICK.i));
- return `<div class="scrim"><div class="dlg"><h2>Choose an icon</h2><p>${PICK.k==='local'?esc(L.names[PICK.i]||'This player'):PICK.k==='me'?'Shown after your name in online games.':'For this seat.'}</p><div class="igrid">${ICONS.map(([id,nm])=>`<button class="ipick${cur===id?' on':''}" data-a="setico" data-ic="${id}" aria-pressed="${cur===id}">${ico(id,56)}<span>${nm}</span></button>`).join('')}</div><div class="opts"><button class="btn ghost" data-a="pickclose">Cancel</button></div></div></div>`}
+ return `<div class="scrim"><div class="dlg"><h2>Choose an icon</h2><p>${PICK.k==='local'?esc(L.names[PICK.i]||'This player'):PICK.k==='me'?'Your icon at the tables and in online games.':'For this seat.'}</p><div class="igrid">${ICONS.map(([id,nm])=>`<button class="ipick${cur===id?' on':''}" data-a="setico" data-ic="${id}" aria-pressed="${cur===id}">${ico(id,56)}<span>${nm}</span></button>`).join('')}</div><div class="opts"><button class="btn ghost" data-a="pickclose">Cancel</button></div></div></div>`}
 /* views */
 function vLocal(){return `${LS&&LS.phase!=='over'?`<button class="btn ghost wide" data-a="resume">Resume your game (round ${LS.round})</button>`:''}
  <div class="names">${L.names.map((n,i)=>`<div class="nrow"><button class="icb" data-a="pickico" data-i="${i}" aria-label="Choose an icon for player ${i+1}, now ${icoName(L.icons[i]||defIcon(i))}">${ico(L.icons[i]||defIcon(i),38)}</button><input id="name-${i}" data-i="${i}" value="${esc(n)}" maxlength="18" aria-label="Player ${i+1} name" autocomplete="off"><button class="who${L.bots[i]?' on':''}" data-a="bot" data-i="${i}">${seatLabel(L.bots[i])}</button>${L.names.length>2?`<button data-a="rm" data-i="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</div>`).join('')}</div>
@@ -1243,7 +1238,7 @@ function cityLights(){if(LIGHTS)return LIGHTS;let sd=7;const R=()=>(sd=(sd*16807
     F.push(`<g clip-path="url(#${id})"><rect class="lrm" x="${x}" y="${y-3}" width="${w}" height="10" style="animation-duration:${(30+R()*30).toFixed(0)}s;animation-delay:${del}s"/><g transform="translate(${x} ${y+7})"><g class="lwk" style="animation-duration:${dur}s;animation-delay:${(-R()*dur).toFixed(1)}s${rev?';animation-direction:reverse':''}"><circle cx="0" cy="-6.6" r="1.4"/><path d="M-1.9 -5H1.9L2.4 0H-2.4Z"/></g></g><rect x="${x+5}" y="${y-3}" width="1" height="10"/><rect x="${x}" y="${y}" width="${w}" height=".8"/></g>`);continue}
    for(let c=0;c<cols;c++){const v=R(),x=x0+c*7;
     if(v<.05)W.push(`<rect x="${x}" y="${y}" width="3" height="3.6" opacity="${(.45+R()*.4).toFixed(2)}"/>`);
-    else if(v<.085)W.push(`<rect class="lbl${R()<.5?' lb2':''}" x="${x}" y="${y}" width="3" height="3.6" style="animation-duration:${(8+R()*16).toFixed(1)}s;animation-delay:${(-R()*24).toFixed(1)}s"/>`)}}});
+    else if(v<.085)W.push(`<rect class="wbl${R()<.5?' wb2':''}" x="${x}" y="${y}" width="3" height="3.6" style="animation-duration:${(8+R()*16).toFixed(1)}s;animation-delay:${(-R()*24).toFixed(1)}s"/>`)}}});
  const one=`<svg viewBox="0 0 1600 360" preserveAspectRatio="none"><defs><radialGradient id="lrg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#ffd38a"/><stop offset=".6" stop-color="#e39a45"/><stop offset="1" stop-color="#9a5a24"/></radialGradient>${D.join('')}</defs><g fill="#e8a040">${W.join('')}</g><g class="lfig">${F.join('')}</g></svg>`;
  return LIGHTS=one+one}
 let MURAL='',RULESO=false;
@@ -1279,7 +1274,7 @@ function vHome(){const d=ddRec(),live=LS&&LS.phase!=='over'&&!LS.daily,ddLive=LS
  <div class="hrow"><button class="sm" data-a="rewards">${GEM} ${RW.gilt} Gilt · Level ${RW.lvl}${canClaim()?'<i class="dot" aria-label="Stipend ready"></i>':''}</button><button class="sm" data-a="rules">How to play</button><button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="Sound effects ${SOUND?'on':'off'}">${SPK()}</button></div></div>`}
 const MODE={setup:'Friends &amp; Computers',tour:'The Casino',online:'Online',rewards:'Rewards'};
 function vRules(){return RULESO?`<div class="scrim"><div class="dlg"><h2>How to play</h2>${document.getElementById('rules').innerHTML.replace('<details class="rules">','<details class="rules" open>')}<div class="opts"><button class="btn" data-a="rulesx">Close</button></div></div></div>`:''}
-function vSetup(){if(VIEW==='tour'&&!RW.me&&!CREATE)CREATE=newChar();const OV=vPick()+vShop()+vBoard()+vCreate()+vTalk()+vRules();if(VIEW==='home')return vHome()+OV;const fan=[{k:'num',v:7},{k:'add',v:5},null,{k:'act',v:'charm'},{k:'num',v:12}];
+function vSetup(){if(VIEW==='tour'&&!RW.me&&!CREATE)CREATE=newChar();const OV=vShop()+vBoard()+vCreate()+vTalk()+vRules()+vPick();if(VIEW==='home')return vHome()+OV;const fan=[{k:'num',v:7},{k:'add',v:5},null,{k:'act',v:'charm'},{k:'num',v:12}];
  return `<div class="setup"><header class="mhead"><button class="sm" data-a="home" aria-label="Back to the start screen">‹ Back</button><h2>${MODE[VIEW]||''}</h2></header>
  ${VIEW==='online'?vOnline():VIEW==='tour'?(RW.me?vCasino():''):VIEW==='rewards'?vDaily():vLocal()}${OV}</div>`}
 function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="note">Opening game ${esc(ON.id)}…</p><button class="btn ghost wide" data-a="games">All games</button></div>`;
@@ -1403,18 +1398,15 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='reply'){if(TALK&&!TALK.scene)TALK.reply=i}
  else if(a==='sit-in'){if(TALK&&!TALK.scene)startTour(TALK.v,TALK.m)}
  else if(a==='talkx'){TALK=null}
- else if(a==='mkchar'){CREATE={...RW.me,pt:{...RW.me.pt},ex:'smile'}}
- else if(a==='mkopt'){const o=POPT.find(x=>x[0]===b.dataset.k);if(!o||!CREATE)return;const vs=o[2],k=vs.indexOf(CREATE.pt[o[0]]);CREATE.pt[o[0]]=vs[(Math.max(0,k)+(+b.dataset.d)+vs.length)%vs.length]}
- else if(a==='mkex'){if(CREATE)CREATE.ex=b.dataset.e}
- else if(a==='mkrand'){if(CREATE){const n=newChar();CREATE.pt=n.pt;POPT.forEach(([k,,vs])=>{if(!['skin','hair','hairc','outfit','col','bg'].includes(k))CREATE.pt[k]=vs[Math.random()<.6?0:Math.floor(Math.random()*vs.length)]})}}
+ else if(a==='mkchar'){CREATE={name:RW.me.name,nick:RW.me.nick||''}}
  else if(a==='mksave'){if(!CREATE)return;const nm=CREATE.name.trim().slice(0,16);if(!nm){toast('Give your gambler a name first.');document.getElementById('mkname')?.focus();return}
-  const first=!RW.me;RW.me={name:nm,nick:CREATE.nick.trim().slice(0,14),pt:{...CREATE.pt}};saveRW();CREATE=null;if(first){TALK=doorScene();FSEL=0}else toast('Saved.')}
+  const first=!RW.me;RW.me={name:nm,nick:CREATE.nick.trim().slice(0,14)};saveRW();CREATE=null;if(first){TALK=doorScene();FSEL=0}else toast('Saved.')}
  else if(a==='mkx'){CREATE=null}
  else if((a==='create'||a==='sit')&&window.claudeHosted&&!window.claudeHosted.name()){toast('Add your name first, so other players know who you are.');document.getElementById('nick')?.focus();return}
  else if(a==='create'){createGame();return}
  else if(a==='open'){openGame(b.dataset.id);return}
  else if(a==='games'){leaveOnline();return}
- else if(a==='sit'){if(!seats[i]||seats[i].uid||seated(g))return;lob({['s'+i]:{uid:ME,bot:false,icon:MYICON,pt:RW.me?.pt||null}});return}
+ else if(a==='sit'){if(!seats[i]||seats[i].uid||seated(g))return;lob({['s'+i]:{uid:ME,bot:false,icon:MYICON,pt:null}});return}
  else if(a==='unsit'){lob({['s'+i]:{uid:null,bot:false}});return}
  else if(a==='seat'){const s=seats[i];if(s.uid)return;const cy=[false,'easy','normal','hard'];lob({['s'+i]:{uid:null,bot:cy[(cy.indexOf(s.bot||false)+1)%4],icon:s.icon||defIcon(i)}});return}
  else if(a==='addseat'){setSeats([...seats,{uid:null,bot:false}]);return}
