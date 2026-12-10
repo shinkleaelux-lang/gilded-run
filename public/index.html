@@ -534,6 +534,29 @@ body.athome #app{z-index:auto}
 .stamp.bust{border-color:var(--ruby);color:#ff6a55;transform:translate(-50%,-50%) rotate(5deg)}.stamp.bust b{text-transform:uppercase;letter-spacing:.12em}
 @media(prefers-reduced-motion:reduce){.hand .card{transition:none}}
 .scrim.late{animation:late .35s ease-out both}@keyframes late{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+/* 3D cards: thickness, contact shadow, curvature light, gloss that follows tilt */
+.play .hand{perspective:700px;perspective-origin:50% 30%}
+.play .card{position:relative;transform-style:preserve-3d;
+ box-shadow:0.35px 1px 0 #f1e5c6,0.70px 2px 0 #e3d1a6,1.05px 3px 0 #d8be85,1.40px 4px 0 #e6c463,1.75px 5px 0 #c99a3c,2.10px 6px 0 #a27529,2.45px 7px 0 #7c5a23,1px 8px 0 #3d2a12,0 18px 20px -6px rgba(0,0,0,.78),0 5px 9px rgba(0,0,0,.48)!important;
+ transform:rotateX(var(--rx,7deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.play .hand .card:nth-child(odd){--ry:-5deg}
+.play .hand .card:nth-child(even){--ry:5deg}
+.play .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:
+  linear-gradient(calc(115deg + var(--ga,0deg)),transparent 30%,rgba(255,250,230,.42) 44%,rgba(255,250,230,.08) 52%,transparent 62%) calc(var(--gx,50%)) 0/250% 100% no-repeat,
+  radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.22),transparent 55%),
+  radial-gradient(140% 120% at 50% 50%,transparent 58%,rgba(40,20,0,.32));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 1px 0 0 rgba(255,255,255,.35),inset 0 -2px 3px rgba(60,30,0,.35),inset -1px 0 2px rgba(60,30,0,.2);
+ mix-blend-mode:normal}
+.play .card svg{border-radius:inherit}
+.play .deck .card{--rx:0deg;--ry:0deg}
+.play .mini .card{box-shadow:.3px 1px 0 #e6d6b0,.6px 2px 0 #e2bf5e,.9px 3px 0 #9c7330,0 5px 6px rgba(0,0,0,.6)!important;--rx:0deg;--ry:0deg}
+.play .mini .card::after{background:linear-gradient(115deg,transparent 35%,rgba(255,250,230,.4) 47%,transparent 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.play .wcards .card,.play .dc .card{--rx:4deg;--ry:0deg;box-shadow:.3px 1px 0 #efe2c2,.6px 2px 0 #dcc897,.9px 3px 0 #e2bf5e,1.2px 4px 0 #b98a34,1.5px 5px 0 #7a5824,0 11px 10px -3px rgba(0,0,0,.75)!important}
+.play .wcards .card::after{background:linear-gradient(calc(115deg + var(--ga,0deg)),transparent 35%,rgba(255,250,230,.28) 46%,transparent 58%) var(--gx,50%) 0/250% 100% no-repeat,radial-gradient(140% 120% at 50% 50%,transparent 60%,rgba(40,20,0,.25))}
+.play .hand{padding-bottom:10px;row-gap:14px;overflow:visible}
+
+@media(prefers-reduced-motion:reduce){.play .card{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -1373,6 +1396,13 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
    ${xpGain()}${tally()}<div class="opts">${nx&&tOpen(...nx)?`<button class="btn" data-a="tournext">Meet ${esc(CH[FLOORS[nx[0]].enc[nx[1]].who[0]].name)}</button>`:''}<button class="btn${nx&&tOpen(...nx)?' ghost':''}" data-a="again">Replay this table</button><button class="btn ghost" data-a="tourmenu">Back to the Palace</button></div></div></div>`}
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${xpGain()}${tally()}<div class="opts">${net?`${meIn()?'<button class="btn" data-a="again">Rematch</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
+/* tilt: light slides across the cards as the device tilts or a finger moves */
+let TILT=null;
+function tiltSet(x,y){TILT=[x,y];document.querySelectorAll('.play .hand .card,.play .wcards .card').forEach((c,i)=>{c.style.setProperty('--gx',(100-x*100).toFixed(1)+'%');c.style.setProperty('--ry',((x-.5)*18+(i%2?3:-3)).toFixed(1)+'deg');c.style.setProperty('--rx',(7-(y-.5)*10).toFixed(1)+'deg')})}
+const tiltApply=()=>{if(TILT)tiltSet(...TILT)};
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&document.querySelector('.play'))tiltSet(e.clientX/innerWidth,e.clientY/innerHeight)});
+addEventListener('deviceorientation',e=>{if(e.gamma==null||matchMedia('(prefers-reduced-motion: reduce)').matches)return;tiltSet(Math.max(0,Math.min(1,.5+e.gamma/50)),Math.max(0,Math.min(1,.5+(e.beta-45)/60)))});
+document.addEventListener('pointerdown',()=>{const D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'||!document.querySelector('.play'))return;let asked;try{asked=localStorage.getItem('gilded-tilt')}catch(e){}if(asked)return;try{localStorage.setItem('gilded-tilt','1')}catch(e){}D.requestPermission().catch(()=>{})});
 /* standing and busting land with a slam too: a Banked stamp hits the hand, or the bad card knocks the hand askew */
 let HIT=null;
 function shake(px){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelector('.play')?.animate([{transform:'none'},{transform:`translate(${-px}px,${px*.8}px)`},{transform:`translate(${px*.8}px,${-px*.6}px)`},{transform:`translate(${-px*.4}px,${px*.4}px)`},{transform:'none'}],{duration:320,easing:'ease-out'})}
@@ -1441,7 +1471,7 @@ function render(){let wr=null,sl=null,dr=null;if(S){NEW=S.last;S.last=-1;SLOW=!!
  if(NEW>=0&&S.lsrc==='draft'){const e=document.querySelector(`.dcards .dc[data-i="${S.dj}"] .card`);dr={r:e?e.getBoundingClientRect():null,p:S.dp}}S.lsrc='';
  if(S.hit){HIT=S.hit;S.hit=null}if(S.slam){sl=S.slam;S.slam=null;const fi=VIEW==='net'||VIEW==='local'?focusIdx():-1,e=sl.from===fi?document.querySelector('.actbox .card'):document.querySelector(`.row[data-p="${sl.from}"]`);sl.r=e?e.getBoundingClientRect():null;sl.held=!!(e&&e.classList.contains('card'));if(!sl.held&&sl.from===fi&&HELD&&Date.now()-HELD.t<30000){sl.r=HELD.r;sl.held=true}HELD=null}}tallyRewards();detectRx();
  const inplay=!(VIEW==='home'||VIEW==='rewards'||VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');document.body.classList.toggle('athome',VIEW==='home');document.body.classList.toggle('inplay',inplay);
- app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick()}
+ app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();tiltApply();let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
