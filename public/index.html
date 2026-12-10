@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0c2e28">
 <title>Gilded Run</title>
-<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Art Deco cards and player icons, Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players draw numbered cards or take one face-up card from the shared Window each round, draft an action card (Encore, Curtain Call or Charm) before each round with the trailing player picking first, and stand to bank points before drawing a duplicate; six different numbers make a Gilded Run worth a bonus, and the first to 250 wins. A daily stipend with a 7-day streak, three daily quests and a Boutique of unlockable table felts and card backs reward coming back each day.">
+<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Art Deco cards and player icons, Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players draw numbered cards or take one face-up card from the shared Window each round, draft an action card (Encore, Curtain Call or Charm) before each round with the trailing player picking first, and stand to bank points before drawing a duplicate; six different numbers make a Gilded Run worth a bonus, and a Heat multiplier grows with every round banked and resets on a bust. Quick games run to 100 points and full games to 275. A daily stipend with a 7-day streak, three daily quests and a Boutique of unlockable table felts and card backs reward coming back each day.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +100,28 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @keyframes fly{from{left:41%;top:42%;transform:rotate(-30deg) scale(.55);opacity:0}15%{opacity:1}}
 .toss{transform-box:fill-box;transform-origin:100% 50%;animation:toss .5s .5s 2 both}
 @keyframes toss{50%{transform:translate(-6px,-8px) rotate(10deg)}}
+.rrays{transform-origin:150px 150px;animation:rrays 2.6s linear both}
+@keyframes rrays{from{opacity:0;transform:rotate(-30deg) scale(.4)}20%{opacity:.6}to{transform:rotate(40deg) scale(1.1)}}
+.rc{transform-origin:150px 230px;animation:rc .7s cubic-bezier(.2,.8,.2,1.3) both;transform:rotate(var(--a))}
+@keyframes rc{from{opacity:0;transform:rotate(0) translateY(60px) scale(.5)}}
+.rsun{transform-origin:150px 190px;animation:gem 1.4s .9s both}
+.card.new.slow{animation-delay:.45s;animation-fill-mode:both}
+.stage{--pot:0;transition:box-shadow .6s}
+.stage.hot{box-shadow:inset 0 0 0 5px rgba(0,0,0,.15),inset 0 0 0 6px rgba(214,177,90,.18),0 0 calc(var(--pot)*46px) calc(var(--pot)*4px) rgba(214,177,90,calc(var(--pot)*.4))}
+.stage.pulse{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 0 5px rgba(0,0,0,.15),inset 0 0 0 6px rgba(214,177,90,.18),0 0 26px 2px rgba(214,177,90,.25)}12%{box-shadow:inset 0 0 0 5px rgba(0,0,0,.15),inset 0 0 0 6px rgba(214,177,90,.5),0 0 50px 6px rgba(214,177,90,.5)}}
+@media(prefers-reduced-motion:reduce){.stage.pulse{animation:none}}
+.heat{display:inline-flex;align-items:center;gap:3px}
+.heat i{width:8px;height:12px;background:var(--line);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.heat i.on{background:linear-gradient(#ffd98a,#e0733a)}
+.chip .hx{font-size:12px;color:#ffb36b;font-weight:700}
+.chip.on .hx{color:#7a2f10}
+.peek{display:block;font-size:13px;opacity:.9}
+.peek.bad{color:#ff8a9a}.peek.good{color:#9fe0b8}
+.lenrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.lenrow button{min-height:52px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);border-radius:4px;font-weight:700;font-size:15px;line-height:1.2}
+.lenrow button small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.lenrow button.on{background:var(--gold);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.glint,.fx *{animation:none!important}.glint{stroke-dasharray:none;opacity:0}}
 .empty{align-self:center;opacity:.75;font-style:italic}
 .window{margin-top:18px;padding:12px 14px 14px;border:1px dashed var(--line);border-radius:4px;background:rgba(0,0,0,.18)}
@@ -232,11 +254,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 </defs></svg>
 <div id="app"></div>
 <template id="rules"><details class="rules"><summary>How to play</summary><ul>
-<li><b>Goal.</b> Be the first to reach 250 points over several rounds.</li>
+<li><b>Goal.</b> Be the first to reach 275 points (or 100 in a quick game) over several rounds.</li>
 <li><b>Your turn.</b> Draw a card, take one from the Window, or Stand to bank what's in front of you. Turns go around the table until everyone has stood or bust.</li>
 <li><b>Numbers 0 to 12.</b> The deck holds one 0, one 1, two 2s, three 3s, up to twelve 12s. Draw a number you already hold and you bust: nothing this round.</li>
 <li><b>Gilded Run.</b> Hold 6 different numbers and the round ends at once, with +12 on top.</li>
 <li><b>Bonus cards.</b> +3, +5 and +8 add to your round. Double multiplies your numbers by two before bonuses are added.</li>
+<li><b>Heat.</b> Each round you bank raises your multiplier for the next round by ×0.1, up to ×1.5. A bust resets it. Heat multiplies your whole round score, bonuses included.</li>
 <li><b>The Window.</b> Three cards lie face up beside the deck. Once per round, on your turn, you can take one of them instead of drawing blind. The Window refills from the deck, and everyone can see what you leave behind.</li>
 <li><b>The draft.</b> Before each round, players take one action card each from a face-up offer. Whoever is furthest behind picks first.</li>
 <li><b>Encore.</b> On your turn, before you move, pick another player still in the round to draw two cards straight away.</li>
@@ -249,7 +272,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 </ul></details></template>
 <script>
 {
-const TARGET=250,RUN=6,RUNB=12,KEY='gilded-run-v1';
+const TARGET=275,QUICK=100,RUN=6,RUNB=12,KEY='gilded-run-v1',HEATMAX=5;
+const tg=()=>S&&S.target||TARGET,rb=()=>S&&S.rules&&S.rules.runb||RUNB,wn=()=>S&&S.rules&&S.rules.win||WIN,hm=p=>1+.1*(p.heat||0);
 const JEW=['#1d6b5c','#a3263a','#1f4f8a','#6d3a8c','#a8621a'];
 const IV='#f4ead4',INK='#17130e',JADE='#0f4a40';
 const ST={in:'Playing',stood:'Banked',bust:'Bust',run:'Gilded Run'};
@@ -271,9 +295,9 @@ function buildDeck(){const d=[];for(let n=0;n<=12;n++)for(let i=0;i<Math.max(1,n
 [['add',3],['add',3],['add',5],['add',5],['add',8],['mul',2]].forEach(([k,v])=>d.push({k,v}));
 d.forEach((c,i)=>c.id=i);return shuffle(d)}
 const WIN=3;
-function offer(n){const a=[];['encore','curtain','charm'].forEach(v=>{for(let i=0;i<3;i++)a.push(v)});return shuffle(a).slice(0,Math.min(9,n+1)).map((v,k)=>({k:'act',v,id:1000+(S.round%50)*20+k}))}
+function offer(n){const a=[];['encore','curtain','charm'].filter(v=>!(v==='charm'&&S.rules&&S.rules.nocharm)).forEach(v=>{for(let i=0;i<3;i++)a.push(v)});return shuffle(a).slice(0,Math.min(9,n+1)).map((v,k)=>({k:'act',v,id:1000+(S.round%50)*20+k}))}
 function draftOrder(){const n=S.players.length,d=i=>(i-S.dealer+n)%n;return S.players.map((p,i)=>i).sort((a,b)=>S.players[a].total-S.players[b].total||d(a)-d(b))}
-function refillWin(){while(S.win.length<WIN){const c=take();if(!c)break;S.win.push(c)}}
+function refillWin(){while(S.win.length<wn()){const c=take();if(!c)break;S.win.push(c)}}
 const freshL=()=>({names:['Player 1','Player 2','Computer 3'],bots:[false,false,'normal'],icons:['tophat','coupe','martini']});
 const snap=()=>({v:2,L,S:LS,VIEW:VIEW==='local'&&LS?'local':'setup'});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
@@ -287,9 +311,9 @@ const distinct=p=>new Set(p.cards.map(c=>c.v)).size;
 const over=()=>S.players.some(p=>p.st==='run')||!actives().length;
 
 /* game rules */
-function makeGame(seats){return{phase:'play',players:seats.map((x,i)=>({icon:x.icon||defIcon(i),bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),total:0,cards:[],mods:[],charm:null,act:null,win:false,wt:0,plays:0,st:'in'})),deck:buildDeck(),disc:[],win:[],gid:Math.random().toString(36).slice(2,10),cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,draft:null,last:-1,res:null,drv:null}}
-function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i)})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats);startRound();VIEW='local'}
-function startRound(){S.players.forEach(p=>{p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in'});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
+function makeGame(seats,o={}){return{phase:'play',target:o.target||TARGET,rules:o.rules||null,tour:o.tour||null,daily:o.daily||null,players:seats.map((x,i)=>({icon:x.icon||defIcon(i),bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),total:0,heat:0,cards:[],mods:[],charm:null,act:null,win:false,wt:0,plays:0,st:'in'})),deck:buildDeck(),disc:[],win:[],gid:Math.random().toString(36).slice(2,10),cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,draft:null,last:-1,res:null,drv:null}}
+function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i)})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats,{target:L.len==='quick'?QUICK:TARGET});startRound();VIEW='local'}
+function startRound(){S.players.forEach(p=>{if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in'});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
  const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle')}
 function draftPick(j){const d=S.draft,i=d.order[d.k],p=S.players[i],c=d.offer.splice(j,1)[0];if(!c)return;S.last=c.id;
  if(c.v==='charm'){p.charm=c;fx({t:'charm',msg:`${N(i)} drafts a Charm.`})}else p.act=c;log(`${N(i)} drafts ${ACT[c.v][0]}.`);snd('flip');
@@ -298,12 +322,12 @@ function upgrade(s){if(!s||s.win)return s;const keep=S;S=s;S.deck=S.deck.filter(
  S.players.forEach(p=>{p.act=null;p.win=false;p.wt=0;p.plays=0});if(S.pend)S.pend.old=true;refillWin();S=keep;return s}
 function take(){if(!S.deck.length){S.deck=shuffle(S.disc);S.disc=[];if(S.deck.length)log('The discards are shuffled into a fresh deck.')}return S.deck.pop()||null}
 function doDraw(i){const c=take();if(!c){log('No cards left to draw.');return}gain(i,c)}
-function gain(i,c,src=''){const p=S.players[i];S.last=c.id;
+function gain(i,c,src=''){const p=S.players[i];S.last=c.id;S.slow=!src&&c.k==='num'&&distinct(p)>=4;if(S.slow)snd('roll');
  if(c.k==='num'){
   if(p.cards.some(x=>x.v===c.v)){
    if(p.charm){snd('flip');S.disc.push(c,p.charm);p.charm=null;log(`${N(i)} ${src?'took':'drew'} another ${c.v}. The Charm saves them.`);fx({t:'charm',msg:`The Charm shields ${N(i)} from a second ${c.v}.`})}
    else{snd('bust');p.cards.push(c);p.st='bust';log(`${N(i)} ${src?'took':'drew'} another ${c.v} and busts.`)}
-  }else{p.cards.push(c);snd('num',c.v);if(distinct(p)>=RUN){p.st='run';snd('run');log(`${N(i)} completes a Gilded Run!`)}else log(`${N(i)} ${src?'took':'drew'} a ${c.v}${src}.`)}
+  }else{p.cards.push(c);snd('num',c.v);if(distinct(p)>=RUN){p.st='run';log(`${N(i)} completes a Gilded Run!`);fx({t:'run',name:N(i),pts:score(p)})}else{log(`${N(i)} ${src?'took':'drew'} a ${c.v}${src}.`);if(score(p)>=28&&!p.bot)snd('heart')}}
  }else{p.mods.push(c);snd(c.k==='mul'?'double':'bonus');log(`${N(i)} ${src?'took':'drew'} ${c.k==='mul'?'Double':'+'+c.v}${src}.`)}}
 function takeWin(i,k){const p=S.players[i],c=S.win[k];if(!c||p.win||p.st!=='in')return;S.win.splice(k,1);p.win=true;p.wt++;gain(i,c,' from the Window');refillWin();run()}
 const actTargets=i=>actives().filter(j=>j!==i);
@@ -320,8 +344,8 @@ function run(adv=true){while(S.tasks.length&&!S.pend&&!over()){const t=S.tasks.s
  if(!adv&&S.players[S.cur].st==='in')return;
  let n=S.cur;do{n=(n+1)%S.players.length}while(S.players[n].st!=='in');S.cur=n}
 function score(p){if(p.st==='bust')return 0;let s=p.cards.reduce((a,c)=>a+c.v,0);if(p.mods.some(m=>m.k==='mul'))s*=2;
- s+=p.mods.filter(m=>m.k==='add').reduce((a,m)=>a+m.v,0);return s+(p.st==='run'?RUNB:0)}
-function endRound(){S.res=S.players.map(score);S.players.forEach((p,i)=>p.total+=S.res[i]);S.phase=Math.max(...S.players.map(p=>p.total))>=TARGET?'over':'end';snd(S.phase==='over'?'win':'round')}
+ s+=p.mods.filter(m=>m.k==='add').reduce((a,m)=>a+m.v,0);return Math.round((s+(p.st==='run'?rb():0))*hm(p))}
+function endRound(){S.peek=S.players.map(p=>{if(p.bot||p.st!=='stood')return null;const c=take();if(!c)return null;S.disc.push(c);return{k:c.k,v:c.v,bust:c.k==='num'&&p.cards.some(x=>x.v===c.v)&&!p.charm}});S.res=S.players.map(score);S.players.forEach((p,i)=>{p.total+=S.res[i];p.nh=p.st==='bust'?0:S.res[i]>0?Math.min(HEATMAX,(p.heat||0)+1):p.heat||0});S.phase=Math.max(...S.players.map(p=>p.total))>=tg()?'over':'end';snd(S.phase==='over'?'win':'round')}
 function nextRound(){S.players.forEach(p=>{S.disc.push(...p.cards,...p.mods);if(p.charm&&p.charm.id<1000)S.disc.push(p.charm)});S.round++;S.dealer=(S.dealer+1)%S.players.length;startRound()}
 function stand(i){snd('stand');S.players[i].st='stood';log(`${N(i)} stands on ${score(S.players[i])}.`);run()}
 
@@ -344,7 +368,8 @@ function face(c,bid){
   return shell(INK,'#d6b15a',.14,`${GL}${T(50,82,32,'url(#gold)',lab)}<text x="50" y="104" font-size="9" fill="#d6b15a" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="700" letter-spacing="1">${c.k==='mul'?'DOUBLE':'BONUS'}</text>`)}
  return shell(JADE,'#d6b15a',.13,`${ICON[c.v]}<text x="50" y="106" font-size="${ACT[c.v][0].length>8?7.4:9.5}" fill="#f4ead4" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="700" letter-spacing="1">${ACT[c.v][0].toUpperCase()}</text>`)}
 let NEW=-1;
-const cardEl=(c,cls='')=>`<div class="card ${cls}${c&&c.id===NEW?' new':''}">${face(c)}</div>`;
+let SLOW=false;
+const cardEl=(c,cls='')=>`<div class="card ${cls}${c&&c.id===NEW?' new'+(SLOW?' slow':''):''}">${face(c)}</div>`;
 function spread(p,held=true){const dv=p.st==='bust'?p.cards[p.cards.length-1].v:null;
  return p.cards.map(c=>cardEl(c,c.v===dv?'dup':'')).join('')+p.mods.map(c=>cardEl(c)).join('')+(p.charm?cardEl(p.charm):'')+(held&&p.act?cardEl(p.act,'held'):'')}
 const cName=c=>c.k==='num'?String(c.v):c.k==='mul'?'Double':c.k==='add'?'+'+c.v:ACT[c.v][0];
@@ -353,15 +378,15 @@ const cName=c=>c.k==='num'?String(c.v):c.k==='mul'?'Double':c.k==='add'?'+'+c.v:
 const pool=()=>S.deck.length?S.deck:S.disc;
 const bustOdds=p=>{const pl=pool(),h=new Set(p.cards.map(c=>c.v));return pl.length?pl.filter(c=>c.k==='num'&&h.has(c.v)).length/pl.length:0};
 function botDraw(i){const p=S.players[i],sc=score(p),lv=lvl(p);if(!p.cards.length)return true;
- if(p.total+sc>=TARGET)return false;
+ if(p.total+sc>=tg())return false;
  if(lv==='easy')return sc<12+Math.random()*20;
  const lead=Math.max(0,...S.players.filter(q=>q!==p).map(q=>q.total));
  if(lv==='hard'){const pl=pool();if(!pl.length)return false;const h=new Set(p.cards.map(c=>c.v)),mul=p.mods.some(m=>m.k==='mul'),base=p.cards.reduce((a,c)=>a+c.v,0);
-  let ev=0;for(const c of pl){if(c.k==='num'){if(h.has(c.v))ev-=p.charm?0:sc;else ev+=c.v*(mul?2:1)+(h.size+1>=RUN?RUNB:0)}else if(c.k==='add')ev+=c.v;else if(c.k==='mul'&&!mul)ev+=base}
-  ev/=pl.length;const fin=Math.max(0,...S.players.filter(q=>q!==p&&q.st!=='in'&&q.st!=='bust').map(q=>q.total+score(q)));if(fin>=TARGET)return p.total+sc<=fin;let want=!p.win&&S.win.length?-1:0;if(lead-p.total>60)want-=1.5;if(lead>=TARGET-50&&lead>p.total+sc)want=Math.min(want,-3);return ev>want}
+  let ev=0;for(const c of pl){if(c.k==='num'){if(h.has(c.v))ev-=p.charm?0:sc+(p.heat||0)*8;else ev+=c.v*(mul?2:1)+(h.size+1>=RUN?rb():0)}else if(c.k==='add')ev+=c.v;else if(c.k==='mul'&&!mul)ev+=base}
+  ev/=pl.length;const fin=Math.max(0,...S.players.filter(q=>q!==p&&q.st!=='in'&&q.st!=='bust').map(q=>q.total+score(q)));if(fin>=tg())return p.total+sc<=fin;let want=!p.win&&S.win.length?-1:0;if(lead-p.total>60)want-=1.5;if(lead>=tg()-50&&lead>p.total+sc)want=Math.min(want,-3);return ev>want}
  if(p.charm)return distinct(p)<RUN&&sc<45;
  const risk=[...new Set(p.cards.map(c=>c.v))].reduce((a,v)=>a+Math.max(0,v-1),0)/90;
- let lim=.27;if(lead-p.total>50)lim+=.08;if(lead>=TARGET-40&&lead>p.total)lim+=.06;if(distinct(p)===RUN-1)lim+=.04;
+ let lim=.27-(p.heat||0)*.015;if(lead-p.total>50)lim+=.08;if(lead>=tg()-40&&lead>p.total)lim+=.06;if(distinct(p)===RUN-1)lim+=.04;
  return risk<lim&&sc<42}
 function botPick(pd){const P=S.players,me=P[pd.from],others=pd.t.filter(j=>j!==pd.from),lv=lvl(me);
  if(lv==='easy')return pd.t[Math.floor(Math.random()*pd.t.length)];
@@ -378,19 +403,19 @@ function botPick(pd){const P=S.players,me=P[pd.from],others=pd.t.filter(j=>j!==p
  return byTotal[0]??pd.from}
 /* the Window: value of each face-up card for player i (-1 = would bust or does nothing) */
 function wVal(p,c){const h=new Set(p.cards.map(x=>x.v)),mul=p.mods.some(m=>m.k==='mul');
- if(c.k==='num')return h.has(c.v)?-1:c.v*(mul?2:1)+(h.size+1>=RUN?RUNB:0)+.5;
+ if(c.k==='num')return h.has(c.v)?-1:c.v*(mul?2:1)+(h.size+1>=RUN?rb():0)+.5;
  if(c.k==='add')return c.v;return mul?-1:p.cards.reduce((a,x)=>a+x.v,0)}
 function bestWin(p){let b=-1,v=-1;S.win.forEach((c,k)=>{const x=wVal(p,c);if(x>v){v=x;b=k}});return[b,v]}
 function botWin(i,go){const p=S.players[i],lv=lvl(p);if(p.win||!S.win.length)return -1;const[b,v]=bestWin(p);if(b<0||v<=0)return -1;
  if(lv==='easy')return(!go&&Math.random()<.6)||Math.random()<.15?b:-1;
  if(!go)return b;
- if(v>=RUNB)return b;
- if(lv==='hard')return S.players.some((q,j)=>j!==i&&q.st==='in'&&!q.win&&wVal(q,S.win[b])>=RUNB)?b:-1;
+ if(v>=rb())return b;
+ if(lv==='hard')return S.players.some((q,j)=>j!==i&&q.st==='in'&&!q.win&&wVal(q,S.win[b])>=rb())?b:-1;
  return v>=11?b:-1}
 function botDraft(i){const d=S.draft,P=S.players,me=P[i],lv=lvl(me),has=v=>d.offer.findIndex(c=>c.v===v);
  if(lv==='easy')return Math.floor(Math.random()*d.offer.length);
  const lead=Math.max(...P.map(q=>q.total)),behind=lead-me.total;
- const pref=lv==='hard'?(behind>40?['curtain','charm','encore']:me.total>=TARGET-50?['charm','curtain','encore']:['charm','encore','curtain']):['charm','curtain','encore'];
+ const pref=lv==='hard'?(behind>40?['curtain','charm','encore']:me.total>=tg()-50?['charm','curtain','encore']:['charm','encore','curtain']):['charm','curtain','encore'];
  for(const v of pref){const k=has(v);if(k>=0)return k}return 0}
 function botAct(i,go){const P=S.players,me=P[i],c=me.act,lv=lvl(me);if(!c)return null;const t=actTargets(i);if(!t.length)return null;
  if(lv==='easy')return Math.random()<.3||!go?t[Math.floor(Math.random()*t.length)]:null;
@@ -440,9 +465,11 @@ const SFX={
  encore:t=>{SFX.shuffle(t);flip(t+.55);flip(t+1.05)},
  curtain:t=>{noise(t,.75,{type:'lowpass',f:300,f2:1400,g:.22,a:.3});for(let i=0;i<40;i++)noise(t+.75+Math.random()*.9,.04,{f:1500+Math.random()*2500,q:3,g:.05+Math.random()*.06});noise(t+1.7,.7,{type:'lowpass',f:1400,f2:300,g:.2,a:.05})},
  charm:t=>{for(let i=0;i<8;i++)tone(1568*2**(i/6)+Math.random()*40,t+i*.07,.35,{g:.05});[784,1175,1568].forEach(f=>bell(f,t+1,1.4,.07))},
- turn:t=>{bell(784,t,.6,.12);bell(1175,t+.14,.6,.12)}};
+ turn:t=>{bell(784,t,.6,.12);bell(1175,t+.14,.6,.12)},
+ roll:t=>{for(let i=0;i<14;i++)noise(t+i*.032,.03,{type:'bandpass',f:180+i*12,q:1.2,g:.22+i*.015});noise(t+.46,.12,{type:'lowpass',f:160,g:.4})},
+ heart:t=>{[0,.24].forEach((d,i)=>tone(62,t+.2+d,.16,{to:44,g:i?.22:.3}))}};
 function sfx(n,v,dt=0){const a=ac();if(!a||!SFX[n])return;try{SFX[n](a.currentTime+.02+dt,v)}catch(e){}}
-function flushSnd(){SQ.splice(0).slice(-6).forEach((o,i)=>sfx(o.n,o.v,i*.16))}
+function flushSnd(){let t=0;SQ.splice(0).slice(-6).forEach(o=>{sfx(o.n,o.v,t);t+=o.n==='roll'?.5:.16})}
 const SPK=()=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${SOUND?'<path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
 const sndBtn=()=>`<button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="${SOUND?'Turn sound off':'Turn sound on'}">${SPK()}</button>`;
 /* action animations */
@@ -466,12 +493,16 @@ function fxCharm(){const star=(x,y,r)=>`M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r
  return `<svg viewBox="0 0 300 300"><g class="crays" stroke="#d6b15a" stroke-width="1.5" opacity=".55">${rays}</g><circle class="flash" cx="150" cy="150" r="120" fill="url(#glow)"/>${pet}
  <g class="shield"><path d="M150 40L238 70V148C238 206 196 240 150 262C104 240 62 206 62 148V70Z" fill="#0f4a40" stroke="url(#gold)" stroke-width="6"/><path d="M150 56L224 81V148C224 198 189 227 150 246C111 227 76 198 76 148V81Z" fill="none" stroke="#f4ead4" stroke-width="1" opacity=".6"/><path d="M96 98l54-20 54 20M104 210l46 22 46-22" fill="none" stroke="url(#gold)" stroke-width="2"/></g>
  <g class="gem"><path d="M150 118l32 28-32 46-32-46z" fill="#e9fbff" stroke="url(#gold)" stroke-width="3"/><path d="M118 146h64M134 132l16 14 16-14M136 146l14 46 14-46" fill="none" stroke="#8fc7cf" stroke-width="1.5"/><path d="M150 118l-16 14-16 14 32-10z" fill="#fff" opacity=".7"/></g>${sp}</svg>`}
+function fxRun(){const rays=Array.from({length:36},(_,i)=>`<line x1="150" y1="150" x2="150" y2="0" transform="rotate(${i*10} 150 150)"/>`).join('');
+ const cards=Array.from({length:6},(_,i)=>`<g class="rc" style="animation-delay:${(.15+i*.12).toFixed(2)}s;--a:${-50+i*20}deg"><rect x="132" y="96" width="36" height="52" rx="4" fill="#f4ead4" stroke="url(#gold)" stroke-width="2"/><circle cx="150" cy="122" r="10" fill="${JEW[i%5]}"/></g>`).join('');
+ return `<svg viewBox="0 0 300 300"><g class="rrays" stroke="#d6b15a" stroke-width="2" opacity=".6">${rays}</g><circle class="flash" cx="150" cy="150" r="130" fill="url(#glow)"/>${cards}<g class="rsun"><circle cx="150" cy="190" r="38" fill="#17130e" stroke="url(#gold)" stroke-width="4"/><text x="150" y="204" text-anchor="middle" font-family="Limelight,serif" font-size="40" fill="url(#gold)">6</text></g></svg>`}
 function fxHtml(o){
+ if(o.t==='run')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxRun()}</div><div><h3>Gilded Run!</h3><p>${fmt(o.name)} collects six different numbers for ${+o.pts||0}.</p></div></div></div>`;
  if(o.t==='curtain')return `<div class="fx fx-curtain"><div class="drape l"></div><div class="drape r"></div><div class="val"></div><div class="cap"><h3>Curtain Call</h3><p>${fmt(o.name)} takes a bow and banks ${+o.pts||0}.</p></div></div>`;
  if(o.t==='charm')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxCharm()}</div><div><h3>Charm</h3><p>${fmt(o.msg)}</p></div></div></div>`;
  return `<div class="fx fx-dim"><div class="col"><div class="stg enc">${DEALER}<div class="rail"><span>${fmt(o.name)}</span></div><div class="card fly" style="--x:30%;--r:-8deg;animation-delay:.55s">${face(null)}</div><div class="card fly" style="--x:52%;--r:8deg;animation-delay:1.05s">${face(null)}</div></div><div><h3>Encore</h3><p>The dealer deals ${fmt(o.name)} two cards.</p></div></div></div>`}
 function playFx(){if(fxOn||!FXQ.length)return;fxOn=true;const o=FXQ.shift(),w=document.createElement('div');w.innerHTML=fxHtml(o);const el=w.firstElementChild;document.body.appendChild(el);sfx(o.t);
- let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300}[o.t]||2000)}
+ let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300,run:2600}[o.t]||2000)}
 
 /* online play: one shared document per game */
 let AC=null,listSub=null,docSub=null;const baseTitle=document.title;
@@ -516,7 +547,7 @@ function push(){if(!ON||!DB)return;const st=JSON.parse(JSON.stringify(S));delete
 const lob=(o)=>DB.doc('games/'+ON.id).update({...o,updated:Date.now()}).catch(()=>toast("That change didn't save."));
 function setSeats(arr){const o={n:arr.length};for(let k=0;k<8;k++)o['s'+k]=arr[k]||null;return lob(o)}
 function startOnline(){const g=ON.data,seats=seatsOf(g);if(seats.length<2||seats.some(s=>!s.uid&&!s.bot))return;
- S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):'',icon:s.icon||defIcon(k)})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
+ S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):'',icon:s.icon||defIcon(k)})),{target:g.len==='quick'?QUICK:TARGET});startRound();S.drv=ME;LASTFX=[];LASTSND=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
 const mine=i=>VIEW!=='net'||S.players[i]?.uid===ME;
 const meIn=()=>VIEW!=='net'||S.players.some(p=>p.uid===ME);
 
@@ -596,7 +627,8 @@ function vPick(){if(!PICK)return '';const cur=PICK.k==='me'?MYICON:PICK.k==='loc
 /* views */
 function vLocal(){return `${LS&&LS.phase!=='over'?`<button class="btn ghost wide" data-a="resume">Resume your game (round ${LS.round})</button>`:''}
  <div class="names">${L.names.map((n,i)=>`<div class="nrow"><button class="icb" data-a="pickico" data-i="${i}" aria-label="Choose an icon for player ${i+1}, now ${icoName(L.icons[i]||defIcon(i))}">${ico(L.icons[i]||defIcon(i),38)}</button><input id="name-${i}" data-i="${i}" value="${esc(n)}" maxlength="18" aria-label="Player ${i+1} name" autocomplete="off"><button class="who${L.bots[i]?' on':''}" data-a="bot" data-i="${i}">${seatLabel(L.bots[i])}</button>${L.names.length>2?`<button data-a="rm" data-i="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</div>`).join('')}</div>
- <div class="sbtns">${L.names.length<8?'<button class="btn ghost" data-a="add">Add a player</button>':''}<button class="btn" data-a="start">Deal the first round</button></div>`}
+ ${lenRow(L.len||'std','len')}<div class="sbtns">${L.names.length<8?'<button class="btn ghost" data-a="add">Add a player</button>':''}<button class="btn" data-a="start">Deal the first round</button></div>`}
+const lenRow=(v,a,dis)=>`<div class="lenrow" role="group" aria-label="Game length"><button class="${v==='quick'?'on':''}" data-a="${a}" data-v="quick" aria-pressed="${v==='quick'}" ${dis?'disabled':''}>Quick game<small>First to ${QUICK} · about 4 rounds</small></button><button class="${v!=='quick'?'on':''}" data-a="${a}" data-v="std" aria-pressed="${v!=='quick'}" ${dis?'disabled':''}>Full game<small>First to ${TARGET} · about 8 rounds</small></button></div>`;
 function gName(g){return seatsOf(g).map(s=>s.bot?LV[s.bot]+' CPU':s.uid?(PROF[s.uid]||(s.uid===ME?'You':'Player')):'Open seat').join(', ')}
 function gRow(g,join){const yt=g.status==='play'&&g.turn===ME;const st=g.status==='lobby'?'Waiting to start':g.status==='done'?'Finished':yt?'Your turn':'Round '+(g.state?.round||1);
  return `<div class="grow"><div class="gi"><b>Game ${esc(g.id)}</b><small>${esc(gName(g))}</small></div><span class="pill${yt?' you':''}">${st}</span><button class="sm" data-a="open" data-id="${esc(g.id)}">${join?'Join':'Open'}</button></div>`}
@@ -628,7 +660,7 @@ function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="not
   if(host&&k>0&&seats.length>2)b.push(`<button data-a="drop" data-i="${k}" aria-label="Remove seat ${k+1}">×</button>`);
   const ic=s.icon||defIcon(k),canIc=s.uid===ME||(host&&s.bot);
   return `<div class="nrow">${canIc?`<button class="icb" data-a="pickseat" data-i="${k}" aria-label="Choose the icon for seat ${k+1}">${ico(ic,38)}</button>`:''}<div class="seat${s.uid||s.bot?'':' open'}">${esc(nm)}${s.uid||s.bot?ico(ic,26):''}</div>${b.join('')}</div>`}).join('')}</div>
- ${host?`<div class="sbtns">${seats.length<8?'<button class="btn ghost" data-a="addseat">Add a seat</button>':''}<button class="btn" data-a="go" ${ready?'':'disabled'}>${ready?'Deal the first round':'Waiting for every seat to fill'}</button><button class="btn ghost" data-a="del">Delete this game</button></div>`:''}</div>${vPick()}`}
+ ${lenRow(g.len||'std','glen',!host)}${host?`<div class="sbtns">${seats.length<8?'<button class="btn ghost" data-a="addseat">Add a seat</button>':''}<button class="btn" data-a="go" ${ready?'':'disabled'}>${ready?'Deal the first round':'Waiting for every seat to fill'}</button><button class="btn ghost" data-a="del">Delete this game</button></div>`:''}</div>${vPick()}`}
 function focusIdx(){const P=S.players;
  if(VIEW==='net'){const m=P.findIndex(p=>p.uid===ME);return m>=0?m:S.cur}
  if(!P[S.cur].bot)return S.cur;
@@ -639,11 +671,11 @@ function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=scor
  const my=play&&fi===S.cur&&mine(S.cur)&&!cp.bot;
  const others=S.players.map((q,i)=>i).filter(i=>i!==fi);
  const tag=!play?ST[p.st]:fi===S.cur?(cp.bot?'is thinking…':my?'your turn':'is playing'):`${p.st!=='in'?ST[p.st]+' · ':''}${cp.bot?esc(dn(cp))+' is thinking…':'waiting for '+esc(dn(cp))}`;
- return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:'Round '+S.round+' · first to '+TARGET}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
- <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&play?' on':''}${q.st==='bust'?' out':''}">${nameI(q,22)}<b>${q.total}</b></div>`).join('')}</nav>
- <div class="main"><section class="stage" aria-live="polite">
+ return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:'Round '+S.round+' · first to '+tg()}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
+ <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&play?' on':''}${q.st==='bust'?' out':''}">${nameI(q,22)}<b>${q.total}</b>${q.heat?`<span class="hx">×${hm(q).toFixed(1)}</span>`:''}</div>`).join('')}</nav>
+ <div class="main"><section class="stage${play&&p.st==='in'&&sc>=15?' hot':''}${my&&sc>=30?' pulse':''}" style="--pot:${Math.min(1,sc/50).toFixed(2)}" aria-live="polite">
   <div class="turn"><h1>${nameI(p,48)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
-  <div class="stats"><div><b>${sc}</b>this round</div><div><b>${distinct(p)}/${RUN}</b>toward a Gilded Run</div>${p.charm?'<div><b>✦</b>Charm held</div>':''}${p.win?'<div><b>◇</b>Window used</div>':''}</div>
+  <div class="stats"><div><b>${sc}</b>this round</div><div><b>${distinct(p)}/${RUN}</b>toward a Gilded Run</div>${p.charm?'<div><b>✦</b>Charm held</div>':''}${p.win?'<div><b>◇</b>Window used</div>':''}<div title="Heat grows each round you bank and resets when you bust">${heatPips(p)}<b style="margin-left:8px">×${hm(p).toFixed(1)}</b>Heat</div></div>
   <div class="hand">${spread(p,false)||`<p class="empty">${my?'No cards yet. Draw or take from the Window to begin.':'No cards yet.'}</p>`}</div>
   ${p.act?`<div class="actrow">${cardEl(p.act,'held')}<div><b>${ACT[p.act.v][0]}</b><small>${ACT[p.act.v][1]} Play it before your move. Unplayed actions are lost when the round ends.</small><button class="btn ghost" data-a="play" ${my&&actTargets(fi).length?'':'disabled'}>Play ${ACT[p.act.v][0]}</button></div></div>`:''}
   <div class="window"><div class="wlab"><b>The Window</b><small>${p.win?'You have used your Window pick this round.':'Once per round, take one of these instead of drawing.'}</small></div><div class="wcards">${S.win.map((c,k)=>{const dup=c.k==='num'&&p.cards.some(x=>x.v===c.v),ok=my&&!p.win&&!dup;
@@ -653,12 +685,14 @@ function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=scor
    <button class="btn ghost" data-a="stand" ${p.cards.length+p.mods.length&&my?'':'disabled'}>Stand on ${sc}</button></div>
   <ol class="log">${S.log.map(l=>`<li>${fmt(l)}</li>`).join('')}</ol></section>
  <section class="others"><h2>At the table</h2><div class="orows">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
-  return `<div class="row${now?' now':''}"><div class="hd"><span class="nm">${nameI(q,30)}</span>${now?`<span class="pill you${q.bot?' think':''}">${q.bot?'Thinking…':'Their turn'}</span>`:`<span class="pill ${q.st}">${ST[q.st]}</span>`}${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}${q.win?' · Window used':''}</span></div>${q.cards.length+q.mods.length||q.charm||q.act?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</div></section></div>
+  return `<div class="row${now?' now':''}"><div class="hd"><span class="nm">${nameI(q,30)}</span>${now?`<span class="pill you${q.bot?' think':''}">${q.bot?'Thinking…':'Their turn'}</span>`:`<span class="pill ${q.st}">${ST[q.st]}</span>`}${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}${q.heat?' · heat ×'+hm(q).toFixed(1):''}${q.win?' · Window used':''}</span></div>${q.cards.length+q.mods.length||q.charm||q.act?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</div></section></div>
  ${vModal()}`}
+const heatPips=p=>`<span class="heat" aria-hidden="true">${Array.from({length:HEATMAX},(_,k)=>`<i class="${k<(p.heat||0)?'on':''}"></i>`).join('')}</span>`;
+const peekTxt=k=>{const q=S.peek&&S.peek[k];if(!q)return '';const nm=q.k==='num'?q.v:q.k==='mul'?'Double':'+'+q.v;return `<small class="peek ${q.bust?'bad':'good'}">Next card was ${nm}${q.bust?' · would have bust':' · it was safe'}</small>`};
 function tally(){const mx=Math.max(...S.players.map(p=>p.total));
- return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${nameI(p,24)}${p.st==='run'?' ✦':''}</td><td>${p.st==='bust'?'Bust':'+'+S.res[i]}</td><td>${p.total}</td></tr>`).join('')}</tbody></table>`}
+ return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Next heat</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${nameI(p,24)}${p.st==='run'?' ✦':''}${peekTxt(i)}</td><td>${p.st==='bust'?'Bust':'+'+S.res[i]}</td><td>${p.st==='bust'?'Lost':'×'+(1+.1*(p.nh??p.heat??0)).toFixed(1)}</td><td>${p.total}</td></tr>`).join('')}</tbody></table><p class="note">Heat: each banked round raises your multiplier for the next, up to ×1.5. A bust resets it.</p>`}
 function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
- if(S.menu)return `<div class="scrim"><div class="dlg"><h2>Paused</h2><p>Round ${S.round}, first to ${TARGET} points.</p>${document.getElementById('rules').innerHTML.replace('<details class="rules">','<details class="rules" open>')}<div class="opts"><button class="btn" data-a="close">Back to the game</button>${net?`<button class="btn ghost" data-a="games">All games</button>${host?'<button class="btn ghost" data-a="again">Restart this game</button>':''}`:'<button class="btn ghost" data-a="again">Restart with these players</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`;
+ if(S.menu)return `<div class="scrim"><div class="dlg"><h2>Paused</h2><p>Round ${S.round}, first to ${tg()} points.</p>${document.getElementById('rules').innerHTML.replace('<details class="rules">','<details class="rules" open>')}<div class="opts"><button class="btn" data-a="close">Back to the game</button>${net?`<button class="btn ghost" data-a="games">All games</button>${host?'<button class="btn ghost" data-a="again">Restart this game</button>':''}`:'<button class="btn ghost" data-a="again">Restart with these players</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`;
  if(S.pend){const[t,d]=ACT[S.pend.c.v],f=S.players[S.pend.from],can=mine(S.pend.from)&&!f.bot;
   return `<div class="scrim"><div class="dlg"><h2>${t}</h2><p>${esc(dn(f))} ${S.pend.play?'plays':'drew'} ${t}. ${can?d:''}</p><div class="opts">${f.bot?'<p class="think">Choosing…</p>':!can?`<p class="think">Waiting for ${esc(dn(f))} to choose…</p>`:S.pend.t.map(i=>`<button class="btn${i===S.pend.from?' ghost':''}" data-a="pick" data-i="${i}">${nameI(S.players[i],26)}${i===S.pend.from?' (you)':''} · ${score(S.players[i])}</button>`).join('')}</div></div></div>`}
  if(S.phase==='draft'){const d=S.draft,i=d.order[d.k],f=S.players[i],can=mine(i)&&!f.bot;
@@ -670,7 +704,7 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
  if(S.phase==='over'){const mx=Math.max(...S.players.map(p=>p.total)),w=S.players.filter(p=>p.total===mx).map(p=>esc(dn(p)));
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${tally()}<div class="opts">${net?`${host?'<button class="btn" data-a="again">Play again</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
-function render(){if(S){NEW=S.last;S.last=-1}tallyRewards();
+function render(){if(S){NEW=S.last;S.last=-1;SLOW=!!S.slow;S.slow=false}tallyRewards();
  app.innerHTML=VIEW==='setup'||VIEW==='online'?vSetup():VIEW==='lobby'?vLobby():vPlay();save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
@@ -693,6 +727,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='addseat'){setSeats([...seats,{uid:null,bot:false}]);return}
  else if(a==='drop'){setSeats(seats.filter((s,k)=>k!==i));return}
  else if(a==='go'){startOnline();return}
+ else if(a==='len'){L.len=b.dataset.v}
+ else if(a==='glen'){if(g?.host!==ME)return;lob({len:b.dataset.v});return}
  else if(a==='del'){DB.doc('games/'+ON.id).delete().catch(()=>{});leaveOnline();return}
  else if(a==='sound'){SOUND=!SOUND;try{localStorage.setItem('gilded-sound',SOUND?'on':'off')}catch(e){}if(SOUND)sfx('bonus')}
  else if(a==='pickico')PICK={k:'local',i};
@@ -723,9 +759,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   else{if(S.phase!=='end'||!meIn())return;nextRound()}
   if(VIEW==='net'){S.drv=ME;push()}}
  else if(a==='again'){S.menu=false;
-  if(VIEW==='net'){if(ON.data?.host!==ME)return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name,icon:p.icon})));startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
-  else{L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i))};newLocal()}}
- else if(a==='setup'){L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i))};S.menu=false;VIEW='setup'}
+  if(VIEW==='net'){if(ON.data?.host!==ME)return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name,icon:p.icon})),{target:S.target});startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
+  else{L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i)),len:S.target===QUICK?'quick':'std'};newLocal()}}
+ else if(a==='setup'){L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i)),len:S.target===QUICK?'quick':'std'};S.menu=false;VIEW='setup'}
  render()});
 function start(d){applyFelt();const o=(d&&d.v===2?d:migrate(d&&d.players?d:null))||load()||{v:2,L:null,S:null,VIEW:'setup'};
  L=o.L||freshL();L.icons=L.names.map((n,i)=>(L.icons||[])[i]||defIcon(i));L.bots=(L.bots||[]).map(b=>b===true?'normal':b||false);LS=upgrade(o.S||null);if(LS){LS.menu=false;LS.players.forEach(p=>{if(p.bot===true)p.bot='normal'})}
