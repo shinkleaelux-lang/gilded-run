@@ -557,6 +557,13 @@ body.athome #app{z-index:auto}
 .play .hand{padding-bottom:10px;row-gap:14px;overflow:visible}
 
 @media(prefers-reduced-motion:reduce){.play .card{transition:none}}
+
+/* glint: a light sweep travels across the cards every few seconds */
+.play .hand .card::before,.play .wcards .card::before,.play .actbox .card::before,.play .dc .card::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(115deg,transparent 43%,rgba(255,226,150,.25) 46%,rgba(255,250,235,.85) 49.2%,#fff 50%,rgba(255,250,235,.85) 50.8%,rgba(255,226,150,.25) 54%,transparent 57%) 0 0/300% 100% no-repeat;mix-blend-mode:overlay;
+ animation:glint 7s linear infinite;animation-delay:var(--gd,0s);background-position:130% 0}
+@keyframes glint{0%{background-position:135% 0}16%{background-position:-35% 0}100%{background-position:-35% 0}}
+@media(prefers-reduced-motion:reduce){.play .card::before{animation:none;display:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -1400,6 +1407,8 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
 let TILT=null;
 function tiltSet(x,y){TILT=[x,y];document.querySelectorAll('.play .hand .card,.play .wcards .card').forEach((c,i)=>{c.style.setProperty('--gx',(100-x*100).toFixed(1)+'%');c.style.setProperty('--ry',((x-.5)*18+(i%2?3:-3)).toFixed(1)+'deg');c.style.setProperty('--rx',(7-(y-.5)*10).toFixed(1)+'deg')})}
 const tiltApply=()=>{if(TILT)tiltSet(...TILT)};
+const GLINT=7000;function glintSync(){const t=Date.now();document.querySelectorAll('.play .hand .card,.play .wcards .card,.play .actbox .card,.play .dc .card').forEach((c,i)=>c.style.setProperty('--gd',-((t+GLINT-i*420)%GLINT)+'ms'))}
+
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&document.querySelector('.play'))tiltSet(e.clientX/innerWidth,e.clientY/innerHeight)});
 addEventListener('deviceorientation',e=>{if(e.gamma==null||matchMedia('(prefers-reduced-motion: reduce)').matches)return;tiltSet(Math.max(0,Math.min(1,.5+e.gamma/50)),Math.max(0,Math.min(1,.5+(e.beta-45)/60)))});
 document.addEventListener('pointerdown',()=>{const D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'||!document.querySelector('.play'))return;let asked;try{asked=localStorage.getItem('gilded-tilt')}catch(e){}if(asked)return;try{localStorage.setItem('gilded-tilt','1')}catch(e){}D.requestPermission().catch(()=>{})});
@@ -1471,7 +1480,7 @@ function render(){let wr=null,sl=null,dr=null;if(S){NEW=S.last;S.last=-1;SLOW=!!
  if(NEW>=0&&S.lsrc==='draft'){const e=document.querySelector(`.dcards .dc[data-i="${S.dj}"] .card`);dr={r:e?e.getBoundingClientRect():null,p:S.dp}}S.lsrc='';
  if(S.hit){HIT=S.hit;S.hit=null}if(S.slam){sl=S.slam;S.slam=null;const fi=VIEW==='net'||VIEW==='local'?focusIdx():-1,e=sl.from===fi?document.querySelector('.actbox .card'):document.querySelector(`.row[data-p="${sl.from}"]`);sl.r=e?e.getBoundingClientRect():null;sl.held=!!(e&&e.classList.contains('card'));if(!sl.held&&sl.from===fi&&HELD&&Date.now()-HELD.t<30000){sl.r=HELD.r;sl.held=true}HELD=null}}tallyRewards();detectRx();
  const inplay=!(VIEW==='home'||VIEW==='rewards'||VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');document.body.classList.toggle('athome',VIEW==='home');document.body.classList.toggle('inplay',inplay);
- app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();tiltApply();let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick()}
+ app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();tiltApply();glintSync();let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
