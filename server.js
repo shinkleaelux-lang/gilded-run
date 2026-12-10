@@ -146,6 +146,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
 };
@@ -177,7 +178,7 @@ const server = http.createServer((req, res) => {
     }
     const ext = path.extname(file);
     res.setHeader('Content-Type', TYPES[ext] || 'application/octet-stream');
-    res.setHeader('Cache-Control', ext === '.png' ? 'public, max-age=86400' : 'no-cache');
+    res.setHeader('Cache-Control', ext === '.png' || ext === '.webp' ? 'public, max-age=86400' : 'no-cache');
     if (p === '/index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', HEAD_EXTRA));
     res.end(buf);
   });
