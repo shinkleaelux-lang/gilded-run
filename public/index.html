@@ -523,6 +523,8 @@ body.athome #app{z-index:auto}
 .htitle p{margin:0;font-size:15px;opacity:.9;text-shadow:2px 2px 0 #000}
 .home{justify-content:flex-start}.home .modes{margin-top:auto}
 .mkme{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.mkme .icb,.prof .icb{width:auto;min-width:0;padding:4px}.mkme small{opacity:.8}.prof .icb{flex:none}
+.thump{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-50%) scale(.5);border-radius:50%;background:radial-gradient(closest-side,rgba(240,200,120,.35),rgba(240,200,120,.12) 55%,transparent);box-shadow:0 0 0 1px rgba(240,200,120,.25);animation:thump .55s cubic-bezier(.2,.7,.3,1) forwards}.thump.sm{opacity:.6}
+@keyframes thump{to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -604,7 +606,7 @@ function upgrade(s){if(!s||s.win)return s;const keep=S;S=s;S.deck=S.deck.filter(
  S.players.forEach(p=>{p.act=null;p.win=false;p.wt=0;p.plays=0});if(S.pend)S.pend.old=true;refillWin();S=keep;return s}
 function take(){if(!S.deck.length){S.deck=shuffle(S.disc);S.disc=[];if(S.deck.length)log('The discards are shuffled into a fresh deck.')}return S.deck.pop()||null}
 function doDraw(i){const c=take();if(!c){log('No cards left to draw.');return}gain(i,c)}
-function gain(i,c,src=''){const p=S.players[i];S.last=c.id;S.slow=!src&&c.k==='num'&&distinct(p)>=4;if(S.slow)snd('roll');
+function gain(i,c,src=''){const p=S.players[i];S.last=c.id;S.lsrc=src?'win':'deck';S.slow=!src&&c.k==='num'&&distinct(p)>=4;if(S.slow)snd('roll');
  if(c.k==='num'){
   if(p.cards.some(x=>x.v===c.v)){
    if(p.charm){snd('flip');S.disc.push(c,p.charm);p.charm=null;log(`${N(i)} ${src?'took':'drew'} another ${c.v}. The Charm saves them.`);fx({t:'charm',msg:`The Charm shields ${N(i)} from a second ${c.v}.`})}
@@ -751,6 +753,7 @@ const SFX={
  turn:t=>{bell(784,t,.6,.12);bell(1175,t+.14,.6,.12)},
  roll:t=>{for(let i=0;i<14;i++)noise(t+i*.032,.03,{type:'bandpass',f:180+i*12,q:1.2,g:.22+i*.015});noise(t+.46,.12,{type:'lowpass',f:160,g:.4})},
  emo:t=>{bell(1319,t,.4,.06);bell(1760,t+.08,.4,.05)},
+ thud:(t,v)=>{const k=+v||1;tone(120,t,.16,{to:48,g:.3*k});noise(t,.07,{type:'lowpass',f:520,g:.42*k});noise(t+.005,.025,{f:2400,q:.7,g:.07*k})},
  heart:t=>{[0,.24].forEach((d,i)=>tone(62,t+.2+d,.16,{to:44,g:i?.22:.3}))}};
 function sfx(n,v,dt=0){const a=ac();if(!a||!SFX[n])return;try{SFX[n](a.currentTime+.02+dt,v)}catch(e){}}
 function flushSnd(){let t=0;SQ.splice(0).slice(-6).forEach(o=>{sfx(o.n,o.v,t);t+=o.n==='roll'?.5:.16})}
@@ -1359,9 +1362,28 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
    ${xpGain()}${tally()}<div class="opts">${nx&&tOpen(...nx)?`<button class="btn" data-a="tournext">Meet ${esc(CH[FLOORS[nx[0]].enc[nx[1]].who[0]].name)}</button>`:''}<button class="btn${nx&&tOpen(...nx)?' ghost':''}" data-a="again">Replay this table</button><button class="btn ghost" data-a="tourmenu">Back to the Palace</button></div></div></div>`}
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${xpGain()}${tally()}<div class="opts">${net?`${meIn()?'<button class="btn" data-a="again">Rematch</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
-function render(){if(S){NEW=S.last;S.last=-1;SLOW=!!S.slow;S.slow=false}tallyRewards();detectRx();
+/* weight: a drawn card is thrown from the deck (or the Window), lifts, drops and lands with a thud */
+function land(src){const els=[...document.querySelectorAll('.card.new')];if(!els.length||!els[0].animate)return;
+ const el=els.sort((a,b)=>b.offsetWidth-a.offsetWidth)[0],t=el.getBoundingClientRect();if(!t.width)return;
+ const delay=SLOW?450:0,big=el.closest('.hand')&&t.width>60;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.animate([{opacity:0},{opacity:1}],{duration:200,delay,fill:'backwards'});return}
+ const s=src||document.querySelector('.deck .card')?.getBoundingClientRect(),sc=s&&s.width?Math.min(1,s.width/t.width):.5,
+  dx=s?(s.left+s.width/2)-(t.left+t.width/2):0,dy=s?(s.top+s.height/2)-(t.top+t.height/2):t.height,lift=big?Math.min(60,t.height*.35):14,D=big?560:440;
+ el.style.animation='none';
+ el.animate([
+  {transform:`translate(${dx}px,${dy}px) scale(${sc}) rotateY(80deg) rotate(-14deg)`,filter:'drop-shadow(0 3px 3px rgba(0,0,0,.5))',offset:0,easing:'cubic-bezier(.15,.7,.35,1)'},
+  {transform:`translate(${dx*.25}px,${dy*.25-lift}px) scale(1.16) rotateY(0deg) rotate(4deg)`,filter:'drop-shadow(0 34px 24px rgba(0,0,0,.6))',offset:.56,easing:'cubic-bezier(.55,0,.95,.55)'},
+  {transform:'translate(0,0) scale(.93,.9) rotate(0deg)',filter:'drop-shadow(0 1px 1px rgba(0,0,0,.85))',offset:.8,easing:'ease-out'},
+  {transform:'translate(0,-2px) scale(1.025)',filter:'drop-shadow(0 6px 6px rgba(0,0,0,.5))',offset:.9},
+  {transform:'none',filter:'drop-shadow(0 8px 10px rgba(0,0,0,.45))',offset:1}],{duration:D,delay,fill:'backwards'});
+ setTimeout(()=>{if(!el.isConnected)return;sfx('thud',big?1:.6);if(big&&navigator.vibrate)try{navigator.vibrate(14)}catch(e){}
+  const row=el.parentElement;if(row&&big){row.animate([{transform:'none'},{transform:'translateY(3px)'},{transform:'translateY(-1px)'},{transform:'none'}],{duration:220,easing:'ease-out'});
+   [...row.children].forEach(c=>{if(c!==el&&c.animate){const r=(Math.random()*2-1)*2.2;c.animate([{transform:'none'},{transform:`rotate(${r}deg) translateY(-2px)`},{transform:'none'}],{duration:300,easing:'ease-out'})}})}
+  const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='thump'+(big?'':' sm');
+  ring.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height*.92}px;width:${r.width*1.5}px;height:${r.width*.45}px`;document.body.appendChild(ring);setTimeout(()=>ring.remove(),600)},delay+D*.8)}
+function render(){let wr=null;if(S){NEW=S.last;S.last=-1;SLOW=!!S.slow;S.slow=false;if(NEW>=0&&S.lsrc==='win')wr=document.querySelector('.window')?.getBoundingClientRect()||null;S.lsrc=''}tallyRewards();detectRx();
  const inplay=!(VIEW==='home'||VIEW==='rewards'||VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');document.body.classList.toggle('athome',VIEW==='home');document.body.classList.toggle('inplay',inplay);
- app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay)fitHand();save();playFx();if(!fxOn)flushSnd();botTick()}
+ app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();if(NEW>=0)land(wr)}save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
