@@ -71,6 +71,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .col{display:grid;justify-items:center;gap:14px;text-align:center}
 .stg{position:relative;width:min(86vw,400px,54vh);aspect-ratio:3/4}
 .stg.sq{aspect-ratio:1}
+.stg.pk{aspect-ratio:auto;width:auto;display:grid;place-items:center;padding:10px 0;--cw:clamp(110px,34vw,170px)}
+.stg.pk .card{width:var(--cw);animation:pkin .55s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 0 2px var(--gold),0 0 40px rgba(230,196,99,.45),0 20px 30px rgba(0,0,0,.7)}
+@keyframes pkin{0%{transform:translateY(40px) scale(.6) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.fx-pick h3{text-align:center}.fx-pick p{text-align:center}
 .stg>svg{position:absolute;inset:0;width:100%;height:100%}
 .drape{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#4d0914 0,#8e1b2e 12px,#b8304a 20px,#8e1b2e 30px,#4d0914 42px);box-shadow:inset 0 -12px 0 -4px #d6b15a}
 .drape.l{left:0;border-right:4px solid #d6b15a;animation:cl 2.4s cubic-bezier(.6,0,.3,1) both}
@@ -564,6 +568,35 @@ body.athome #app{z-index:auto}
  animation:glint 7s linear infinite;animation-delay:var(--gd,0s);background-position:130% 0}
 @keyframes glint{0%{background-position:135% 0}16%{background-position:-35% 0}100%{background-position:-35% 0}}
 @media(prefers-reduced-motion:reduce){.play .card::before{animation:none;display:none}}
+.vbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.vbg svg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.78) saturate(.9) contrast(1.05)}
+.vbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.05) 25%,rgba(0,0,0,.6) 100%)}
+.play.venue>*:not(.vbg){position:relative;z-index:1}
+.play.venue .stage{background:linear-gradient(180deg,rgba(6,3,2,.5),rgba(6,3,2,.22) 30%,rgba(6,3,2,.22) 70%,rgba(6,3,2,.55))}
+.bossbar{display:flex;align-items:baseline;gap:8px;margin:-4px 0 8px;padding:5px 10px;border:1px solid var(--gold);border-radius:3px;background:linear-gradient(90deg,rgba(214,177,90,.2),rgba(214,177,90,.04));white-space:nowrap;overflow:hidden;font-size:13px}
+.bossbar span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.bossbar b{font-family:Limelight,serif;font-weight:400;color:var(--iv)}
+.bossbar small{margin-left:auto;color:var(--gold);overflow:hidden;text-overflow:ellipsis}
+.capof{font-size:.5em;color:var(--gold);margin:0 4px 0 -4px}
+.card.odd{filter:grayscale(.75) brightness(.6)}
+.play.venue .tbl .row{background:rgba(6,3,2,.55)}
+.vbulb{animation:vbf 7s steps(1) infinite}.vbulb.b1{animation-duration:11s}.vbulb.b2{animation-duration:5.3s;animation-delay:-2s}
+@keyframes vbf{0%{opacity:1}61%{opacity:.35}62%{opacity:1}64%{opacity:.5}65%{opacity:1}100%{opacity:1}}
+.vhand{transform-box:fill-box;transform-origin:50% 100%;animation:vsec 60s linear infinite;animation-delay:var(--vt,0s)}
+@keyframes vsec{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.vfl{animation:vfl 3s ease-in-out infinite}@keyframes vfl{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
+.vtw{animation:vtw 2.6s ease-in-out infinite}.vtw.t1{animation-delay:-.7s}.vtw.t2{animation-delay:-1.4s}.vtw.t3{animation-delay:-2s;animation-duration:3.4s}
+@keyframes vtw{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
+.vcl{animation:vcl 9s steps(1) infinite}.vcl.c1{animation-duration:13s}.vcl.c2{animation-duration:7s;animation-delay:-3s}
+@keyframes vcl{0%{opacity:1}70%{opacity:0}85%{opacity:1}100%{opacity:1}}
+.vsl{transform-box:view-box;animation:vsl 14s ease-in-out infinite alternate}@keyframes vsl{0%{transform:skewX(-6deg)}100%{transform:skewX(10deg)}}
+@media (prefers-reduced-motion:reduce){.vbg *{animation:none!important}}
+.bossnote{display:grid;gap:2px;margin:10px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:4px;background:linear-gradient(180deg,rgba(214,177,90,.14),rgba(214,177,90,.04));font-size:14px}
+.bossnote span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.bossnote b{font-family:Limelight,serif;font-weight:400;font-size:18px;color:var(--iv)}
+.sp.boss{border-color:var(--gold);color:var(--gold)}
+.enc .er .bch{color:var(--gold);font-size:11px;letter-spacing:.04em}
+.window.shut .wcards{min-height:calc(var(--cw)*1.4);border:1px dashed var(--line);border-radius:4px;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(214,177,90,.08) 8px 9px)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -593,7 +626,7 @@ body.athome #app{z-index:auto}
 <script>
 {
 const TARGET=275,QUICK=100,RUN=6,RUNB=12,KEY='gilded-run-v1',HEATMAX=5;
-const tg=()=>S&&S.target||TARGET,rb=()=>S&&S.rules&&S.rules.runb||RUNB,wn=()=>S&&S.rules&&S.rules.win||WIN,hm=p=>1+.1*(p.heat||0);
+const tg=()=>S&&S.target||TARGET,rb=()=>S&&S.rules&&S.rules.runb||RUNB,wn=()=>S&&S.rules&&S.rules.win!=null?S.rules.win:WIN,BR=()=>S&&S.rules||{},hm=p=>1+.1*(p.heat||0);
 const JEW=['#1d6b5c','#a3263a','#1f4f8a','#6d3a8c','#a8621a'];
 const IV='#f4ead4',INK='#17130e',JADE='#0f4a40';
 const ST={in:'Playing',stood:'Banked',bust:'Bust',run:'Empire Run'};
@@ -637,10 +670,11 @@ function makeGame(seats,o={}){const sd=o.daily?{rs:hsh('gilded-daily-'+o.daily)}
 function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i),pt:null})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats,{target:L.len==='quick'?QUICK:TARGET});startRound();VIEW='local'}
 function startRound(){S.players.forEach(p=>{if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in'});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
  if(S.daily){S.phase='play';S.draft=null;log(`Daily Deal, round ${S.round} of ${DDR}.`);snd('shuffle');return}
- const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle')}
-function draftPick(j){const d=S.draft,i=d.order[d.k],p=S.players[i],c=d.offer.splice(j,1)[0];if(!c)return;S.last=c.id;S.lsrc='draft';S.dj=j;S.dp=i;
- if(c.v==='charm'){p.charm=c;fx({t:'charm',msg:`${N(i)} drafts a Charm.`})}else p.act=c;log(`${N(i)} drafts ${ACT[c.v][0]}.`);snd('flip');
- if(++d.k>=d.order.length){S.draft=null;S.phase='play';log(`Round ${S.round} begins. ${N(S.cur)} goes first.`)}}
+ const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle');autoDraft()}
+function autoDraft(){while(S.phase==='draft'&&S.players[S.draft.order[S.draft.k]].bot)draftPick(botDraft(S.draft.order[S.draft.k]),1)}
+function draftPick(j,q){const d=S.draft,i=d.order[d.k],p=S.players[i],c=d.offer.splice(j,1)[0];if(!c)return;if(!q){S.last=c.id;S.lsrc='draft';S.dj=j;S.dp=i;snd('flip');fx({t:'pick',v:c.v,name:S.players.filter(x=>!x.bot&&(VIEW!=='net'||x.uid===ME)).length>1?N(i):''})}
+ if(c.v==='charm')p.charm=c;else p.act=c;log(`${N(i)} drafts ${ACT[c.v][0]}.`);
+ if(++d.k>=d.order.length){S.draft=null;S.phase='play';log(`Round ${S.round} begins. ${N(S.cur)} goes first.`)}else if(!q)autoDraft()}
 function upgrade(s){if(!s||s.win)return s;const keep=S;S=s;S.deck=S.deck.filter(c=>c.k!=='act');S.disc=S.disc.filter(c=>c.k!=='act');S.win=[];S.gid=S.gid||Math.random().toString(36).slice(2,10);S.draft=null;
  S.players.forEach(p=>{p.act=null;p.win=false;p.wt=0;p.plays=0});if(S.pend)S.pend.old=true;refillWin();S=keep;return s}
 function take(){if(!S.deck.length){S.deck=shuffle(S.disc);S.disc=[];if(S.deck.length)log('The discards are shuffled into a fresh deck.')}return S.deck.pop()||null}
@@ -651,7 +685,8 @@ function gain(i,c,src=''){const p=S.players[i];S.last=c.id;S.lsrc=src?'win':'dec
    if(p.charm){snd('flip');S.disc.push(c,p.charm);p.charm=null;log(`${N(i)} ${src?'took':'drew'} another ${c.v}. The Charm saves them.`);fx({t:'charm',msg:`The Charm shields ${N(i)} from a second ${c.v}.`})}
    else{snd('bust');p.cards.push(c);p.st='bust';S.hit={k:'bust',p:i};log(`${N(i)} ${src?'took':'drew'} another ${c.v} and busts.`)}
   }else{p.cards.push(c);snd('num',c.v);if(distinct(p)>=RUN){p.st='run';p.runs=(p.runs||0)+1;log(`${N(i)} completes a Empire Run!`);fx({t:'run',name:N(i),pts:score(p)})}else{log(`${N(i)} ${src?'took':'drew'} a ${c.v}${src}.`);if(score(p)>=28&&!p.bot)snd('heart')}}
- }else{p.mods.push(c);snd(c.k==='mul'?'double':'bonus');log(`${N(i)} ${src?'took':'drew'} ${c.k==='mul'?'Double':'+'+c.v}${src}.`)}}
+ }else{p.mods.push(c);snd(c.k==='mul'?'double':'bonus');log(`${N(i)} ${src?'took':'drew'} ${c.k==='mul'?'Double':'+'+c.v}${src}.`)}
+ if(BR().cap&&p.st==='in'&&score(p)>BR().cap){snd('bust');p.st='bust';S.hit={k:'bust',p:i};log(`${N(i)} goes over ${BR().cap} and busts at the Velvet Rope.`)}}
 function takeWin(i,k){const p=S.players[i],c=S.win[k];if(!c||p.win||p.st!=='in')return;S.win.splice(k,1);p.win=true;p.wt++;gain(i,c,' from the Window');refillWin();run()}
 const actTargets=i=>actives().filter(j=>j!==i);
 function playAct(i,to){const p=S.players[i],c=p.act;if(!c||p.st!=='in')return;const t=actTargets(i);if(!t.length)return;p.act=null;p.plays++;
@@ -666,9 +701,9 @@ function run(adv=true){while(S.tasks.length&&!S.pend&&!over()){const t=S.tasks.s
  if(S.pend)return;S.tasks=[];if(over())return endRound();
  if(!adv&&S.players[S.cur].st==='in')return;
  let n=S.cur;do{n=(n+1)%S.players.length}while(S.players[n].st!=='in');S.cur=n}
-function score(p){if(p.st==='bust')return 0;let s=p.cards.reduce((a,c)=>a+c.v,0);if(p.mods.some(m=>m.k==='mul'))s*=2;
+function score(p){if(p.st==='bust')return 0;let s=p.cards.reduce((a,c)=>a+(BR().even&&c.v%2?0:c.v),0);if(p.mods.some(m=>m.k==='mul'))s*=2;
  s+=p.mods.filter(m=>m.k==='add').reduce((a,m)=>a+m.v,0);return Math.round((s+(p.st==='run'?rb():0))*hm(p))}
-function endRound(){S.peek=S.players.map(p=>{if(p.bot||p.st!=='stood')return null;const c=take();if(!c)return null;S.disc.push(c);return{k:c.k,v:c.v,bust:c.k==='num'&&p.cards.some(x=>x.v===c.v)&&!p.charm}});S.res=S.players.map(score);S.players.forEach((p,i)=>{p.total+=S.res[i];p.nh=p.st==='bust'?0:S.res[i]>0?Math.min(HEATMAX,(p.heat||0)+1):p.heat||0});S.phase=(S.daily?S.round>=DDR:Math.max(...S.players.map(p=>p.total))>=tg())?'over':'end';if(S.daily)S.marks=[...(S.marks||[]),S.players[0].st==='run'?'✦':S.players[0].st==='bust'?'✕':'◆'];snd(S.phase==='over'?'win':'round')}
+function endRound(){S.peek=S.players.map(p=>{if(p.bot||p.st!=='stood')return null;const c=take();if(!c)return null;S.disc.push(c);return{k:c.k,v:c.v,bust:c.k==='num'&&p.cards.some(x=>x.v===c.v)&&!p.charm}});S.res=S.players.map(p=>{const s=score(p);p.short=!!(BR().minb&&p.st==='stood'&&s<BR().minb);return p.short?0:s});S.players.forEach((p,i)=>{p.total+=S.res[i];p.nh=p.st==='bust'?0:S.res[i]>0?Math.min(HEATMAX,(p.heat||0)+1):p.heat||0});S.phase=(S.daily?S.round>=DDR:Math.max(...S.players.map(p=>p.total))>=tg())?'over':'end';if(S.daily)S.marks=[...(S.marks||[]),S.players[0].st==='run'?'✦':S.players[0].st==='bust'?'✕':'◆'];snd(S.phase==='over'?'win':'round')}
 function nextRound(){S.players.forEach(p=>{S.disc.push(...p.cards,...p.mods);if(p.charm&&p.charm.id<1000)S.disc.push(p.charm)});S.round++;S.dealer=(S.dealer+1)%S.players.length;startRound()}
 function stand(i){snd('stand');S.players[i].st='stood';S.hit={k:'stand',p:i};log(`${N(i)} stands on ${score(S.players[i])}.`);run()}
 
@@ -694,18 +729,20 @@ let NEW=-1;
 let SLOW=false;
 const cardEl=(c,cls='')=>`<div class="card ${cls}${c&&c.id===NEW?' new'+(SLOW?' slow':''):''}">${face(c)}</div>`;
 function spread(p,held=true){const dv=p.st==='bust'?p.cards[p.cards.length-1].v:null;
- return p.cards.map(c=>cardEl(c,c.v===dv?'dup':'')).join('')+p.mods.map(c=>cardEl(c)).join('')+(p.charm?cardEl(p.charm):'')+(held&&p.act?cardEl(p.act,'held'):'')}
+ return p.cards.map(c=>cardEl(c,(c.v===dv?'dup':'')+(BR().even&&c.v%2?' odd':''))).join('')+p.mods.map(c=>cardEl(c)).join('')+(p.charm?cardEl(p.charm):'')+(held&&p.act?cardEl(p.act,'held'):'')}
 const cName=c=>c.k==='num'?String(c.v):c.k==='mul'?'Double':c.k==='add'?'+'+c.v:ACT[c.v][0];
 
 /* computer players: easy plays loose, normal reads its own hand, hard counts the deck */
 const pool=()=>S.deck.length?S.deck:S.disc;
 const bustOdds=p=>{const pl=pool(),h=new Set(p.cards.map(c=>c.v));return pl.length?pl.filter(c=>c.k==='num'&&h.has(c.v)).length/pl.length:0};
-function botDraw(i){const p=S.players[i],sc=score(p),lv=lvl(p);if(!p.cards.length)return true;
+function botDraw(i){const p=S.players[i],sc=score(p),lv=lvl(p),R=BR();if(!p.cards.length)return true;
+ if(R.cap&&lv!=='easy'&&sc>=R.cap-(lv==='hard'?7:10))return false;
+ if(R.minb&&lv!=='easy'&&sc<R.minb&&p.total+sc<tg())return true;
  if(p.total+sc>=tg())return false;
  if(lv==='easy')return sc<12+Math.random()*20;
  const lead=Math.max(0,...S.players.filter(q=>q!==p).map(q=>q.total));
  if(lv==='hard'){const pl=pool();if(!pl.length)return false;const h=new Set(p.cards.map(c=>c.v)),mul=p.mods.some(m=>m.k==='mul'),base=p.cards.reduce((a,c)=>a+c.v,0);
-  let ev=0;for(const c of pl){if(c.k==='num'){if(h.has(c.v))ev-=p.charm?0:sc+(p.heat||0)*8;else ev+=c.v*(mul?2:1)+(h.size+1>=RUN?rb():0)}else if(c.k==='add')ev+=c.v;else if(c.k==='mul'&&!mul)ev+=base}
+  let ev=0;for(const c of pl){if(c.k==='num'){if(h.has(c.v))ev-=p.charm?0:sc+(p.heat||0)*8;else ev+=(R.even&&c.v%2?0:c.v)*(mul?2:1)+(h.size+1>=RUN?rb():0)}else if(c.k==='add')ev+=c.v;else if(c.k==='mul'&&!mul)ev+=base}
   ev/=pl.length;const fin=Math.max(0,...S.players.filter(q=>q!==p&&q.st!=='in'&&q.st!=='bust').map(q=>q.total+score(q)));if(fin>=tg())return p.total+sc<=fin;let want=!p.win&&S.win.length?-1:0;if(lead-p.total>60)want-=1.5;if(lead>=tg()-50&&lead>p.total+sc)want=Math.min(want,-3);return ev>want}
  if(p.charm)return distinct(p)<RUN&&sc<45;
  const risk=[...new Set(p.cards.map(c=>c.v))].reduce((a,v)=>a+Math.max(0,v-1),0)/90;
@@ -726,7 +763,7 @@ function botPick(pd){const P=S.players,me=P[pd.from],others=pd.t.filter(j=>j!==p
  return byTotal[0]??pd.from}
 /* the Window: value of each face-up card for player i (-1 = would bust or does nothing) */
 function wVal(p,c){const h=new Set(p.cards.map(x=>x.v)),mul=p.mods.some(m=>m.k==='mul');
- if(c.k==='num')return h.has(c.v)?-1:c.v*(mul?2:1)+(h.size+1>=RUN?rb():0)+.5;
+ if(c.k==='num'){const run=h.size+1>=RUN,gv=(BR().even&&c.v%2?0:c.v)*(mul?2:1);if(BR().cap&&!run&&score(p)+gv*hm(p)>BR().cap)return -1;return h.has(c.v)?-1:gv+(run?rb():0)+.5}
  if(c.k==='add')return c.v;return mul?-1:p.cards.reduce((a,x)=>a+x.v,0)}
 function bestWin(p){let b=-1,v=-1;S.win.forEach((c,k)=>{const x=wVal(p,c);if(x>v){v=x;b=k}});return[b,v]}
 function botWin(i,go){const p=S.players[i],lv=lvl(p);if(p.win||!S.win.length)return -1;const[b,v]=bestWin(p);if(b<0||v<=0)return -1;
@@ -827,10 +864,11 @@ function fxRun(){const rays=Array.from({length:36},(_,i)=>`<line x1="150" y1="15
 function fxHtml(o){
  if(o.t==='run')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxRun()}</div><div><h3>Empire Run!</h3><p>${fmt(o.name)} collects six different numbers for ${+o.pts||0}.</p></div></div></div>`;
  if(o.t==='curtain')return `<div class="fx fx-curtain"><div class="drape l"></div><div class="drape r"></div><div class="val"></div><div class="cap"><h3>Curtain Call</h3><p>${fmt(o.name)} takes a bow and banks ${+o.pts||0}.</p></div></div>`;
+ if(o.t==='pick')return `<div class="fx fx-dim fx-pick"><div class="col"><div class="stg pk">${cardEl({k:'act',v:o.v,id:-1})}</div><div><h3>${o.name?fmt(o.name)+' takes':'You take'} ${ACT[o.v][0]}</h3><p>${ACT[o.v][1]}</p></div></div></div>`;
  if(o.t==='charm')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxCharm()}</div><div><h3>Charm</h3><p>${fmt(o.msg)}</p></div></div></div>`;
  return `<div class="fx fx-dim"><div class="col"><div class="stg enc">${DEALER}<div class="rail"><span>${fmt(o.name)}</span></div><div class="card fly" style="--x:30%;--r:-8deg;animation-delay:.55s">${face(null)}</div><div class="card fly" style="--x:52%;--r:8deg;animation-delay:1.05s">${face(null)}</div></div><div><h3>Encore</h3><p>The dealer deals ${fmt(o.name)} two cards.</p></div></div></div>`}
 function playFx(){if(fxOn||!FXQ.length)return;if(Date.now()<SLAMT){clearTimeout(SLAMW);SLAMW=setTimeout(playFx,SLAMT-Date.now());return}fxOn=true;const o=FXQ.shift(),w=document.createElement('div');w.innerHTML=fxHtml(o);const el=w.firstElementChild;document.body.appendChild(el);sfx(o.t);
- let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300,run:2600}[o.t]||2000)}
+ let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300,run:2600,pick:2200}[o.t]||2000)}
 
 /* online play: one shared document per game */
 let AC=null,listSub=null,docSub=null;const baseTitle=document.title;
@@ -1124,11 +1162,11 @@ const CH={
   ybust:'The house thanks you.',yrun:'There it is. That’s why I sent for you.',bust:'Even I bleed, it seems.',curtain:'Not tonight.',win:'Come back when you’re ready.',lose:'At last.',
   beat:'The invitation was a test, and you passed. The Palace needs a Legend at its tables. The title is yours.'}};
 const FLOORS=[
- {name:'The Cellar',sub:'A speakeasy behind the bookcase',rule:'House rules: standard play.',rules:null,enc:[{who:['dizzy']},{who:['lou','dizzy']},{who:['rex']}]},
- {name:'The Grand Lobby',sub:'Marble, mirrors and wandering eyes',rule:'Wide Window: four cards lie in the Window.',rules:{win:4},enc:[{who:['opaline']},{who:['benny','opaline']},{who:['concierge']}]},
- {name:'The Ballroom',sub:'Champagne, an orchestra and cameras',rule:'Grand Finale: a Empire Run is worth +24.',rules:{runb:24},enc:[{who:['sterling']},{who:['vera','sterling']},{who:['vera'],k:'intro2'}]},
- {name:'The Penthouse',sub:'Where the Palace is decided',rule:'No Charms: the Charm is left out of the draft.',rules:{nocharm:true},enc:[{who:['count']},{who:['ivy','count']},{who:['proprietor','count']}]}];
-const TOUR=FLOORS.map(F=>({name:F.name,rule:F.rule,rules:F.rules,m:F.enc.map(e=>e.who.map(id=>[CH[id].name,CH[id].icon,CH[id].lvl,id]))}));
+ {name:'The Cellar',sub:'A speakeasy behind the bookcase',rule:'House rules: standard play.',rules:null,enc:[{who:['dizzy']},{who:['lou','dizzy']},{who:['rex'],boss:{name:'Minimum Bet',rule:'Bank under 15 in a round and it scores nothing.',chip:'Bank 15 or more',rules:{minb:15}}}]},
+ {name:'The Grand Lobby',sub:'Marble, mirrors and wandering eyes',rule:'Wide Window: four cards lie in the Window.',rules:{win:4},enc:[{who:['opaline']},{who:['benny','opaline']},{who:['concierge'],boss:{name:'The Velvet Rope',rule:'Go over 40 in a round and you bust. An Empire Run is always safe.',chip:'Over 40 busts',rules:{cap:40}}}]},
+ {name:'The Ballroom',sub:'Champagne, an orchestra and cameras',rule:'Grand Finale: a Empire Run is worth +24.',rules:{runb:24},enc:[{who:['sterling']},{who:['vera','sterling']},{who:['vera'],k:'intro2',boss:{name:'Spotlight on Evens',rule:'Odd numbers score nothing. They still count toward an Empire Run, and a pair still busts.',chip:'Odd cards score 0',rules:{even:1}}}]},
+ {name:'The Penthouse',sub:'Where the Palace is decided',rule:'No Charms: the Charm is left out of the draft.',rules:{nocharm:true},enc:[{who:['count']},{who:['ivy','count']},{who:['proprietor','count'],boss:{name:'Closed Window',rule:'The Window stays shut. Every card is drawn blind.',chip:'Every card drawn blind',rules:{win:0}}}]}];
+const TOUR=FLOORS.map(F=>({name:F.name,rule:F.rule,rules:F.rules,boss:F.enc[2].boss,m:F.enc.map(e=>e.who.map(id=>[CH[id].name,CH[id].icon,CH[id].lvl,id]))}));
 const TOURT=150;
 const tk=(v,m)=>v+'-'+m;
 const tStars=(v,m)=>RW.tour[tk(v,m)]||0;
@@ -1142,7 +1180,7 @@ const say=t=>esc(String(t||'').replace(/\{you\}/g,RW.me?.name||'friend'));
 const rec=id=>RW.rec[id]||{w:0,l:0};
 function startTour(v,m,ok){if(!TOUR[v]||!TOUR[v].m[m]||!tOpen(v,m))return;const V=TOUR[v];
  if(!ok&&busy()&&!(LS.tour&&LS.tour.v===v&&LS.tour.m===m)&&!armed('t'+v+m))return;
- LS=S=makeGame([{name:myName(),icon:MYICON,pt:null},...V.m[m].map(([n,ic,b,id])=>({name:n,icon:ic,bot:b,pt:CH[id].pt,cid:id}))],{target:TOURT,rules:V.rules,tour:{v,m}});startRound();VIEW='local';TALK=null}
+ LS=S=makeGame([{name:myName(),icon:MYICON,pt:null},...V.m[m].map(([n,ic,b,id])=>({name:n,icon:ic,bot:b,pt:CH[id].pt,cid:id}))],{target:TOURT,rules:m===2?{...V.rules,...V.boss.rules,boss:1}:V.rules,tour:{v,m}});startRound();VIEW='local';TALK=null}
 function tourResult(me){const t=S.tour,P=S.players,i=me[0],p=P[i],mx=Math.max(...P.map(q=>q.total)),win=p.total===mx;
  const second=Math.max(0,...P.filter((q,j)=>j!==i).map(q=>q.total));
  const st=win?1+((p.runs||0)>0?1:0)+(p.total-second>=50?1:0):0,prev=tStars(t.v,t.m);let g=0;
@@ -1167,7 +1205,7 @@ function vTalk(){if(!TALK)return '';const c=CH[TALK.id],last=TALK.i>=TALK.lines.
  const enc=!scene?FLOORS[TALK.v].enc[TALK.m]:null;
  return `<div class="scrim"><div class="dlg talk"><div class="tk">${porEl(c.pt,ex,132)}<div><h2>${esc(c.name)}</h2><p class="ttl">${esc(c.title)}</p></div></div>
  <blockquote>“${say(text)}”</blockquote>
- ${enc&&TALK.reply!=null?`<p class="note">${enc.who.length>1?'At the table: '+enc.who.map(x=>esc(CH[x].name)).join(' and ')+'. ':''}${esc(FLOORS[TALK.v].rule)} First to ${TOURT}.</p>`:''}
+ ${enc&&TALK.reply!=null?`<p class="note">${enc.who.length>1?'At the table: '+enc.who.map(x=>esc(CH[x].name)).join(' and ')+'. ':''}${esc(FLOORS[TALK.v].rule)} First to ${TOURT}.</p>${enc.boss?`<p class="bossnote"><span>Boss challenge</span><b>${esc(enc.boss.name)}</b>${esc(enc.boss.rule)}</p>`:''}`:''}
  <div class="opts">${btns}</div></div></div>`}
 const doorScene=()=>({scene:'door',id:'ambrose',i:0,lines:['Evening. Invitation? …Ah. The Proprietor’s own seal. I haven’t seen one of these in years.','Welcome to the Empire Palace. Four floors of cards, and every table has a story.','Start in the Cellar, behind the bookcase. Beat the host of each floor and the elevator will take you higher.','Reach the Penthouse and you’ll meet the one who sent for you. Good luck, {you}.'],end:'Head down to the Cellar'});
 function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
@@ -1177,7 +1215,7 @@ function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduc
  ${tower(cf,sel)}
  <section class="floor"><h3>${esc(F.name)}</h3><p class="note">${esc(F.sub)}. ${floorOpen(sel)?esc(F.rule):'Beat '+esc(CH[FLOORS[sel-1].enc[2].who[0]].name)+' to take the elevator here.'}</p>
  ${F.enc.map((e,m)=>{const ok=tOpen(sel,m),c=CH[e.who[0]],r=rec(e.who[0]),met=r.w+r.l>0;
-  return `<button class="enc${ok?'':' lock'}" data-a="talk" data-v="${sel}" data-m="${m}" ${ok?'':'disabled'}>${porEl(c.pt,ok?'neutral':'neutral',60,true)}<span class="ei"><b>${ok?esc(c.name):'???'}</b><small>${ok?esc(c.title)+(e.who.length>1?' · with '+esc(CH[e.who[1]].name):''):'Win the table before this one'}</small>${ok&&met?`<small>Your record: ${r.w}–${r.l}</small>`:''}</span><span class="er">${m===2?'<span class="pill run">Host</span>':''}${starStr(tStars(sel,m))}<small>${LV[c.lvl]}</small></span></button>`}).join('')}</section>
+  return `<button class="enc${ok?'':' lock'}" data-a="talk" data-v="${sel}" data-m="${m}" ${ok?'':'disabled'}>${porEl(c.pt,ok?'neutral':'neutral',60,true)}<span class="ei"><b>${ok?esc(c.name):'???'}</b><small>${ok?esc(c.title)+(e.who.length>1?' · with '+esc(CH[e.who[1]].name):''):'Win the table before this one'}</small>${ok&&met?`<small>Your record: ${r.w}–${r.l}</small>`:''}</span><span class="er">${m===2?`<span class="pill run">Host</span>${ok?`<small class="bch">${esc(e.boss.name)}</small>`:''}`:''}${starStr(tStars(sel,m))}<small>${LV[c.lvl]}</small></span></button>`}).join('')}</section>
  ${Object.keys(RW.rec).length?`<section class="floor"><h3>People you’ve met</h3><div class="met">${Object.keys(RW.rec).filter(id=>CH[id]).map(id=>{const r=rec(id);return `<div>${porEl(CH[id].pt,r.w>r.l?'wince':r.w<r.l?'smug':'neutral',44,true)}<span>${esc(CH[id].name)}<small>${r.w}–${r.l}</small></span></div>`}).join('')}</div></section>`:''}
  <p class="note">Each table is first to ${TOURT}. Stars: one for winning, one for winning with a Empire Run, one for winning by 50 or more.</p>`}
 function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,416,232]].reverse();// cellar, lobby, ballroom, penthouse from the bottom up
@@ -1343,20 +1381,97 @@ let EMOOPEN=false;
 const pips=q=>{const dv=q.st==='bust'&&q.cards.length?q.cards[q.cards.length-1].v:null;
  return q.cards.map(c=>`<i class="pip${c.v===dv?' dup':''}" style="--c:${JEW[c.v%5]}">${c.v}</i>`).join('')+q.mods.map(m=>`<i class="pip m">${m.k==='mul'?'×2':'+'+m.v}</i>`).join('')+(q.charm?'<i class="pip m" title="Charm">✦</i>':'')+(q.act?`<i class="pip a">${ACT[q.act.v][0]}</i>`:'')};
 const SHORT={in:'',stood:'Banked',bust:'Bust',run:'Run!'};
+/* floor backdrops for Salon Tour tables: same gold-line Deco as the start-screen mural */
+const VBG={};
+function venueBg(v){if(VBG[v])return VBG[v];
+ const R=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),f=n=>+n.toFixed(1),G=`stroke="url(#vg${v})"`;
+ const defs=`<linearGradient id="vg${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d488"/><stop offset=".5" stop-color="#c99a3c"/><stop offset="1" stop-color="#7c5a23"/></linearGradient>
+ <radialGradient id="vglow${v}"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset=".35" stop-color="#f0a848" stop-opacity=".35"/><stop offset="1" stop-color="#f0a848" stop-opacity="0"/></radialGradient>`;
+ // perspective floor: horizon y h, bottom 900
+ const floor=(h,op,tile)=>{let o='';R(0,17).forEach(i=>{const x=-500+i*100;o+=`<line x1="300" y1="${h}" x2="${x}" y2="900"/>`});
+  let y=h,d=6;while(y<900){y+=d;d*=1.32;o+=`<line x1="-200" y1="${f(y)}" x2="800" y2="${f(y)}"/>`}
+  return `<g ${G} stroke-width=".8" opacity="${op}" fill="none">${o}</g>`};
+ let a='';
+ if(v===0){ // The Cellar: brick arches, bottles, bare bulbs
+  const bricks=R(0,30).map(r=>{const y=r*30;return `<line x1="0" y1="${y}" x2="600" y2="${y}"/>`+R(0,11).map(c=>`<line x1="${c*60+(r%2?30:0)}" y1="${y}" x2="${c*60+(r%2?30:0)}" y2="${y+30}"/>`).join('')}).join('');
+  const arch=(x,w,top)=>`M${x} 900V${top}A${w/2} ${w/2} 0 0 1 ${x+w} ${top}V900`;
+  const bottles=(x0,y0,n)=>R(0,n).map(i=>{const x=x0+i*22,h=34+((i*7)%3)*8,y=y0-h;return `<path d="M${x} ${y0}v-${h-14}q0-6 5-8v-6h4v6q5 2 5 8v${h-14}z" fill="#0e0605" stroke="#6b3a1c" stroke-width=".7"/><rect x="${x+2}" y="${y0-h*.45}" width="10" height="7" fill="#c99a3c" opacity=".45"/>`}).join('');
+  const shelf=(x,w,y)=>`<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y}" ${G} stroke-width="2"/>`;
+  a=`<rect width="600" height="900" fill="url(#cbg)"/><radialGradient id="cbg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2b140b"/><stop offset="1" stop-color="#070302"/></radialGradient>
+  <g stroke="#4a2614" stroke-width="1" opacity=".55">${bricks}</g>
+  <g fill="#090403">${[[22,170,330],[215,170,300],[408,170,330]].map(([x,w,t])=>`<path d="${arch(x,w,t)}"/>`).join('')}</g>
+  <g fill="none" ${G} stroke-width="2.2">${[[22,170,330],[215,170,300],[408,170,330]].map(([x,w,t])=>`<path d="${arch(x,w,t)}"/><path d="${arch(x+10,w-20,t+4)}" stroke-width=".8" opacity=".6"/>`).join('')}</g>
+  ${[[22,170,330],[408,170,330]].map(([x,w,t])=>[420,520,620].map((y,k)=>shelf(x+14,w-28,y)+bottles(x+24,y,6)).join('')).join('')}
+  <g transform="translate(300 0)"><rect x="-56" y="330" width="112" height="570" fill="#1c0e07"/><rect x="-56" y="330" width="112" height="570" fill="url(#vglow0)" opacity=".5"/>
+   ${R(0,9).map(i=>`<line x1="-56" y1="${360+i*60}" x2="56" y2="${360+i*60}" ${G} stroke-width="1.4"/>`).join('')}
+   ${R(0,9).map(i=>R(0,5).map(k=>`<rect x="${-50+k*21}" y="${366+i*60}" width="${12+(i+k)%3*3}" height="${48-(i*k)%3*6}" y2="0" fill="#3a1c0e" opacity=".8"/>`).join('')).join('')}
+   <path d="M-56 330V300A56 56 0 0 1 56 300V330" fill="none" ${G} stroke-width="1"/><text y="290" text-anchor="middle" font-family="Limelight,serif" font-size="15" fill="#d6b15a" opacity=".8">SPEAKEASY</text></g>
+  <g class="bulbs">${[[95,150],[300,110],[505,150],[200,190],[400,190]].map(([x,y],i)=>`<line x1="${x}" y1="0" x2="${x}" y2="${y}" stroke="#2a1a10" stroke-width="1.5"/><circle cx="${x}" cy="${y+8}" r="70" fill="url(#vglow0)" class="vbulb b${i%3}"/><circle cx="${x}" cy="${y+8}" r="7" fill="#ffe3a0" class="vbulb b${i%3}"/>`).join('')}</g>
+  <rect y="780" width="600" height="120" fill="#060302" opacity=".75"/>${floor(780,.25)}`}
+ if(v===1){ // The Grand Lobby: columns, sunburst clock, elevator doors, marble floor
+  const col=x=>`<g><rect x="${x}" y="150" width="54" height="490" fill="#160c09"/>${R(0,6).map(k=>`<line x1="${x+6+k*8.4}" y1="170" x2="${x+6+k*8.4}" y2="624" ${G} stroke-width=".8" opacity=".7"/>`).join('')}
+   <path d="M${x-12} 150h78v-10h-8v-10h-62v10h-8z" fill="#1d110c" ${G} stroke-width="1.4"/><path d="M${x-12} 640h78v10h8v10h-94v-10h8z" fill="#1d110c" ${G} stroke-width="1.4"/></g>`;
+  const ticks=R(0,12).map(i=>{const t=i*Math.PI/6;return `<line x1="${f(Math.sin(t)*70)}" y1="${f(-Math.cos(t)*70)}" x2="${f(Math.sin(t)*(i%3?62:54))}" y2="${f(-Math.cos(t)*(i%3?62:54))}"/>`}).join('');
+  const rays=R(0,23).map(i=>{const t=Math.PI*(i+1)/24;return `<line x1="${f(-Math.cos(t)*92)}" y1="${f(-Math.sin(t)*92)}" x2="${f(-Math.cos(t)*190)}" y2="${f(-Math.sin(t)*190)}"/>`}).join('');
+  a=`<radialGradient id="lbg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#2c1611"/><stop offset="1" stop-color="#070403"/></radialGradient><rect width="600" height="900" fill="url(#lbg)"/>
+  <g stroke="#5c3a2a" stroke-width=".7" fill="none" opacity=".45">${R(0,14).map(i=>`<path d="M${i*48-40} 0q${30+i%3*10} 120 ${-10+i%4*12} 260t${20-i%3*14} 380"/>`).join('')}</g>
+  <g ${G} fill="none" stroke-width="1" opacity=".5">${R(0,5).map(i=>`<path d="M${i*14} ${118-i*12}H${600-i*14}"/>`).join('')}</g>
+  ${col(34)}${col(150)}${col(396)}${col(512)}
+  <g transform="translate(300 300)"><g ${G} stroke-width=".9" opacity=".55">${rays}</g><path d="M-150 0A150 150 0 0 1 150 0" fill="none" ${G} stroke-width="1.2" opacity=".6"/>
+   <circle r="84" fill="#120a07" ${G} stroke-width="3"/><circle r="74" fill="none" ${G} stroke-width="1"/><g ${G} stroke-width="2">${ticks}</g>
+   <line y2="-44" stroke="#d6b15a" stroke-width="4" stroke-linecap="round" transform="rotate(300)"/><line y2="-60" stroke="#d6b15a" stroke-width="2.5" stroke-linecap="round" class="vhand"/><circle r="5" fill="#d6b15a"/></g>
+  <g transform="translate(300 0)"><path d="M-80 640V430h160v210" fill="#0b0605" ${G} stroke-width="2.4"/><line y1="430" y2="640" ${G} stroke-width="1.4"/>
+   ${R(0,4).map(i=>`<path d="M${-70+i*0} ${450+i*44}l35 18 35-18M0 ${450+i*44}l35 18 35-18" fill="none" ${G} stroke-width=".9" opacity=".7"/>`).join('')}
+   <path d="M-46 420A46 46 0 0 1 46 420" fill="none" ${G} stroke-width="1.4"/>${R(0,5).map(i=>{const t=Math.PI*(i+.5)/5;return `<circle cx="${f(-Math.cos(t)*36)}" cy="${f(420-Math.sin(t)*36)}" r="2.6" fill="${i===3?'#ffd27a':'#4a3420'}" class="${i===3?'vfl':''}"/>`}).join('')}</g>
+  <rect y="660" width="600" height="240" fill="#0a0504" opacity=".8"/>${floor(660,.3)}
+  <g fill="#d6b15a" opacity=".05">${R(0,8).map(i=>`<polygon points="300,660 ${-500+i*200},900 ${-400+i*200},900"/>`).join('')}</g>`}
+ if(v===2){ // The Ballroom: curtains, chandeliers, proscenium sunburst, champagne
+  const chand=(x,y,s,i)=>`<g transform="translate(${x} ${y}) scale(${s})"><line y1="${-y/s}" y2="0" stroke="#3a2214" stroke-width="1.5"/>${[[0,46],[22,34],[40,22]].map(([dy,w])=>`<path d="M${-w} ${dy}Q0 ${dy+18} ${w} ${dy}" fill="none" ${G} stroke-width="1.6"/>`+R(0,Math.round(w/6)+1).map(k=>{const cx=-w+k*(2*w/Math.round(w/6));return `<line x1="${f(cx)}" y1="${dy+4}" x2="${f(cx)}" y2="${dy+12}" stroke="#e8d8b0" stroke-width=".8" opacity=".6"/><circle cx="${f(cx)}" cy="${dy+14}" r="2.2" fill="#fff4d6" class="vtw t${(k+i)%4}"/>`}).join('')).join('')}
+   <circle cy="22" r="60" fill="url(#vglow2)" opacity=".55"/><path d="M0 0v58" ${G} stroke-width="1.4"/><circle cy="62" r="4" fill="#ffe3a0" class="vtw t${i%4}"/></g>`;
+  const drape=side=>{const s=side?-1:1,x0=side?600:0;return `<g transform="translate(${x0} 0) scale(${s} 1)"><path d="M0 0H130Q96 300 118 520Q60 640 70 900H0Z" fill="url(#cur)"/>${R(0,6).map(k=>`<path d="M${16+k*19} 0Q${8+k*14} 300 ${18+k*15} ${560+k*10}" fill="none" stroke="#0e0203" stroke-width="5" opacity=".55"/>`).join('')}<path d="M130 0Q96 300 118 520Q60 640 70 900" fill="none" ${G} stroke-width="1.6"/><path d="M118 520q-30 20-50 10" fill="none" stroke="#d6b15a" stroke-width="2.2"/><circle cx="70" cy="532" r="5" fill="#d6b15a"/></g>`};
+  const coupe=(x,y)=>`<path d="M${x-13} ${y}q13 12 26 0z" fill="#e8c87a" opacity=".35" stroke="#d6b15a" stroke-width=".8"/><line x1="${x}" y1="${y+6}" x2="${x}" y2="${y+18}" stroke="#d6b15a" stroke-width=".8"/><line x1="${x-7}" y1="${y+18}" x2="${x+7}" y2="${y+18}" stroke="#d6b15a" stroke-width=".8"/>`;
+  a=`<radialGradient id="bbg" cx=".5" cy=".25" r=".9"><stop offset="0" stop-color="#3a1012"/><stop offset="1" stop-color="#080203"/></radialGradient><linearGradient id="cur" x1="0" x2="1"><stop offset="0" stop-color="#3d0b0d"/><stop offset=".6" stop-color="#6a1216"/><stop offset="1" stop-color="#2a0708"/></linearGradient>
+  <rect width="600" height="900" fill="url(#bbg)"/>
+  <g transform="translate(300 420)"><g ${G} stroke-width=".9" opacity=".4">${R(0,31).map(i=>{const t=Math.PI*(i+.5)/31;return `<line x1="${f(-Math.cos(t)*120)}" y1="${f(-Math.sin(t)*120)}" x2="${f(-Math.cos(t)*330)}" y2="${f(-Math.sin(t)*330)}"/>`}).join('')}</g>
+   ${[120,200,270,330].map((r,k)=>`<path d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0" fill="none" ${G} stroke-width="${k===3?2.4:1}" opacity="${.75-k*.1}"/>`).join('')}</g>
+  ${chand(300,150,1.25,0)}${chand(150,190,.85,1)}${chand(450,190,.85,2)}
+  <rect y="640" width="600" height="260" fill="#0a0203" opacity=".8"/>${floor(640,.28)}
+  <g>${[[300,628]].map(()=>'').join('')}${R(0,4).map(r=>R(0,4-r).map(k=>coupe(300+(k-(3-r)/2)*30,690-r*20)).join('')).join('')}</g>
+  <path d="M0 0H600V46Q450 90 300 52Q150 90 0 46Z" fill="url(#cur)"/><path d="M0 46Q150 90 300 52Q450 90 600 46" fill="none" ${G} stroke-width="1.6"/>
+  ${drape(0)}${drape(1)}`}
+ if(v===3){ // The Penthouse: tall stepped windows on the night city
+  const win=(x,w,i)=>{const t=150,b=720,c=x+w/2,step=`M${x} ${b}V${t+60}H${x+12}V${t+36}H${x+26}V${t+14}H${c-14}V${t}H${c+14}V${t+14}H${x+w-26}V${t+36}H${x+w-12}V${t+60}H${x+w}V${b}Z`;
+   const bl=[];let bx=x-10;while(bx<x+w+10){const bw=14+((bx*7)%5)*5,bh=90+((bx*13)%7)*38;bl.push([bx,bw,bh]);bx+=bw+2}
+   return `<clipPath id="pw${i}"><path d="${step}"/></clipPath><g clip-path="url(#pw${i})"><rect x="${x}" y="${t}" width="${w}" height="${b-t}" fill="url(#psky)"/>
+    ${i===1?'<circle cx="'+(c+18)+'" cy="250" r="22" fill="#f4ead4" opacity=".85"/><circle cx="'+(c+28)+'" cy="244" r="20" fill="#0d1020" opacity=".9"/>':''}
+    <path d="M${c} ${b}L${c-120} ${t}" stroke="#f4ead4" stroke-width="22" opacity=".05" class="vsl"/>
+    ${bl.map(([X,W,H],k)=>`<rect x="${X}" y="${b-H}" width="${W}" height="${H}" fill="#06070d"/>${k%4===1?`<path d="M${X+W/2} ${b-H-26}v26M${X+2} ${b-H}l${W/2-2} -14 ${W/2-2} 14" stroke="#1a1c2a" stroke-width="1.4" fill="#06070d"/>`:''}${R(0,Math.floor(H/12)).map(r=>R(0,Math.floor(W/6)).map(cc=>((X*3+r*7+cc*5)%9<2)?`<rect x="${X+2+cc*6}" y="${b-H+6+r*12}" width="2.6" height="3.4" fill="#f0c06a" class="${(X+r+cc)%5===0?'vcl c'+((r+cc)%3):''}"/>`:'').join('')).join('')}`).join('')}</g>
+    <path d="${step}" fill="none" ${G} stroke-width="3"/>${[1,2,3].map(k=>`<line x1="${x}" y1="${t+60+k*(b-t-60)/4}" x2="${x+w}" y2="${t+60+k*(b-t-60)/4}" ${G} stroke-width="1" opacity=".6"/>`).join('')}<line x1="${c}" y1="${t}" x2="${c}" y2="${b}" ${G} stroke-width="1.2" opacity=".7"/>`};
+  a=`<linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d1c"/><stop offset=".7" stop-color="#1a1428"/><stop offset="1" stop-color="#3a2028"/></linearGradient>
+  <radialGradient id="pbg" cx=".5" cy=".4" r=".9"><stop offset="0" stop-color="#1e1210"/><stop offset="1" stop-color="#050303"/></radialGradient><rect width="600" height="900" fill="url(#pbg)"/>
+  <g ${G} fill="none" stroke-width="1.2" opacity=".6">${R(0,4).map(i=>`<path d="M${i*22} ${100-i*20}H${600-i*22}"/>`).join('')}</g>
+  ${win(36,150,0)}${win(225,150,1)}${win(414,150,2)}
+  <rect y="720" width="600" height="180" fill="#0a0605"/><line y1="720" x2="600" y2="720" ${G} stroke-width="2.4"/>${floor(720,.22)}
+  <g opacity=".7"><path d="M80 860h170l10-60c-10-30-80-40-120-28-40 10-60 40-60 60z" fill="#050303" stroke="#3a2a18"/><line x1="100" y1="860" x2="100" y2="895" stroke="#3a2a18" stroke-width="3"/><line x1="230" y1="860" x2="230" y2="895" stroke="#3a2a18" stroke-width="3"/></g>`}
+ return VBG[v]=`<div class="vbg" aria-hidden="true"><svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice"><defs>${defs}</defs>${a}</svg></div>`}
+function bossBar(p,sc){const B=bossOn();if(!B)return '';const R=BR();
+ const x=R.minb&&p.st==='in'?(sc>=R.minb?'Ready to bank':`${R.minb-sc} more to bank`):R.cap&&p.st==='in'?`${Math.max(0,R.cap-sc)} to the rope`:B.chip;
+ return `<div class="bossbar" title="${esc(B.rule)}"><span>⚑ Boss</span><b>${esc(B.name)}</b><small>${esc(x)}</small></div>`}
+const bossOn=()=>S&&S.tour&&S.rules&&S.rules.boss?TOUR[S.tour.v].boss:null;
 function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=score(p),net=VIEW==='net',play=S.phase==='play';
  const my=play&&fi===S.cur&&mine(S.cur)&&!cp.bot;
  const others=S.players.map((q,i)=>i).filter(i=>i!==fi);
  const tag=!play?ST[p.st]:fi===S.cur?(cp.bot?'is thinking…':my?'your turn':'is playing'):`${p.st!=='in'?ST[p.st]+' · ':''}${cp.bot?esc(dn(cp))+' is thinking…':'waiting for '+esc(dn(cp))}`;
  const canW=my&&!p.win;
- return `<div class="play"><header class="top"><div class="logo">Empire Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:(S.daily?'Daily Deal · round '+S.round+' of '+DDR:'Round '+S.round+' · to '+tg())}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
+ return `<div class="play${S.tour&&VIEW==='local'?' venue v'+S.tour.v:''}">${S.tour&&VIEW==='local'?venueBg(S.tour.v):''}<header class="top"><div class="logo">Empire Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:(S.daily?'Daily Deal · round '+S.round+' of '+DDR:'Round '+S.round+' · to '+tg())}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
  <div class="body">
  ${others.length?`<section class="tbl" aria-label="The table">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
   return `<div class="row ${q.st}${now?' now':''}" data-p="${i}" title="${q.bot?LV[lvl(q)]+' computer':'Player'}"><span class="nm">${nameI(q,22)}</span><span class="pill ${now?'you':q.st}${now&&q.bot?' think':''}">${now?(q.bot?'Thinking':'Turn'):SHORT[q.st]}</span><span class="pips">${pips(q)}</span><span class="mini">${spread(q)}</span><span class="pts"><b>${score(q)}</b><small>${q.total}${q.heat?' · ×'+hm(q).toFixed(1):''}</small></span></div>`}).join('')}</section>`:''}
  <section class="stage${play&&p.st==='in'&&sc>=15?' hot':''}${my&&sc>=30?' pulse':''}" style="--pot:${Math.min(1,sc/50).toFixed(2)}" aria-live="polite">
   <div class="turn">${p.pt?porEl(p.pt,exprOf(p),52,true,p):''}<h1>${p.pt?esc(dn(p)):nameI(p,30)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
-  <div class="stats"><div class="big"><b>${sc}</b>this round</div><div class="sp">Total ${p.total}</div><div class="sp"><span class="lbl2">Run</span>${distinct(p)}/${RUN}</div><div class="sp" title="Heat grows each round you bank and resets when you bust">${heatPips(p)}×${hm(p).toFixed(1)}</div>${p.charm?'<div class="sp">✦ Charm</div>':''}</div>
+  ${bossBar(p,sc)}<div class="stats"><div class="big"><b>${sc}</b>${BR().cap&&S.tour?`<small class="capof">/${BR().cap}</small>`:''}this round</div><div class="sp">Total ${p.total}</div><div class="sp"><span class="lbl2">Run</span>${distinct(p)}/${RUN}</div><div class="sp" title="Heat grows each round you bank and resets when you bust">${heatPips(p)}×${hm(p).toFixed(1)}</div>${p.charm?'<div class="sp">✦ Charm</div>':''}</div>
   <div class="hand${p.st==='bust'?' busted':p.st==='stood'?' banked':''}">${spread(p,false)||`<p class="empty">${my?'No cards yet. Draw, or take from the Window.':'No cards yet.'}</p>`}${p.st==='stood'&&p.cards.length?`<div class="stamp"><small>Banked</small><b>${sc}</b></div>`:p.st==='bust'?'<div class="stamp bust"><b>Bust</b></div>':''}</div>
-  <div class="picks"><div class="window${p.win?' used':''}"><div class="wlab"><b>Window</b><small>${p.win?'Used this round':'Take one, once a round'}</small></div><div class="wcards">${S.win.map((c,k)=>{const dup=c.k==='num'&&p.cards.some(x=>x.v===c.v),ok=canW&&!dup;
+  <div class="picks"><div class="window${p.win?' used':''}${wn()?'':' shut'}"><div class="wlab"><b>Window</b><small>${!wn()?'Shut by the house tonight':p.win?'Used this round':'Take one, once a round'}</small></div><div class="wcards">${S.win.map((c,k)=>{const dup=c.k==='num'&&p.cards.some(x=>x.v===c.v),ok=canW&&!dup;
    return `<button class="wc${dup?' dupw':''}" data-a="wtake" data-i="${k}" ${ok?'':'disabled'} aria-label="Take ${cName(c)} from the Window${dup?' (you already hold one)':''}">${cardEl(c)}</button>`}).join('')}</div></div>
   ${p.act?`<div class="actbox">${cardEl(p.act,'held')}<div><b>${ACT[p.act.v][0]}</b><small>${ACT[p.act.v][2]} Use it this round.</small><button class="btn ghost" data-a="play" ${my&&actTargets(fi).length?'':'disabled'}>Play</button></div></div>`:''}</div>
   <details class="ticker"><summary>${fmt(S.log[0]||'')}</summary><ol class="log">${S.log.slice(1).map(l=>`<li>${fmt(l)}</li>`).join('')}</ol></details>
@@ -1379,14 +1494,14 @@ const heatPips=p=>`<span class="heat" aria-hidden="true">${Array.from({length:HE
 const peekTxt=k=>{const q=S.peek&&S.peek[k];if(!q)return '';const nm=q.k==='num'?q.v:q.k==='mul'?'Double':'+'+q.v;return `<small class="peek ${q.bust?'bad':'good'}">Next card was ${nm}${q.bust?' · would have bust':' · it was safe'}</small>`};
 const xpGain=()=>LASTXP&&S&&LASTXP.key===S.gid+':'+S.round?`<div class="xpgain">${xpBar().replace('</small>',` · <b style="font:inherit;color:var(--gold)">+${LASTXP.xp}</b></small>`)}</div>`:'';
 function tally(){const mx=Math.max(...S.players.map(p=>p.total));
- return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Next heat</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${nameI(p,24)}${p.st==='run'?' ✦':''}${peekTxt(i)}</td><td>${p.st==='bust'?'Bust':'+'+S.res[i]}</td><td>${p.st==='bust'?'Lost':'×'+(1+.1*(p.nh??p.heat??0)).toFixed(1)}</td><td>${p.total}</td></tr>`).join('')}</tbody></table><p class="note">Heat: each banked round raises your multiplier for the next, up to ×1.5. A bust resets it.</p>`}
+ return `<table class="tally"><thead><tr><th>Player</th><th>Round</th><th>Next heat</th><th>Total</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr class="${S.phase==='over'&&p.total===mx?'win':''}"><td>${nameI(p,24)}${p.st==='run'?' ✦':''}${peekTxt(i)}</td><td>${p.st==='bust'?'Bust':p.short?'Under '+BR().minb:'+'+S.res[i]}</td><td>${p.st==='bust'?'Lost':'×'+(1+.1*(p.nh??p.heat??0)).toFixed(1)}</td><td>${p.total}</td></tr>`).join('')}</tbody></table><p class="note">Heat: each banked round raises your multiplier for the next, up to ×1.5. A bust resets it.</p>`}
 function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
  if(S.menu)return `<div class="scrim"><div class="dlg"><h2>Paused</h2><p>Round ${S.round}, first to ${tg()} points.</p><div class="opts"><button class="btn" data-a="close">Back to the game</button>${net?`<button class="btn ghost" data-a="games">All games</button>${host?'<button class="btn ghost" data-a="again">Restart this game</button>':''}`:'<button class="btn ghost" data-a="again">Restart with these players</button><button class="btn ghost" data-a="setup">Change players</button>'}<button class="btn ghost" data-a="quit">Quit to main menu</button></div>${net?'':'<p class="note">Your game is saved. Resume it from the main menu.</p>'}${document.getElementById('rules').innerHTML.replace('<details class="rules" open>','<details class="rules">')}</div></div>`;
  if(S.pend){const[t,d]=ACT[S.pend.c.v],f=S.players[S.pend.from],can=mine(S.pend.from)&&!f.bot;
   return `<div class="scrim"><div class="dlg"><h2>${t}</h2><p>${esc(dn(f))} ${S.pend.play?'plays':'drew'} ${t}. ${can?d:''}</p><div class="opts">${f.bot?'<p class="think">Choosing…</p>':!can?`<p class="think">Waiting for ${esc(dn(f))} to choose…</p>`:S.pend.t.map(i=>`<button class="btn${i===S.pend.from?' ghost':''}" data-a="pick" data-i="${i}">${nameI(S.players[i],26)}${i===S.pend.from?' (you)':''} · ${score(S.players[i])}</button>`).join('')}</div></div></div>`}
  if(S.phase==='draft'){const d=S.draft,i=d.order[d.k],f=S.players[i],can=mine(i)&&!f.bot;
-  return `<div class="scrim"><div class="dlg"><h2>Round ${S.round} draft</h2><p>Each player takes one action card for this round. Whoever is furthest behind picks first.</p>${S.tour?`<p class="note">${esc(TOUR[S.tour.v].name)}. ${TOUR[S.tour.v].rule}</p>`:''}
-  <ol class="dorder">${d.order.map((j,k)=>`<li class="${k===d.k?'now':k<d.k?'done':''}">${nameI(S.players[j],22)}${S.players[j].act||S.players[j].charm?` · ${ACT[(S.players[j].act||S.players[j].charm).v][0]}`:''}</li>`).join('')}</ol>
+  return `<div class="scrim"><div class="dlg"><h2>Round ${S.round} draft</h2><p>Each player takes one action card for this round. Whoever is furthest behind picks first.</p>${S.tour?`<p class="note">${esc(TOUR[S.tour.v].name)}. ${TOUR[S.tour.v].rule}</p>${bossOn()?`<p class="bossnote"><span>Boss challenge</span><b>${esc(bossOn().name)}</b>${esc(bossOn().rule)}</p>`:''}`:''}
+  <ol class="dorder">${d.order.map((j,k)=>`<li class="${k===d.k?'now':k<d.k?'done':''}">${nameI(S.players[j],22)}${(S.players[j].act||S.players[j].charm)&&!S.players[j].bot?` · ${ACT[(S.players[j].act||S.players[j].charm).v][0]}`:''}</li>`).join('')}</ol>
   <p class="${can?'':'think'}">${can?`<b>${esc(dn(f))}</b>, choose your card.`:f.bot?`${esc(dn(f))} is choosing…`:`Waiting for ${esc(dn(f))} to choose…`}</p>
   <div class="dcards">${d.offer.map((c,k)=>`<button class="dc" data-a="dpick" data-i="${k}" ${can?'':'disabled'}>${cardEl(c)}<small>${ACT[c.v][2]}</small></button>`).join('')}</div><div class="opts"><button class="btn ghost" data-a="menu">Menu</button></div></div></div>`}
  if(S.phase==='end')return `<div class="scrim"><div class="dlg"><h2>Round ${S.round} tally</h2><p>${fmt(S.log[0]||'')}</p>${tally()}${xpGain()}<div class="opts">${meIn()?`<button class="btn" data-a="next">Deal round ${S.round+1}</button>`:''}${net?'<button class="btn ghost" data-a="games">All games</button>':''}</div></div></div>`;
@@ -1480,7 +1595,7 @@ function render(){let wr=null,sl=null,dr=null;if(S){NEW=S.last;S.last=-1;SLOW=!!
  if(NEW>=0&&S.lsrc==='draft'){const e=document.querySelector(`.dcards .dc[data-i="${S.dj}"] .card`);dr={r:e?e.getBoundingClientRect():null,p:S.dp}}S.lsrc='';
  if(S.hit){HIT=S.hit;S.hit=null}if(S.slam){sl=S.slam;S.slam=null;const fi=VIEW==='net'||VIEW==='local'?focusIdx():-1,e=sl.from===fi?document.querySelector('.actbox .card'):document.querySelector(`.row[data-p="${sl.from}"]`);sl.r=e?e.getBoundingClientRect():null;sl.held=!!(e&&e.classList.contains('card'));if(!sl.held&&sl.from===fi&&HELD&&Date.now()-HELD.t<30000){sl.r=HELD.r;sl.held=true}HELD=null}}tallyRewards();detectRx();
  const inplay=!(VIEW==='home'||VIEW==='rewards'||VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');document.body.classList.toggle('athome',VIEW==='home');document.body.classList.toggle('inplay',inplay);
- app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();tiltApply();glintSync();let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick()}
+ app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();tiltApply();glintSync();document.querySelector('.vbg')?.style.setProperty('--vt',-(Date.now()%60000)+'ms');let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
