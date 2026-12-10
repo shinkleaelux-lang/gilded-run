@@ -542,7 +542,7 @@ body.athome #app{z-index:auto}
 <li><b>Charm.</b> Cancels the first duplicate you draw this round.</li>
 <li><b>Use it or lose it.</b> Encore and Curtain Call that you haven't played are discarded when the round ends.</li>
 <li><b>Daily Deal.</b> Once a day, everyone plays the same shuffle: five rounds, solo, one try. Post your score to the leaderboard and share your result.</li>
-<li><b>The Casino.</b> Make your own gambler, then climb the Gilded Palace, a four-floor casino. Meet its people, talk to them, and sit at their tables. Each floor has a house rule; beat its host to take the elevator up. Earn up to three stars a table. The Proprietor waits at the top.</li>
+<li><b>The Casino.</b> Make your own gambler, then climb the Empire Palace, a four-floor casino. Meet its people, talk to them, and sit at their tables. Each floor has a house rule; beat its host to take the elevator up. Earn up to three stars a table. The Proprietor waits at the top.</li>
 <li><b>Levels and Gilt.</b> Every round earns experience. Levels pay Gilt and unlock some felts and card backs. Spend Gilt in the Boutique. Nothing is ever sold for money.</li>
 <li><b>Computer players.</b> Tap a seat's Person button to switch it to an Easy, Normal or Hard computer. Easy plays loose, Normal stands around 25 points, and Hard counts the cards still in the deck and saves its Window pick.</li>
 <li><b>Online games.</b> Under Online, create a game, fill seats with friends or computers, and everyone plays from their own phone. Moves sync as they happen, and Empire Run chimes and shows a banner when it's your turn while it's open. Send quick reactions to the table, and anyone at the table can call a rematch when a game ends.</li>
@@ -931,7 +931,7 @@ function vDaily(){dayRoll();const st=liveStreak(),lit=st?(st-1)%7+1:0,nx=STIP[st
  ${vDeal()}<h3 class="h3s">Today's quests</h3><ul class="quests">${RW.q.map(id=>{const[tx,n,g]=QUESTS[id],v=RW.qp[id]||0,done=RW.paid[id];return `<li class="${done?'done':''}"><span>${tx}</span><small>${done?'Done':v+' / '+n}</small><b>+${g}</b><i style="--p:${v/n}"></i></li>`}).join('')}</ul>
  <p class="note">${RW.bonus?'All three done today. Bonus collected.':'Finish all three for a +50 bonus.'} New quests every day. They count in games on this device and in your online games.</p>
  <button class="btn ghost wide" data-a="shop">Open the Boutique</button></section>`}
-/* portraits: layered Art Deco faces for you and the people of the Gilded Palace; expressions react to play */
+/* portraits: layered Art Deco faces for you and the people of the Empire Palace; expressions react to play */
 const SKIN=['#f1d3b8','#e2b48b','#c68e62','#9a6542','#6b4429'],HAIRC=['#17130e','#4a2e1c','#8a3b1d','#d9b45f','#c3c7cc'];
 const OUTC=['#a3263a','#1f4f8a','#1d6b5c','#6d3a8c','#a8621a','#17130e'],BGC=['#0f4a40','#3a0f17','#0f1a3a','#2a1036','#3b3220'];
 const POPT=[['skin','Skin',SKIN.map((c,i)=>i)],['face','Face',['oval','square']],['hair','Hair',['bob','waves','slick','curls','updo','bald']],['hairc','Hair colour',HAIRC.map((c,i)=>i)],
@@ -1042,7 +1042,7 @@ const porEl=(pt,ex,sz,crop,p)=>{const r=p?rxOf(p):null,turn=p&&S&&S.phase==='pla
   inner=`<i class="pimg" style="background-image:url('${img}');background-size:${k*100}% auto;background-position:${c((fx*k-.5)/(k-1)*100)} ${crop?c((fy*k-.5)/(k-1)*100):'18%'}"></i>`}
  else inner=portrait(pt,ex,crop);
  return `<span class="pfr${crop?' crop':''}${img?' paint':''} ex-${ex||'neutral'}${turn?' turnp':''}${r?' rx-'+r.k:''}" style="--ps:${sz}px${r?`;animation-delay:${-r.d}ms`:''}">${inner}</span>`};
-/* the Gilded Palace: a casino tower to climb, floor by floor, meeting its people. Stars and records stay on this device. */
+/* the Empire Palace: a casino tower to climb, floor by floor, meeting its people. Stars and records stay on this device. */
 const CH={
  ambrose:{name:'Ambrose',title:'The doorman',pt:{skin:3,face:'square',hair:'bald',hairc:4,beard:'handlebar',outfit:'tux',hat:'tophat',bg:4}},
  dizzy:{name:'Dizzy Fontaine',title:'Flapper and chatterbox',lvl:'easy',icon:'fan',pt:{skin:0,hair:'bob',hairc:0,hat:'cloche',outfit:'gown',col:0,acc:'pearls',lips:'rouge',lash:'yes',bg:1,img:'portraits/dizzy.webp',fx:.535,fy:.29},
@@ -1078,7 +1078,7 @@ const CH={
  ivy:{name:'Duchess Ivy',title:'Has never been seen to smile',lvl:'normal',icon:'lotus',pt:{skin:4,hair:'updo',hairc:0,outfit:'gown',col:1,acc:'earrings',lips:'rouge',lash:'yes',bg:2},
   intro:['…'],r:[['Good evening, Your Grace.','…Good evening.'],['Tough crowd.','Indeed.']],
   ybust:'Hm.',yrun:'…Impressive.',bust:'…',curtain:'Enough.',win:'Quite.',lose:'Well played. Truly.'},
- proprietor:{name:'The Proprietor',title:'Owns the Gilded Palace',lvl:'hard',icon:'coupe',host:true,pt:{skin:2,hair:'updo',hairc:4,outfit:'gown',col:5,acc:'pearls',lips:'rouge',lash:'yes',bg:4,img:'portraits/proprietor.webp',fx:.51,fy:.27},
+ proprietor:{name:'The Proprietor',title:'Owns the Empire Palace',lvl:'hard',icon:'coupe',host:true,pt:{skin:2,hair:'updo',hairc:4,outfit:'gown',col:5,acc:'pearls',lips:'rouge',lash:'yes',bg:4,img:'portraits/proprietor.webp',fx:.51,fy:.27},
   intro:['So. My invitation found you, and you climbed my tower.','One last table. Win it, and the Palace will know your name.'],r:[['That’s why I came.','Then let us begin.'],['Why did you invite me?','Win, and I’ll tell you.']],
   ybust:'The house thanks you.',yrun:'There it is. That’s why I sent for you.',bust:'Even I bleed, it seems.',curtain:'Not tonight.',win:'Come back when you’re ready.',lose:'At last.',
   beat:'The invitation was a test, and you passed. The Palace needs a Legend at its tables. The title is yours.'}};
@@ -1128,7 +1128,7 @@ function vTalk(){if(!TALK)return '';const c=CH[TALK.id],last=TALK.i>=TALK.lines.
  <blockquote>“${say(text)}”</blockquote>
  ${enc&&TALK.reply!=null?`<p class="note">${enc.who.length>1?'At the table: '+enc.who.map(x=>esc(CH[x].name)).join(' and ')+'. ':''}${esc(FLOORS[TALK.v].rule)} First to ${TOURT}.</p>`:''}
  <div class="opts">${btns}</div></div></div>`}
-const doorScene=()=>({scene:'door',id:'ambrose',i:0,lines:['Evening. Invitation? …Ah. The Proprietor’s own seal. I haven’t seen one of these in years.','Welcome to the Gilded Palace. Four floors of cards, and every table has a story.','Start in the Cellar, behind the bookcase. Beat the host of each floor and the elevator will take you higher.','Reach the Penthouse and you’ll meet the one who sent for you. Good luck, {you}.'],end:'Head down to the Cellar'});
+const doorScene=()=>({scene:'door',id:'ambrose',i:0,lines:['Evening. Invitation? …Ah. The Proprietor’s own seal. I haven’t seen one of these in years.','Welcome to the Empire Palace. Four floors of cards, and every table has a story.','Start in the Cellar, behind the bookcase. Beat the host of each floor and the elevator will take you higher.','Reach the Penthouse and you’ll meet the one who sent for you. Good luck, {you}.'],end:'Head down to the Cellar'});
 function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  const me=RW.me;
  return `${LS&&LS.tour&&LS.phase!=='over'?`<button class="btn ghost wide" data-a="resume">Return to your table in ${esc(TOUR[LS.tour.v].name)}</button>`:''}
@@ -1148,7 +1148,7 @@ function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,41
   <text x="150" y="${y0+60}" text-anchor="middle" font-size="11" fill="${open?'#f4ead4':'#5d5a50'}" font-family="Josefin Sans,sans-serif">${open?'★ '+s+' / 9':'Locked'}</text>
   ${cur?`<g transform="translate(${x0+8} ${y1-30})"><circle cx="13" cy="13" r="14" fill="#d6b15a"/><foreignObject x="1" y="1" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="pmk">${portrait(RW.me.pt,'smile',true)}</div></foreignObject></g>`:''}
   ${!open?`<path d="M${150-6} ${y1-14}v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#5d5a50" stroke-width="2"/><rect x="${150-8}" y="${y1-15}" width="16" height="11" rx="2" fill="#5d5a50"/>`:''}</g>`}).join('');
- return `<svg viewBox="0 0 300 430" class="tower" role="group" aria-label="The Gilded Palace. Tap a floor.">
+ return `<svg viewBox="0 0 300 430" class="tower" role="group" aria-label="The Empire Palace. Tap a floor.">
  <g stroke="url(#gold)" fill="none" stroke-width="1.4"><path d="M150 4V40"/><path d="M128 78V58H172V78"/><path d="M136 58V46H164V58"/><path d="M143 46V38H157V46"/>${[0,1,2].map(k=>`<path d="M${120-k*0} ${78}A${30-k*7} ${30-k*7} 0 0 1 ${180} 78" opacity="${.9-k*.25}"/>`).join('')}</g>
  <g stroke="#d6b15a" opacity=".3">${Array.from({length:9},(_,i)=>`<line x1="150" y1="78" x2="${150+Math.cos(Math.PI*(i+1)/10)*-60}" y2="${78-Math.sin(Math.PI*(i+1)/10)*40}"/>`).join('')}</g>
  ${fl}
@@ -1158,7 +1158,7 @@ function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,41
 function newChar(){return{name:(L.names.find((n,i)=>!L.bots[i]&&n.trim()&&!/^Player \d+$/.test(n))||'').trim(),nick:'',pt:{skin:Math.floor(Math.random()*5),face:'oval',hair:['bob','waves','slick','curls','updo'][Math.floor(Math.random()*5)],hairc:Math.floor(Math.random()*4),hat:'none',beard:'none',outfit:['tux','gown','suit','waistcoat'][Math.floor(Math.random()*4)],col:Math.floor(Math.random()*5),acc:'none',lips:'natural',lash:'no',bg:Math.floor(Math.random()*5)},ex:'smile'}}
 function vCreate(){if(!CREATE)return '';const pt=CREATE.pt,first=!RW.me;
  const val=(k,v)=>k==='skin'?`<i class="sw2" style="background:${SKIN[v]}"></i>`:k==='hairc'?`<i class="sw2" style="background:${HAIRC[v]}"></i>`:k==='col'?`<i class="sw2" style="background:${OUTC[v]}"></i>`:k==='bg'?`<i class="sw2" style="background:${BGC[v]}"></i>`:esc(PNAME[v]||v);
- return `<div class="scrim"><div class="dlg mkd"><h2>${first?'Who are you?':'Your gambler'}</h2>${first?'<p>An invitation has arrived from the Gilded Palace. Who walks through the door?</p>':''}
+ return `<div class="scrim"><div class="dlg mkd"><h2>${first?'Who are you?':'Your gambler'}</h2>${first?'<p>An invitation has arrived from the Empire Palace. Who walks through the door?</p>':''}
  <div class="mkp">${porEl(pt,CREATE.ex,150)}<div class="exr">${[['neutral','Calm'],['smile','Pleased'],['worry','Nervous'],['wince','Bust'],['grin','Triumph'],['smug','Smug']].map(([e,t])=>`<button class="sm${CREATE.ex===e?' on':''}" data-a="mkex" data-e="${e}">${t}</button>`).join('')}</div></div>
  <label class="lbl" for="mkname">Name</label><input id="mkname" maxlength="16" value="${esc(CREATE.name)}" placeholder="Vivian Hart" autocomplete="off">
  <label class="lbl" for="mknick">Nickname <small>(optional)</small></label><input id="mknick" maxlength="14" value="${esc(CREATE.nick)}" placeholder="Lucky" autocomplete="off">
@@ -1229,7 +1229,7 @@ function vOnline(){if(DBST!=='on')return `<p class="note">${DBST==='off'?'Online
  <h3 class="h3s">Your games</h3>${my.length?`<div class="glist">${my.map(g=>gRow(g,false)).join('')}</div>`:'<p class="note">No games yet. Create one, or join an open game below.</p>'}
  <h3 class="h3s">Open to join</h3>${open.length?`<div class="glist">${open.map(g=>gRow(g,true)).join('')}</div>`:'<p class="note">No open games right now.</p>'}
  <p class="note">Moves sync as they happen. While Empire Run is open, it chimes and shows a banner when it’s your turn in any of your games.</p>`}
-/* the start screen: a lobby mural of the Gilded Palace in silver and gold marble, swept by spotlights, and the modes to choose from */
+/* the start screen: a lobby mural of the Empire Palace in silver and gold marble, swept by spotlights, and the modes to choose from */
 let LIGHTS='';
 function cityLights(){if(LIGHTS)return LIGHTS;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,
  B=[[0,74,250],[74,184,264],[184,230,266],[240,286,100],[296,342,111],[342,388,140],[388,498,236],[498,544,157],[544,590,219],[594,724,141],[724,798,255],[798,844,44],[854,944,262],[944,1004,131],[1008,1098,126],[1102,1232,231],[1232,1278,86],[1278,1368,121],[1378,1438,177],[1448,1578,58],[1578,1688,97]],
@@ -1269,10 +1269,10 @@ function mural(){if(MURAL)return MURAL;const O=[200,34],rods=[];
 </svg>`;return MURAL}
 function vHome(){const d=ddRec(),live=LS&&LS.phase!=='over'&&!LS.daily,ddLive=LS&&LS.daily===d.day&&LS.phase!=='over',stars=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  return `<div class="home"><div class="mbg" aria-hidden="true">${mural()}</div><div class="spots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="lights" aria-hidden="true">${cityLights()}</div>
- <header class="htitle"><small>The Gilded Palace</small><h1>Empire Run</h1><p>A push-your-luck card game</p></header>
+ <header class="htitle"><small>The Empire Palace</small><h1>Empire Run</h1><p>A push-your-luck card game</p></header>
  <nav class="modes" aria-label="Choose how to play">
  ${live?`<button class="mode resume" data-a="resume"><b>Resume your game</b><small>Round ${LS.round}${LS.tour?' · '+esc(TOUR[LS.tour.v].name):''}</small></button>`:''}
- <button class="mode" data-a="tab-tour"><b>The Casino</b><small>${RW.me?`${esc(FLOORS[curFloor()].name)} · ${stars} of 36 stars`:'A story for one. Climb the Gilded Palace.'}</small></button>
+ <button class="mode" data-a="tab-tour"><b>The Casino</b><small>${RW.me?`${esc(FLOORS[curFloor()].name)} · ${stars} of 36 stars`:'A story for one. Climb the Empire Palace.'}</small></button>
  <button class="mode" data-a="tab-local"><b>Friends &amp; Computers</b><small>Pass one phone around, or play the house</small></button>
  <button class="mode" data-a="tab-online"><b>Online</b><small>Everyone plays from their own phone</small></button>
  <button class="mode" data-a="${d.done?'ddboard':'daily'}"><b>Daily Deal #${ddNum(d.day)}</b><small>${d.done?`You scored ${d.score} · leaderboard`:ddLive?`Resume · round ${LS.round} of ${DDR}`:'Same shuffle for everyone, one try'}</small></button></nav>
