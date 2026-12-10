@@ -13,6 +13,8 @@ const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const KEEP_DAYS = 30;
 const GAME_PATH = /^games\/[A-Z0-9]{5}$/;
 const UID = /^u_[a-z0-9]{8,48}$/;
+const DAILY_PATH = /^daily\/u_[a-z0-9]{8,48}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /* ---------- storage: everything lives in memory, written through to disk or Postgres ---------- */
 const kv = new Map();
@@ -80,6 +82,8 @@ async function flush() {
 function cleanup() {
   const cutoff = Date.now() - KEEP_DAYS * 864e5;
   for (const [k, v] of kv) if (k.startsWith('games/') && (v.updated || 0) < cutoff) put(k, undefined);
+  const dayCut = Date.now() - 3 * 864e5;
+  for (const [k, v] of kv) if (k.startsWith('daily/') && (v.updated || 0) < dayCut) put(k, undefined);
 }
 
 /* ---------- push notifications ---------- */
@@ -101,18 +105,32 @@ function initPush() {
   return keys.publicKey;
 }
 
+function leader(s) {
+  if (!s || !Array.isArray(s.players)) return null;
+  const mx = Math.max(...s.players.map((p) => p.total || 0));
+  if (mx <= 0) return null;
+  const top = s.players.filter((p) => (p.total || 0) === mx);
+  return top.length === 1 ? top[0] : null;
+}
+
 function maybePush(id, prev, next) {
+  const code = id.split('/')[1];
   const to = next.turn;
-  if (!to || next.status !== 'play' || to === next.by || (prev && prev.turn === to)) return;
-  // Skip when that player is looking at the game right now: the page chimes for them already.
+  if (to && next.status === 'play' && to !== next.by && !(prev && prev.turn === to))
+    notify(to, { title: 'Your turn in Gilded Run', body: `Game ${code} is waiting for your move.`, tag: 'gr-' + id, url: '/#join=' + code });
+  // Tell the player who just lost the lead, so they come back to win it back.
+  const was = leader(prev && prev.state), now = leader(next.state);
+  if (was && was.uid && now && now !== was && now.uid !== was.uid && was.uid !== next.by && (next.status === 'play' || next.status === 'done')) {
+    const who = now.uid ? (kv.get('user/' + now.uid) || {}).name || 'Another player' : now.name || 'A computer';
+    notify(was.uid, { title: 'You lost the lead', body: `${who} just took the lead in game ${code}.`, tag: 'gr-lead-' + id, url: '/#join=' + code });
+  }
+}
+
+function notify(to, msg) {
+  // Skip when that player is looking at the game right now: the page tells them already.
   for (const c of clients) if (c.uid === to && c.visible) return;
   const subs = kv.get('push/' + to) || [];
-  const payload = JSON.stringify({
-    title: 'Your turn in Gilded Run',
-    body: `Game ${id.split('/')[1]} is waiting for your move.`,
-    tag: 'gr-' + id,
-    url: '/',
-  });
+  const payload = JSON.stringify(msg);
   for (const s of subs) {
     webpush.sendNotification(s, payload, { TTL: 6 * 3600 }).catch((e) => {
       if (e.statusCode === 404 || e.statusCode === 410) {
@@ -189,12 +207,19 @@ function sendSub(ws, sid, sub) {
     send(ws, { t: 'snap', sid, id: sub.path.split('/').pop(), exists: !!d, data: d || null });
   } else if (sub.kind === 'list' && sub.coll === 'games') {
     send(ws, { t: 'list', sid, docs: listGames(sub) });
+  } else if (sub.kind === 'list' && sub.coll === 'daily') {
+    const day = Array.isArray(sub.where) && sub.where[0] === 'day' ? String(sub.where[2]) : '';
+    const out = [];
+    for (const [k, v] of kv) if (k.startsWith('daily/') && v.day === day) out.push({ id: k.slice(6), data: v });
+    out.sort((a, b) => (b.data.score || 0) - (a.data.score || 0));
+    send(ws, { t: 'list', sid, docs: out.slice(0, 200) });
   }
 }
 
 function broadcast(p) {
   for (const ws of clients)
-    for (const [sid, sub] of ws.subs) if ((sub.kind === 'doc' && sub.path === p) || sub.kind === 'list') sendSub(ws, sid, sub);
+    for (const [sid, sub] of ws.subs)
+      if ((sub.kind === 'doc' && sub.path === p) || (sub.kind === 'list' && p.startsWith(sub.coll + '/'))) sendSub(ws, sid, sub);
 }
 
 function handle(ws, m) {
@@ -214,7 +239,7 @@ function handle(ws, m) {
       return;
     case 'sub':
       if (ws.subs.size > 20) return;
-      ws.subs.set(m.sid, { kind: m.kind, path: m.path, coll: m.coll, order: m.order, dir: m.dir, limit: m.limit });
+      ws.subs.set(m.sid, { kind: m.kind, path: m.path, coll: m.coll, order: m.order, dir: m.dir, limit: m.limit, where: m.where });
       return sendSub(ws, m.sid, ws.subs.get(m.sid));
     case 'unsub':
       ws.subs.delete(m.sid);
@@ -235,6 +260,7 @@ function handle(ws, m) {
     case 'update':
     case 'delete': {
       if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
+      if (typeof m.path === 'string' && DAILY_PATH.test(m.path)) return daily(ws, m, reply);
       if (typeof m.path !== 'string' || !GAME_PATH.test(m.path)) return reply({ t: 'err', msg: 'bad path' });
       const prev = kv.get(m.path);
       if (m.t === 'delete') {
@@ -252,6 +278,21 @@ function handle(ws, m) {
       return broadcast(m.path);
     }
   }
+}
+
+// Daily Deal scores: one document per player, which only that player can write.
+function daily(ws, m, reply) {
+  if (m.path !== 'daily/' + ws.uid) return reply({ t: 'err', msg: 'you can only post your own score' });
+  if (m.t === 'delete') put(m.path, undefined);
+  else {
+    const d = m.data || {};
+    if (!DAY.test(String(d.day))) return reply({ t: 'err', msg: 'bad day' });
+    const marks = Array.isArray(d.marks) ? d.marks.slice(0, 5).map((x) => String(x).slice(0, 2)) : [];
+    const rec = { day: d.day, score: Math.max(0, Math.min(2000, Math.round(Number(d.score) || 0))), marks, icon: String(d.icon || '').slice(0, 12), uid: ws.uid, done: !!d.done, updated: Date.now() };
+    put(m.path, m.t === 'update' ? { ...(kv.get(m.path) || {}), ...rec } : rec);
+  }
+  reply({ t: 'ok' });
+  broadcast(m.path);
 }
 
 function setName(uid, name) {

@@ -1,5 +1,5 @@
 // Gilded Run service worker: works offline for pass-and-play, shows turn notifications.
-const CACHE = 'gilded-run-v1';
+const CACHE = 'gilded-run-v2';
 const CORE = ['/', '/hosted.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -42,7 +42,8 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ws) => {
-      for (const w of ws) if ('focus' in w) return w.focus();
+      const url = (e.notification.data && e.notification.data.url) || '/';
+      for (const w of ws) if ('focus' in w) { w.postMessage({ open: url }); return w.focus(); }
       return self.clients.openWindow((e.notification.data && e.notification.data.url) || '/');
     })
   );

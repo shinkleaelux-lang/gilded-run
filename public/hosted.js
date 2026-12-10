@@ -58,7 +58,8 @@
       var q = { o: 'updated', d: 'desc', l: 40 };
       q.orderBy = function (f, d) { q.o = f; q.d = d || 'asc'; return q; };
       q.limit = function (x) { q.l = x; return q; };
-      q.onSnapshot = function (cb) { return listen({ t: 'sub', kind: 'list', coll: c, order: q.o, dir: q.d, limit: q.l }, cb); };
+      q.where = function (f, op, v) { q.w = [f, op, v]; return q; };
+      q.onSnapshot = function (cb) { return listen({ t: 'sub', kind: 'list', coll: c, order: q.o, dir: q.d, limit: q.l, where: q.w }, cb); };
       return q;
     },
   };
@@ -107,6 +108,11 @@
     });
   });
   document.addEventListener('visibilitychange', function () { send({ t: 'vis', v: document.visibilityState === 'visible' }); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var u = e.data && e.data.open; if (typeof u === 'string' && u.indexOf('#join=') >= 0) location.hash = u.slice(u.indexOf('#'));
+    });
+  }
   connect();
 })();
