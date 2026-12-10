@@ -469,12 +469,17 @@ body.athome #app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:ma
 .mural svg{height:100%;width:auto;max-width:100%}
 .spots{position:fixed;left:0;right:0;top:0;height:calc(var(--sky)*.92);pointer-events:none;z-index:0;overflow:hidden;opacity:.6}
 .spots i{position:absolute;bottom:0;width:26vmax;height:140%;margin-left:-13vmax;transform-origin:50% 100%;background:linear-gradient(to top,rgba(255,244,214,.5),rgba(255,236,190,.14) 55%,transparent 92%);clip-path:polygon(47% 100%,53% 100%,100% 0,0 0);filter:blur(5px);mix-blend-mode:screen;animation:spot 9s ease-in-out infinite alternate}
-.spots i:nth-child(1){left:8%;animation-duration:8s;--a:-28deg;--b:14deg}
-.spots i:nth-child(2){left:30%;animation-duration:11s;animation-delay:-4s;--a:20deg;--b:-18deg}
-.spots i:nth-child(3){left:52%;animation-duration:13s;animation-delay:-2s;--a:-10deg;--b:24deg;opacity:.8}
-.spots i:nth-child(4){left:74%;animation-duration:9.5s;animation-delay:-6s;--a:26deg;--b:-16deg}
-.spots i:nth-child(5){left:94%;animation-duration:12s;animation-delay:-1s;--a:-24deg;--b:8deg;opacity:.7}
-@keyframes spot{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+.spots i:nth-child(1){left:8%;animation-duration:8s;--a:-28deg;--b:14deg;animation-name:spot1}
+.spots i:nth-child(2){left:30%;animation-duration:11s;animation-delay:-4s;--a:20deg;--b:-18deg;animation-name:spot2}
+.spots i:nth-child(3){left:52%;animation-duration:13s;animation-delay:-2s;--a:-10deg;--b:24deg;animation-name:spot3;opacity:.8}
+.spots i:nth-child(4){left:74%;animation-duration:9.5s;animation-delay:-6s;--a:26deg;--b:-16deg;animation-name:spot4}
+@keyframes spot1{from{transform:rotate(-28deg)}to{transform:rotate(14deg)}}
+@keyframes spot2{from{transform:rotate(20deg)}to{transform:rotate(-18deg)}}
+@keyframes spot3{from{transform:rotate(-10deg)}to{transform:rotate(24deg)}}
+@keyframes spot4{from{transform:rotate(26deg)}to{transform:rotate(-16deg)}}
+@keyframes spot5{from{transform:rotate(-24deg)}to{transform:rotate(8deg)}}
+.spots i:nth-child(5){left:94%;animation-duration:12s;animation-delay:-1s;--a:-24deg;--b:8deg;animation-name:spot5;opacity:.7}
+
 .home .modes,.home .hrow{position:relative;z-index:3}
 .modes{display:grid;gap:9px}
 @media(min-width:600px){.modes{grid-template-columns:1fr 1fr}.modes .resume{grid-column:1/-1}}
@@ -501,7 +506,7 @@ body.athome #app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:ma
 @keyframes lroom{0%{opacity:.85}88%{opacity:0}96%{opacity:.85}}
 .lfig{fill:#060303}
 .lwk{animation:lwalk 18s linear infinite}
-@keyframes lwalk{0%{transform:translateX(-4px)}45%,100%{transform:translateX(var(--w))}}
+@keyframes lwalk{0%{transform:translateX(-4px)}45%,100%{transform:translateX(16px)}}
 @media(prefers-reduced-motion:reduce){.lbl,.lrm,.lwk{animation:none}.lwk{transform:translateX(-9px)}}
 @media(prefers-reduced-motion:reduce){.spots i{animation:none;transform:rotate(var(--a))}}
 
@@ -1235,7 +1240,7 @@ function cityLights(){if(LIGHTS)return LIGHTS;let sd=7;const R=()=>(sd=(sd*16807
   for(let r=0;r<rows;r++){const y=t+14+r*11;
    if(rooms.has(r)){const w=11,x=Math.round(x0+Math.floor(R()*Math.max(1,cols-1))*7-1),id='lr'+n++,dur=(12+R()*14).toFixed(1),del=(-R()*30).toFixed(1),rev=R()<.5;
     D.push(`<clipPath id="${id}"><rect x="${x}" y="${y-3}" width="${w}" height="10"/></clipPath>`);
-    F.push(`<g clip-path="url(#${id})"><rect class="lrm" x="${x}" y="${y-3}" width="${w}" height="10" style="animation-duration:${(30+R()*30).toFixed(0)}s;animation-delay:${del}s"/><g transform="translate(${x} ${y+7})"><g class="lwk" style="--w:${w+8}px;animation-duration:${dur}s;animation-delay:${(-R()*dur).toFixed(1)}s${rev?';animation-direction:reverse':''}"><circle cx="0" cy="-6.6" r="1.4"/><path d="M-1.9 -5H1.9L2.4 0H-2.4Z"/></g></g><rect x="${x+5}" y="${y-3}" width="1" height="10"/><rect x="${x}" y="${y}" width="${w}" height=".8"/></g>`);continue}
+    F.push(`<g clip-path="url(#${id})"><rect class="lrm" x="${x}" y="${y-3}" width="${w}" height="10" style="animation-duration:${(30+R()*30).toFixed(0)}s;animation-delay:${del}s"/><g transform="translate(${x} ${y+7})"><g class="lwk" style="animation-duration:${dur}s;animation-delay:${(-R()*dur).toFixed(1)}s${rev?';animation-direction:reverse':''}"><circle cx="0" cy="-6.6" r="1.4"/><path d="M-1.9 -5H1.9L2.4 0H-2.4Z"/></g></g><rect x="${x+5}" y="${y-3}" width="1" height="10"/><rect x="${x}" y="${y}" width="${w}" height=".8"/></g>`);continue}
    for(let c=0;c<cols;c++){const v=R(),x=x0+c*7;
     if(v<.05)W.push(`<rect x="${x}" y="${y}" width="3" height="3.6" opacity="${(.45+R()*.4).toFixed(2)}"/>`);
     else if(v<.085)W.push(`<rect class="lbl${R()<.5?' lb2':''}" x="${x}" y="${y}" width="3" height="3.6" style="animation-duration:${(8+R()*16).toFixed(1)}s;animation-delay:${(-R()*24).toFixed(1)}s"/>`)}}});
