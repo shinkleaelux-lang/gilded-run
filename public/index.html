@@ -290,6 +290,84 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .rules summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:44px;display:flex;align-items:center}
 .rules ul{padding-left:1.2em;margin:4px 0}
 .rules li{margin-bottom:6px}
+
+/* focused play layout: the whole table fits one screen; Draw and Stand stay at the bottom */
+body.inplay #app{padding-bottom:0}
+.play{display:flex;flex-direction:column;min-height:calc(100dvh - max(10px,env(safe-area-inset-top)))}
+@media(min-height:540px){.play{height:calc(100dvh - max(10px,env(safe-area-inset-top)))}}
+.play .top{padding:2px 0 8px;gap:8px}
+.play .top .sm{min-height:40px}
+.play .top .sm.ic{width:40px}
+.play .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.tbl{flex:none;display:grid;gap:4px;max-height:34dvh;overflow:auto;scrollbar-width:thin}
+.tbl .row{display:grid;grid-template-columns:minmax(0,auto) auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 10px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.18);min-height:34px}
+.tbl .row.now{border-color:var(--gold);background:linear-gradient(90deg,rgba(214,177,90,.18),rgba(0,0,0,.15));padding-left:10px}
+.tbl .row.bust{opacity:.6}
+.tbl .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl .pill{font-size:11px;padding:0 6px}
+.tbl .pill:empty{display:none}
+.tbl .pips{display:flex;gap:3px;flex-wrap:wrap;min-width:0}
+.pip{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:999px;background:var(--c,#2a2219);color:var(--iv);font-size:11px;font-weight:700;border:1px solid rgba(214,177,90,.6)}
+.pip.m{background:var(--ink);color:var(--gold)}
+.pip.a{background:#0f4a40;color:var(--iv);font-weight:600;font-size:10px;padding:0 6px}
+.pip.dup{outline:2px solid var(--ruby);outline-offset:1px}
+.tbl .mini{display:none}
+.tbl .pts{display:grid;justify-items:end;line-height:1.05;margin:0}
+.tbl .pts b{font-family:Limelight,serif;font-weight:400;font-size:18px;color:var(--gold)}
+.tbl .pts small{font-size:11px;opacity:.8}
+.play .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 8px}
+.play .turn{gap:8px;flex:none}
+.play .turn h1{font-size:clamp(22px,5.5vw,34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.play .turn span{font-size:14px}
+.play .stats{flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:2px 0 6px;font-size:13px;overflow:hidden}
+.play .stats>div{flex:none}
+.play .stats .big{margin-right:4px}
+.play .stats b{font-size:22px;margin-right:4px}
+.play .stats .big b{font-size:28px}
+.play .stats .sp{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px}
+.play .stats .lbl2{opacity:.75}
+.play .stats .heat i{width:6px;height:10px}
+.play .hand{flex:1 1 0;min-height:64px;overflow:hidden;align-content:center;justify-content:center;--cw:70px}
+.play .hand .empty{width:100%;text-align:center}
+.play .hand.ov{flex-wrap:nowrap;gap:0;align-items:center}
+.play .hand.ov .card+.card{margin-left:var(--ov)}
+.play .hand.ov .card{box-shadow:-3px 0 6px rgba(0,0,0,.35)}
+.picks{flex:none;display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.play .window{flex:1;min-width:0;margin:0;padding:6px 8px 8px}
+.play .wlab{margin-bottom:5px;gap:2px 8px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.play .wlab small{overflow:hidden;text-overflow:ellipsis}
+.play .wlab b{font-size:16px}
+.play .wlab small{font-size:12px}
+.play .wcards{gap:6px;--cw:clamp(38px,min(13vw,7.6dvh),84px)}
+.actbox{flex:none;display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--gold);border-radius:4px;background:rgba(214,177,90,.08);max-width:56%;--cw:clamp(36px,min(10vw,7dvh),64px)}
+.actbox>div:not(.card){display:grid;gap:3px;min-width:0}
+.actbox b{font-family:Limelight,serif;font-weight:400;font-size:16px;color:var(--gold)}
+.actbox small{font-size:11px;line-height:1.2;opacity:.9}
+@media(max-width:520px){.actbox small{display:none}.actbox{max-width:48%}.play .wlab small{display:none}.play .wlab b::after{content:' · 1 pick';font-family:'Josefin Sans',sans-serif;font-size:12px;color:var(--iv);opacity:.8}.play .window.used .wlab b::after{content:' · used'}}
+@media(max-height:700px){.play .turn h1{font-size:22px}.play .stage{padding-top:6px}.tbl .row{min-height:30px;padding:2px 8px}.pip{min-width:18px;height:18px}}
+.actbox .btn{min-height:36px;padding:4px 12px;font-size:15px;justify-self:start}
+.ticker{flex:none;margin-top:6px;font-size:13px;position:relative}
+.ticker summary{list-style:none;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0;min-height:28px;border-top:1px solid var(--line)}
+.ticker summary::-webkit-details-marker{display:none}
+.ticker summary::before{content:'▸ ';color:var(--gold)}
+.ticker[open] summary::before{content:'▾ '}
+.ticker .log{margin:0;padding:6px 0 0;border:0;font-size:13px}
+.play .bar{flex:none;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 0 calc(-1*max(16px,env(safe-area-inset-left)));padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(rgba(7,28,24,.6),var(--felt2));border-top:1px solid var(--line);position:sticky;bottom:0;z-index:3;display:flex;gap:10px;align-items:center}
+.play .bar .btn{flex:1;min-height:52px;font-size:17px;padding:8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){.play .bar .btn{font-size:16px}.play .bar{gap:8px}}
+.play .bar .deck{--cw:40px;flex:none}
+.play .bar .react{flex:none;width:48px;min-height:52px}
+.play .bar .react .ico{margin:0}
+.emopop{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:grid;gap:6px;padding:8px;background:var(--felt);border:1.5px solid var(--gold);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.emopop .sm{display:flex;gap:6px;align-items:center;justify-content:flex-start}
+.emopop .ico{margin:0}
+@media(min-width:700px){.tbl .pips{display:none}.tbl .mini{display:flex;margin:0;--cw:clamp(30px,4.6vw,46px);gap:4px}.tbl .row{padding:6px 12px}.tbl .nm{font-size:16px}}
+@media(min-width:900px) and (orientation:landscape){
+ .play .body{flex-direction:row-reverse;align-items:stretch}
+ .tbl{width:min(380px,36%);max-height:none;align-content:start}
+ .tbl .row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm pill pts" "mini mini mini"}
+ .tbl .nm{grid-area:nm}.tbl .pill{grid-area:pill}.tbl .pts{grid-area:pts}.tbl .mini{grid-area:mini;--cw:44px}
+ .play .bar{margin:0;border-radius:4px 4px 0 0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -801,27 +879,42 @@ function focusIdx(){const P=S.players;
  const hum=P.map((p,i)=>i).filter(i=>!P[i].bot);if(!hum.length)return S.cur;if(hum.length===1)return hum[0];
  let n=S.cur;for(let k=0;k<P.length;k++){n=(n+1)%P.length;if(!P[n].bot&&P[n].st==='in')return n}
  return hum[0]}
+let EMOOPEN=false;
+const pips=q=>{const dv=q.st==='bust'&&q.cards.length?q.cards[q.cards.length-1].v:null;
+ return q.cards.map(c=>`<i class="pip${c.v===dv?' dup':''}" style="--c:${JEW[c.v%5]}">${c.v}</i>`).join('')+q.mods.map(m=>`<i class="pip m">${m.k==='mul'?'×2':'+'+m.v}</i>`).join('')+(q.charm?'<i class="pip m" title="Charm">✦</i>':'')+(q.act?`<i class="pip a">${ACT[q.act.v][0]}</i>`:'')};
+const SHORT={in:'',stood:'Banked',bust:'Bust',run:'Run!'};
 function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=score(p),net=VIEW==='net',play=S.phase==='play';
  const my=play&&fi===S.cur&&mine(S.cur)&&!cp.bot;
  const others=S.players.map((q,i)=>i).filter(i=>i!==fi);
  const tag=!play?ST[p.st]:fi===S.cur?(cp.bot?'is thinking…':my?'your turn':'is playing'):`${p.st!=='in'?ST[p.st]+' · ':''}${cp.bot?esc(dn(cp))+' is thinking…':'waiting for '+esc(dn(cp))}`;
- return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:(S.daily?'Daily Deal · round '+S.round+' of '+DDR:'Round '+S.round+' · first to '+tg())}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
- <nav class="chips" aria-label="Scores">${S.players.map((q,i)=>`<div class="chip${i===S.cur&&play?' on':''}${q.st==='bust'?' out':''}">${nameI(q,22)}<b>${q.total}</b>${q.heat?`<span class="hx">×${hm(q).toFixed(1)}</span>`:''}</div>`).join('')}</nav>
- <div class="main"><section class="stage${play&&p.st==='in'&&sc>=15?' hot':''}${my&&sc>=30?' pulse':''}" style="--pot:${Math.min(1,sc/50).toFixed(2)}" aria-live="polite">
-  <div class="turn"><h1>${nameI(p,48)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
-  <div class="stats"><div><b>${sc}</b>this round</div><div><b>${distinct(p)}/${RUN}</b>toward a Gilded Run</div>${p.charm?'<div><b>✦</b>Charm held</div>':''}${p.win?'<div><b>◇</b>Window used</div>':''}<div title="Heat grows each round you bank and resets when you bust">${heatPips(p)}<b style="margin-left:8px">×${hm(p).toFixed(1)}</b>Heat</div></div>
-  <div class="hand">${spread(p,false)||`<p class="empty">${my?'No cards yet. Draw or take from the Window to begin.':'No cards yet.'}</p>`}</div>
-  ${p.act?`<div class="actrow">${cardEl(p.act,'held')}<div><b>${ACT[p.act.v][0]}</b><small>${ACT[p.act.v][1]} Play it before your move. Unplayed actions are lost when the round ends.</small><button class="btn ghost" data-a="play" ${my&&actTargets(fi).length?'':'disabled'}>Play ${ACT[p.act.v][0]}</button></div></div>`:''}
-  <div class="window"><div class="wlab"><b>The Window</b><small>${p.win?'You have used your Window pick this round.':'Once per round, take one of these instead of drawing.'}</small></div><div class="wcards">${S.win.map((c,k)=>{const dup=c.k==='num'&&p.cards.some(x=>x.v===c.v),ok=my&&!p.win&&!dup;
+ const canW=my&&!p.win;
+ return `<div class="play"><header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:(S.daily?'Daily Deal · round '+S.round+' of '+DDR:'Round '+S.round+' · to '+tg())}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
+ <div class="body">
+ ${others.length?`<section class="tbl" aria-label="The table">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
+  return `<div class="row ${q.st}${now?' now':''}" title="${q.bot?LV[lvl(q)]+' computer':'Player'}"><span class="nm">${nameI(q,22)}</span><span class="pill ${now?'you':q.st}${now&&q.bot?' think':''}">${now?(q.bot?'Thinking':'Turn'):SHORT[q.st]}</span><span class="pips">${pips(q)}</span><span class="mini">${spread(q)}</span><span class="pts"><b>${score(q)}</b><small>${q.total}${q.heat?' · ×'+hm(q).toFixed(1):''}</small></span></div>`}).join('')}</section>`:''}
+ <section class="stage${play&&p.st==='in'&&sc>=15?' hot':''}${my&&sc>=30?' pulse':''}" style="--pot:${Math.min(1,sc/50).toFixed(2)}" aria-live="polite">
+  <div class="turn"><h1>${nameI(p,30)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
+  <div class="stats"><div class="big"><b>${sc}</b>this round</div><div class="sp">Total ${p.total}</div><div class="sp"><span class="lbl2">Run</span>${distinct(p)}/${RUN}</div><div class="sp" title="Heat grows each round you bank and resets when you bust">${heatPips(p)}×${hm(p).toFixed(1)}</div>${p.charm?'<div class="sp">✦ Charm</div>':''}</div>
+  <div class="hand">${spread(p,false)||`<p class="empty">${my?'No cards yet. Draw, or take from the Window.':'No cards yet.'}</p>`}</div>
+  <div class="picks"><div class="window${p.win?' used':''}"><div class="wlab"><b>Window</b><small>${p.win?'Used this round':'Take one, once a round'}</small></div><div class="wcards">${S.win.map((c,k)=>{const dup=c.k==='num'&&p.cards.some(x=>x.v===c.v),ok=canW&&!dup;
    return `<button class="wc${dup?' dupw':''}" data-a="wtake" data-i="${k}" ${ok?'':'disabled'} aria-label="Take ${cName(c)} from the Window${dup?' (you already hold one)':''}">${cardEl(c)}</button>`}).join('')}</div></div>
-  <div class="controls"><div class="deck">${cardEl(null)}<span>${S.deck.length}</span></div>
-   <button class="btn" data-a="draw" ${my?'':'disabled'}>${my||!play?'Draw a card':esc(dn(cp))+'\u2019s turn'}</button>
-   <button class="btn ghost" data-a="stand" ${p.cards.length+p.mods.length&&my?'':'disabled'}>Stand on ${sc}</button></div>
-  <ol class="log">${S.log.map(l=>`<li>${fmt(l)}</li>`).join('')}</ol>
-  ${net&&meIn()?`<div class="emorow" aria-label="Reactions">${EMO.map(([k,t,ic])=>`<button class="sm" data-a="emo" data-e="${k}" aria-label="${t}">${ico(ic,22)}<span>${t}</span></button>`).join('')}</div>`:''}</section>
- <section class="others"><h2>At the table</h2><div class="orows">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
-  return `<div class="row${now?' now':''}"><div class="hd"><span class="nm">${nameI(q,30)}</span>${now?`<span class="pill you${q.bot?' think':''}">${q.bot?'Thinking…':'Their turn'}</span>`:`<span class="pill ${q.st}">${ST[q.st]}</span>`}${q.bot?`<span class="pill cpu">${LV[lvl(q)]} computer</span>`:''}<span class="pts">round <b>${score(q)}</b> · total ${q.total}${q.heat?' · heat ×'+hm(q).toFixed(1):''}${q.win?' · Window used':''}</span></div>${q.cards.length+q.mods.length||q.charm||q.act?`<div class="mini">${spread(q)}</div>`:''}</div>`}).join('')}</div></section></div>
+  ${p.act?`<div class="actbox">${cardEl(p.act,'held')}<div><b>${ACT[p.act.v][0]}</b><small>${ACT[p.act.v][2]} Use it this round.</small><button class="btn ghost" data-a="play" ${my&&actTargets(fi).length?'':'disabled'}>Play</button></div></div>`:''}</div>
+  <details class="ticker"><summary>${fmt(S.log[0]||'')}</summary><ol class="log">${S.log.slice(1).map(l=>`<li>${fmt(l)}</li>`).join('')}</ol></details>
+ </section></div>
+ ${EMOOPEN&&net?`<div class="emopop" aria-label="Reactions">${EMO.map(([k,t,ic])=>`<button class="sm" data-a="emo" data-e="${k}">${ico(ic,22)}<span>${t}</span></button>`).join('')}</div>`:''}
+ <div class="bar"><div class="deck">${cardEl(null)}<span>${S.deck.length}</span></div>
+  <button class="btn" data-a="draw" ${my?'':'disabled'}>${my||!play?'Draw a card':esc(dn(cp))+'’s turn'}</button>
+  <button class="btn ghost" data-a="stand" ${p.cards.length+p.mods.length&&my?'':'disabled'}>Stand on ${sc}</button>
+  ${net&&meIn()?`<button class="sm ic react" data-a="emoopen" aria-expanded="${EMOOPEN}" aria-label="Reactions">${ico('coupe',26)}</button>`:''}</div></div>
  ${vModal()}`}
+function fitHand(){const h=document.querySelector('.play .hand');if(!h)return;const n=h.querySelectorAll('.card').length;if(!n)return;
+ const W=h.clientWidth,H=h.clientHeight,g=8;let best=34;
+ for(let r=1;r<=3;r++){const per=Math.ceil(n/r),w=Math.min((W-g*(per-1))/per,((H-g*(r-1))/r)/1.4,150);if(w>best)best=w}
+ // overlap the cards like a hand of cards when that makes them much bigger, keeping at least 58% of each card in view
+ const tall=Math.min(H/1.4,150),ov=n>1?(W-n*tall)/(n-1):0,w2=ov>=-tall*.42?tall:(W/(1+(n-1)*.58));
+ if(n>1&&best<90&&w2>best*1.25){h.classList.add('ov');h.style.setProperty('--cw',Math.floor(w2)+'px');h.style.setProperty('--ov',Math.min(g,Math.floor((W-n*Math.floor(w2))/(n-1)))+'px')}
+ else{h.classList.remove('ov');h.style.setProperty('--cw',Math.floor(best)+'px')}}
+addEventListener('resize',()=>fitHand());
 const heatPips=p=>`<span class="heat" aria-hidden="true">${Array.from({length:HEATMAX},(_,k)=>`<i class="${k<(p.heat||0)?'on':''}"></i>`).join('')}</span>`;
 const peekTxt=k=>{const q=S.peek&&S.peek[k];if(!q)return '';const nm=q.k==='num'?q.v:q.k==='mul'?'Double':'+'+q.v;return `<small class="peek ${q.bust?'bad':'good'}">Next card was ${nm}${q.bust?' · would have bust':' · it was safe'}</small>`};
 const xpGain=()=>LASTXP&&S&&LASTXP.key===S.gid+':'+S.round?`<div class="xpgain">${xpBar().replace('</small>',` · <b style="font:inherit;color:var(--gold)">+${LASTXP.xp}</b></small>`)}</div>`:'';
@@ -849,7 +942,8 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${xpGain()}${tally()}<div class="opts">${net?`${meIn()?'<button class="btn" data-a="again">Rematch</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
 function render(){if(S){NEW=S.last;S.last=-1;SLOW=!!S.slow;S.slow=false}tallyRewards();
- app.innerHTML=VIEW==='setup'||VIEW==='online'||VIEW==='tour'?vSetup():VIEW==='lobby'?vLobby():vPlay();save();playFx();if(!fxOn)flushSnd();botTick()}
+ const inplay=!(VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');document.body.classList.toggle('inplay',inplay);
+ app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay)fitHand();save();playFx();if(!fxOn)flushSnd();botTick()}
 
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
@@ -867,7 +961,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='ddclose'){ddShow=false}
  else if(a==='ddshare'){shareDaily();return}
  else if(a==='ddhome'){VIEW='setup'}
- else if(a==='emo'){sendEmo(b.dataset.e);return}
+ else if(a==='emo'){sendEmo(b.dataset.e);EMOOPEN=false}
+ else if(a==='emoopen'){EMOOPEN=!EMOOPEN}
  else if(a==='invite'){const url=location.origin+location.pathname+'#join='+ON.id,t=`Join my Gilded Run game: ${url}`;
   (navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>toast('Invite link copied. Send it to a friend.'),()=>toast(url)));return}
  else if(a==='tour'){startTour(+b.dataset.v,+b.dataset.m)}
