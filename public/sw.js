@@ -1,5 +1,5 @@
-// Gilded Run service worker: works offline for pass-and-play, shows turn notifications.
-const CACHE = 'gilded-run-v5';
+// Empire Run service worker: works offline for pass-and-play, shows turn notifications.
+const CACHE = 'gilded-run-v6';
 const CORE = ['/', '/hosted.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -28,7 +28,7 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch (x) {}
   e.waitUntil(
-    self.registration.showNotification(d.title || 'Gilded Run', {
+    self.registration.showNotification(d.title || 'Empire Run', {
       body: d.body || "It's your turn.",
       tag: d.tag,
       renotify: true,

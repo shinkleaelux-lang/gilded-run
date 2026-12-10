@@ -2,7 +2,7 @@
   "name": "gilded-run",
   "version": "1.0.0",
   "private": true,
-  "description": "Gilded Run: an Art Deco push-your-luck card game with pass-and-play, computer opponents and online games.",
+  "description": "Empire Run: an Art Deco push-your-luck card game with pass-and-play, computer opponents and online games.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

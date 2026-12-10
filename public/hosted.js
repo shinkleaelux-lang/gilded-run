@@ -1,4 +1,4 @@
-// Connects Gilded Run to its own server when it's hosted outside Claude:
+// Connects Empire Run to its own server when it's hosted outside Claude:
 // shared online games over a WebSocket, a player name, and push notifications.
 (function () {
   var KEY = 'gilded-hosted';
@@ -83,7 +83,7 @@
     pushOn: function () { return me.push === true && window.Notification && Notification.permission === 'granted'; },
     pushHint: function () {
       return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-        ? 'To get turn alerts on iPhone or iPad, add Gilded Run to your Home Screen (Share, then Add to Home Screen) and open it from there.'
+        ? 'To get turn alerts on iPhone or iPad, add Empire Run to your Home Screen (Share, then Add to Home Screen) and open it from there.'
         : 'This browser can’t show turn alerts. The game still chimes when it’s open.';
     },
     enablePush: function () {

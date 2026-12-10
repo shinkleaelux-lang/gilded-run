@@ -1,4 +1,4 @@
-// Gilded Run server: serves the game, keeps online games in sync over
+// Empire Run server: serves the game, keeps online games in sync over
 // WebSockets, and sends push notifications when it's someone's turn.
 // Storage: Postgres when DATABASE_URL is set, otherwise a JSON file in DATA_DIR.
 const http = require('http');
@@ -117,7 +117,7 @@ function maybePush(id, prev, next) {
   const code = id.split('/')[1];
   const to = next.turn;
   if (to && next.status === 'play' && to !== next.by && !(prev && prev.turn === to))
-    notify(to, { title: 'Your turn in Gilded Run', body: `Game ${code} is waiting for your move.`, tag: 'gr-' + id, url: '/#join=' + code });
+    notify(to, { title: 'Your turn in Empire Run', body: `Game ${code} is waiting for your move.`, tag: 'gr-' + id, url: '/#join=' + code });
   // Tell the player who just lost the lead, so they come back to win it back.
   const was = leader(prev && prev.state), now = leader(next.state);
   if (was && was.uid && now && now !== was && now.uid !== was.uid && was.uid !== next.by && (next.status === 'play' || next.status === 'done')) {
@@ -153,7 +153,7 @@ const TYPES = {
 const HEAD_EXTRA =
   '<link rel="manifest" href="/manifest.webmanifest">' +
   '<link rel="apple-touch-icon" href="/apple-touch-icon.png">' +
-  '<meta name="apple-mobile-web-app-title" content="Gilded Run">' +
+  '<meta name="apple-mobile-web-app-title" content="Empire Run">' +
   '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
   '<script src="/hosted.js"></script></head>';
 
@@ -342,7 +342,7 @@ initStore()
     vapidPublic = initPush();
     cleanup();
     setInterval(cleanup, 12 * 3600e3);
-    server.listen(PORT, () => console.log(`Gilded Run is running on port ${PORT}`));
+    server.listen(PORT, () => console.log(`Empire Run is running on port ${PORT}`));
   })
   .catch((e) => {
     console.error('Could not start:', e);

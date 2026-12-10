@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#140c0b">
-<title>Gilded Run</title>
-<meta name="claude:search" content="Gilded Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Art Deco cards and player icons, Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players draw numbered cards or take one face-up card from the shared Window each round, draft an action card (Encore, Curtain Call or Charm) before each round with the trailing player picking first, and stand to bank points before drawing a duplicate; six different numbers make a Gilded Run worth a bonus, and a Heat multiplier grows with every round banked and resets on a bust. Quick games run to 100 points and full games to 275. A Daily Deal where everyone plays the same shuffle once a day with a shared leaderboard and shareable result, quick reactions, rematches and invite links for online games, a single-player Salon Tour of twelve matches across four venues with house rules and star ratings, player levels with experience points and unlockable titles, a daily stipend with a 7-day streak, three daily quests and a Boutique of unlockable table felts and card backs reward coming back each day.">
+<title>Empire Run</title>
+<meta name="claude:search" content="Empire Run is a pass-and-play push-your-luck card game for 2 to 8 players sharing one phone or tablet or playing online from their own phones, with Art Deco cards and player icons, Easy, Normal and Hard computer opponents, turn alerts and synthesised casino sound effects. Players draw numbered cards or take one face-up card from the shared Window each round, draft an action card (Encore, Curtain Call or Charm) before each round with the trailing player picking first, and stand to bank points before drawing a duplicate; six different numbers make a Empire Run worth a bonus, and a Heat multiplier grows with every round banked and resets on a bust. Quick games run to 100 points and full games to 275. A Daily Deal where everyone plays the same shuffle once a day with a shared leaderboard and shareable result, quick reactions, rematches and invite links for online games, a single-player Salon Tour of twelve matches across four venues with house rules and star ratings, player levels with experience points and unlockable titles, a daily stipend with a 7-day streak, three daily quests and a Boutique of unlockable table felts and card backs reward coming back each day.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
@@ -532,7 +532,7 @@ body.athome #app{z-index:auto}
 <li><b>Goal.</b> Be the first to reach 275 points (or 100 in a quick game) over several rounds.</li>
 <li><b>Your turn.</b> Draw a card, take one from the Window, or Stand to bank what's in front of you. Turns go around the table until everyone has stood or bust.</li>
 <li><b>Numbers 0 to 12.</b> The deck holds one 0, one 1, two 2s, three 3s, up to twelve 12s. Draw a number you already hold and you bust: nothing this round.</li>
-<li><b>Gilded Run.</b> Hold 6 different numbers and the round ends at once, with +12 on top.</li>
+<li><b>Empire Run.</b> Hold 6 different numbers and the round ends at once, with +12 on top.</li>
 <li><b>Bonus cards.</b> +3, +5 and +8 add to your round. Double multiplies your numbers by two before bonuses are added.</li>
 <li><b>Heat.</b> Each round you bank raises your multiplier for the next round by ×0.1, up to ×1.5. A bust resets it. Heat multiplies your whole round score, bonuses included.</li>
 <li><b>The Window.</b> Three cards lie face up beside the deck. Once per round, on your turn, you can take one of them instead of drawing blind. The Window refills from the deck, and everyone can see what you leave behind.</li>
@@ -545,7 +545,7 @@ body.athome #app{z-index:auto}
 <li><b>The Casino.</b> Make your own gambler, then climb the Gilded Palace, a four-floor casino. Meet its people, talk to them, and sit at their tables. Each floor has a house rule; beat its host to take the elevator up. Earn up to three stars a table. The Proprietor waits at the top.</li>
 <li><b>Levels and Gilt.</b> Every round earns experience. Levels pay Gilt and unlock some felts and card backs. Spend Gilt in the Boutique. Nothing is ever sold for money.</li>
 <li><b>Computer players.</b> Tap a seat's Person button to switch it to an Easy, Normal or Hard computer. Easy plays loose, Normal stands around 25 points, and Hard counts the cards still in the deck and saves its Window pick.</li>
-<li><b>Online games.</b> Under Online, create a game, fill seats with friends or computers, and everyone plays from their own phone. Moves sync as they happen, and Gilded Run chimes and shows a banner when it's your turn while it's open. Send quick reactions to the table, and anyone at the table can call a rematch when a game ends.</li>
+<li><b>Online games.</b> Under Online, create a game, fill seats with friends or computers, and everyone plays from their own phone. Moves sync as they happen, and Empire Run chimes and shows a banner when it's your turn while it's open. Send quick reactions to the table, and anyone at the table can call a rematch when a game ends.</li>
 <li>85 cards in the deck: 79 numbers and 6 bonus. The 9 action cards (3 of each) are drafted. The first player moves one seat each round.</li>
 </ul></details></template>
 <script>
@@ -554,7 +554,7 @@ const TARGET=275,QUICK=100,RUN=6,RUNB=12,KEY='gilded-run-v1',HEATMAX=5;
 const tg=()=>S&&S.target||TARGET,rb=()=>S&&S.rules&&S.rules.runb||RUNB,wn=()=>S&&S.rules&&S.rules.win||WIN,hm=p=>1+.1*(p.heat||0);
 const JEW=['#1d6b5c','#a3263a','#1f4f8a','#6d3a8c','#a8621a'];
 const IV='#f4ead4',INK='#17130e',JADE='#0f4a40';
-const ST={in:'Playing',stood:'Banked',bust:'Bust',run:'Gilded Run'};
+const ST={in:'Playing',stood:'Banked',bust:'Bust',run:'Empire Run'};
 const ACT={encore:['Encore','Choose a player still in the round to draw two cards right now.','Make another player draw two.'],curtain:['Curtain Call','Choose a player still in the round to stand now and bank their cards.','Make another player stand.'],charm:['Charm','Cancels the first duplicate you draw this round.','Cancels your first duplicate.']};
 const CYC=[false,'easy','normal','hard'],LV={easy:'Easy',normal:'Normal',hard:'Hard'};
 const seatLabel=b=>b?LV[b]+' CPU':'Person';
@@ -608,7 +608,7 @@ function gain(i,c,src=''){const p=S.players[i];S.last=c.id;S.slow=!src&&c.k==='n
   if(p.cards.some(x=>x.v===c.v)){
    if(p.charm){snd('flip');S.disc.push(c,p.charm);p.charm=null;log(`${N(i)} ${src?'took':'drew'} another ${c.v}. The Charm saves them.`);fx({t:'charm',msg:`The Charm shields ${N(i)} from a second ${c.v}.`})}
    else{snd('bust');p.cards.push(c);p.st='bust';log(`${N(i)} ${src?'took':'drew'} another ${c.v} and busts.`)}
-  }else{p.cards.push(c);snd('num',c.v);if(distinct(p)>=RUN){p.st='run';p.runs=(p.runs||0)+1;log(`${N(i)} completes a Gilded Run!`);fx({t:'run',name:N(i),pts:score(p)})}else{log(`${N(i)} ${src?'took':'drew'} a ${c.v}${src}.`);if(score(p)>=28&&!p.bot)snd('heart')}}
+  }else{p.cards.push(c);snd('num',c.v);if(distinct(p)>=RUN){p.st='run';p.runs=(p.runs||0)+1;log(`${N(i)} completes a Empire Run!`);fx({t:'run',name:N(i),pts:score(p)})}else{log(`${N(i)} ${src?'took':'drew'} a ${c.v}${src}.`);if(score(p)>=28&&!p.bot)snd('heart')}}
  }else{p.mods.push(c);snd(c.k==='mul'?'double':'bonus');log(`${N(i)} ${src?'took':'drew'} ${c.k==='mul'?'Double':'+'+c.v}${src}.`)}}
 function takeWin(i,k){const p=S.players[i],c=S.win[k];if(!c||p.win||p.st!=='in')return;S.win.splice(k,1);p.win=true;p.wt++;gain(i,c,' from the Window');refillWin();run()}
 const actTargets=i=>actives().filter(j=>j!==i);
@@ -780,7 +780,7 @@ function fxRun(){const rays=Array.from({length:36},(_,i)=>`<line x1="150" y1="15
  const cards=Array.from({length:6},(_,i)=>`<g class="rc" style="animation-delay:${(.15+i*.12).toFixed(2)}s;--a:${-50+i*20}deg"><rect x="132" y="96" width="36" height="52" rx="4" fill="#f4ead4" stroke="url(#gold)" stroke-width="2"/><circle cx="150" cy="122" r="10" fill="${JEW[i%5]}"/></g>`).join('');
  return `<svg viewBox="0 0 300 300"><g class="rrays" stroke="#d6b15a" stroke-width="2" opacity=".6">${rays}</g><circle class="flash" cx="150" cy="150" r="130" fill="url(#glow)"/>${cards}<g class="rsun"><circle cx="150" cy="190" r="38" fill="#17130e" stroke="url(#gold)" stroke-width="4"/><text x="150" y="204" text-anchor="middle" font-family="Limelight,serif" font-size="40" fill="url(#gold)">6</text></g></svg>`}
 function fxHtml(o){
- if(o.t==='run')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxRun()}</div><div><h3>Gilded Run!</h3><p>${fmt(o.name)} collects six different numbers for ${+o.pts||0}.</p></div></div></div>`;
+ if(o.t==='run')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxRun()}</div><div><h3>Empire Run!</h3><p>${fmt(o.name)} collects six different numbers for ${+o.pts||0}.</p></div></div></div>`;
  if(o.t==='curtain')return `<div class="fx fx-curtain"><div class="drape l"></div><div class="drape r"></div><div class="val"></div><div class="cap"><h3>Curtain Call</h3><p>${fmt(o.name)} takes a bow and banks ${+o.pts||0}.</p></div></div>`;
  if(o.t==='charm')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxCharm()}</div><div><h3>Charm</h3><p>${fmt(o.msg)}</p></div></div></div>`;
  return `<div class="fx fx-dim"><div class="col"><div class="stg enc">${DEALER}<div class="rail"><span>${fmt(o.name)}</span></div><div class="card fly" style="--x:30%;--r:-8deg;animation-delay:.55s">${face(null)}</div><div class="card fly" style="--x:52%;--r:8deg;animation-delay:1.05s">${face(null)}</div></div><div><h3>Encore</h3><p>The dealer deals ${fmt(o.name)} two cards.</p></div></div></div>`}
@@ -831,7 +831,7 @@ function subList(){if(listSub||!DB)return;
 const gid=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 async function createGame(){if(!DB)return;const id=gid(),now=Date.now();
  try{await DB.doc('games/'+id).set({status:'lobby',host:ME,created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false,icon:MYICON,pt:RW.me?.pt||null},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal',icon:defIcon(2)},state:null,fx:[],by:ME,turn:null});openGame(id)}
- catch(e){toast("Couldn't create a game. You may need permission to play: ask the owner to share Gilded Run with you.")}}
+ catch(e){toast("Couldn't create a game. You may need permission to play: ask the owner to share Empire Run with you.")}}
 function openGame(id){if(!DB)return;docSub?.();ON={id,data:null,seq:-1};VIEW='lobby';render();
  docSub=DB.doc('games/'+id).onSnapshot(sn=>{if(!ON||ON.id!==id)return;
   if(!sn.exists){if(sn.metadata?.fromCache)return;toast('That game was deleted.');leaveOnline();return}
@@ -885,7 +885,7 @@ let PICK=null;
 const RK='gilded-rewards';
 const FELTS=[['noir','Noir',0,'#140c0b','#050303','#6a1812'],['jade','Jade',0,'#0c2e28','#071c18','#155045'],['champagne','Champagne',-6,'#3b3220','#1c170d','#5e5133'],['royal','Royal',-15,'#24124a','#110826','#3d2378'],['oxblood','Oxblood',150,'#3a0f17','#1e070b','#5c1b27'],['midnight','Midnight',150,'#0f1a3a','#070c1e','#1d2d5e'],['onyx','Onyx',250,'#161514','#080807','#2e2b26'],['peacock','Peacock',300,'#083842','#041b20','#0f5d6c']];
 const BACKS=[['gilt','Gilt',0,INK,JADE],['emerald','Emerald',-3,'#0a2a22','#1d8a6e'],['obsidian','Obsidian',-10,'#050505','#d6b15a'],['platinum','Platinum',-20,'#2a2d33','#c9d2dc'],['ruby','Ruby',120,INK,'#a3263a'],['sapphire','Sapphire',120,'#0e1a33','#1f4f8a'],['amethyst','Amethyst',200,'#1c1024','#6d3a8c'],['ivory','Ivory',350,'#efe3c6','#0f4a40']];
-const QUESTS={rounds:['Play 5 rounds',5,25],run:['Complete a Gilded Run',1,40],bank40:['Bank 40 or more in one round',1,35],clean:['Finish 4 rounds without busting',4,30],window:['Take 3 cards from the Window',3,25],acts:['Play 3 action cards',3,30],double:['Bank a round holding Double',1,30],win:['Win a game',1,50],hardwin:['Win a game with a Hard computer at the table',1,60],deal:['Finish the Daily Deal',1,30]};
+const QUESTS={rounds:['Play 5 rounds',5,25],run:['Complete a Empire Run',1,40],bank40:['Bank 40 or more in one round',1,35],clean:['Finish 4 rounds without busting',4,30],window:['Take 3 cards from the Window',3,25],acts:['Play 3 action cards',3,30],double:['Bank a round holding Double',1,30],win:['Win a game',1,50],hardwin:['Win a game with a Hard computer at the table',1,60],deal:['Finish the Daily Deal',1,30]};
 const STIP=[10,15,20,25,30,40,75];
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
@@ -1029,7 +1029,7 @@ function portrait(pt,ex='neutral',crop=false){pt=Object.assign({skin:1,face:'ova
  o.push(T[pt.hat]?`<g transform="rotate(-6 53 28) translate(53 1.4) scale(.9) translate(-50 0)">${T[pt.hat]}</g>`:'');
  const vb=crop?'28 15 50 50':'0 0 100 120';
  return `<svg viewBox="${vb}" class="por" role="img" aria-hidden="true">${o.join('')}</svg>`}
-/* painted portraits, and how every portrait reacts to the game: a shake on a bust, a glow on a Gilded Run, a smirk from the table */
+/* painted portraits, and how every portrait reacts to the game: a shake on a bust, a glow on a Empire Run, a smirk from the table */
 const RXD={bust:900,run:1400,gloat:900,rattled:800};let RX={},PRV=null;
 function detectRx(){if(!S){PRV=null;return}const now=Date.now(),P=S.players,cur=P.map(p=>p.st);
  if(!PRV||PRV.g!==S.gid)RX={};
@@ -1066,7 +1066,7 @@ const CH={
   ybust:'Statistically inevitable.',yrun:'Improbable. Noted.',bust:'An outlier.',curtain:'Your account is closed.',win:'The figures never lie.',lose:'Remarkable. The Ballroom will expect you.',
   beat:'The Ballroom is one floor up. Miss Valentine does not lose gracefully.'},
  sterling:{name:'Captain Sterling',title:'Sailed every sea',lvl:'normal',icon:'sunrise',pt:{skin:1,face:'square',hair:'curls',hairc:4,beard:'handlebar',outfit:'suit',col:1,bg:2},
-  intro:['Ahoy! I’ve crossed every ocean and sat at every table.','In the Ballroom a Gilded Run pays double. Fortune favours the bold!'],r:[['Full steam ahead.','Ha! A sailor after my own heart.'],['I prefer calm waters.','Then you’re in the wrong Ballroom, matey.']],
+  intro:['Ahoy! I’ve crossed every ocean and sat at every table.','In the Ballroom a Empire Run pays double. Fortune favours the bold!'],r:[['Full steam ahead.','Ha! A sailor after my own heart.'],['I prefer calm waters.','Then you’re in the wrong Ballroom, matey.']],
   ybust:'Man overboard!',yrun:'Land ho! Magnificent!',bust:'Blast these waters.',curtain:'Drop anchor, sailor.',win:'Steady as she goes.',lose:'You’ve earned your stripes.'},
  vera:{name:'Vera Valentine',title:'Star of the silver screen',lvl:'hard',icon:'gem',host:true,pt:{skin:0,hair:'waves',hairc:3,outfit:'gown',col:2,acc:'pearls',lips:'rouge',lash:'yes',bg:0},
   intro:['Darling. The cameras love a winner. Try not to embarrass yourself.'],intro2:['You again. Very well.','Let’s make this a picture worth remembering.'],r:[['Ready for my close-up.','Ha! We’ll see who gets top billing.'],['Can I have an autograph?','After I win, sweetie.']],
@@ -1085,7 +1085,7 @@ const CH={
 const FLOORS=[
  {name:'The Cellar',sub:'A speakeasy behind the bookcase',rule:'House rules: standard play.',rules:null,enc:[{who:['dizzy']},{who:['lou','dizzy']},{who:['rex']}]},
  {name:'The Grand Lobby',sub:'Marble, mirrors and wandering eyes',rule:'Wide Window: four cards lie in the Window.',rules:{win:4},enc:[{who:['opaline']},{who:['benny','opaline']},{who:['concierge']}]},
- {name:'The Ballroom',sub:'Champagne, an orchestra and cameras',rule:'Grand Finale: a Gilded Run is worth +24.',rules:{runb:24},enc:[{who:['sterling']},{who:['vera','sterling']},{who:['vera'],k:'intro2'}]},
+ {name:'The Ballroom',sub:'Champagne, an orchestra and cameras',rule:'Grand Finale: a Empire Run is worth +24.',rules:{runb:24},enc:[{who:['sterling']},{who:['vera','sterling']},{who:['vera'],k:'intro2'}]},
  {name:'The Penthouse',sub:'Where the Palace is decided',rule:'No Charms: the Charm is left out of the draft.',rules:{nocharm:true},enc:[{who:['count']},{who:['ivy','count']},{who:['proprietor','count']}]}];
 const TOUR=FLOORS.map(F=>({name:F.name,rule:F.rule,rules:F.rules,m:F.enc.map(e=>e.who.map(id=>[CH[id].name,CH[id].icon,CH[id].lvl,id]))}));
 const TOURT=150;
@@ -1138,7 +1138,7 @@ function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduc
  ${F.enc.map((e,m)=>{const ok=tOpen(sel,m),c=CH[e.who[0]],r=rec(e.who[0]),met=r.w+r.l>0;
   return `<button class="enc${ok?'':' lock'}" data-a="talk" data-v="${sel}" data-m="${m}" ${ok?'':'disabled'}>${porEl(c.pt,ok?'neutral':'neutral',60,true)}<span class="ei"><b>${ok?esc(c.name):'???'}</b><small>${ok?esc(c.title)+(e.who.length>1?' · with '+esc(CH[e.who[1]].name):''):'Win the table before this one'}</small>${ok&&met?`<small>Your record: ${r.w}–${r.l}</small>`:''}</span><span class="er">${m===2?'<span class="pill run">Host</span>':''}${starStr(tStars(sel,m))}<small>${LV[c.lvl]}</small></span></button>`}).join('')}</section>
  ${Object.keys(RW.rec).length?`<section class="floor"><h3>People you’ve met</h3><div class="met">${Object.keys(RW.rec).filter(id=>CH[id]).map(id=>{const r=rec(id);return `<div>${porEl(CH[id].pt,r.w>r.l?'wince':r.w<r.l?'smug':'neutral',44,true)}<span>${esc(CH[id].name)}<small>${r.w}–${r.l}</small></span></div>`}).join('')}</div></section>`:''}
- <p class="note">Each table is first to ${TOURT}. Stars: one for winning, one for winning with a Gilded Run, one for winning by 50 or more.</p>`}
+ <p class="note">Each table is first to ${TOURT}. Stars: one for winning, one for winning with a Empire Run, one for winning by 50 or more.</p>`}
 function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,416,232]].reverse();// cellar, lobby, ballroom, penthouse from the bottom up
  const fl=FLOORS.map((F,v)=>{const[y0,y1,w]=Y[v],x0=150-w/2,open=floorOpen(v),cur=v===cf,s=F.enc.reduce((a,e,m)=>a+tStars(v,m),0),win=Math.floor((w-24)/16);
   return `<g class="fl${open?'':' lock'}${v===sel?' sel':''}" data-a="floor" data-f="${v}" role="button" tabindex="0" aria-label="${esc(F.name)}${open?`, ${s} of 9 stars`:', locked'}">
@@ -1189,7 +1189,7 @@ const ddId=()=>String(ME||'').replace(/[^A-Za-z0-9_-]/g,'_');
 function postDaily(){const d=ddRec();if(!DB||!ME||!d.started)return;DB.doc('daily/'+ddId()).set({day:d.day,score:d.score,marks:d.marks,icon:MYICON,uid:ME,done:d.done,updated:Date.now()}).catch(()=>{})}
 function subDaily(){const t=dkey();if(!DB||(ddSub&&ddDay===t))return;ddSub?.();ddDay=t;
  try{ddSub=DB.collection('daily').where('day','==',t).limit(200).onSnapshot(q=>{DDB=q.docs.map(x=>x.data()).filter(x=>x&&x.day===t&&x.done).sort((a,b)=>b.score-a.score);need(DDB.map(x=>x.uid));if(ddShow||VIEW!=='local'&&VIEW!=='net')render()},()=>{DDB=DDB||[]})}catch(e){DDB=[]}}
-function shareText(){const d=ddRec(),url=window.claudeHosted?'\n'+location.origin+'/':'';return `Gilded Run Daily #${ddNum(d.day)} · ${d.score}\n${d.marks.join('')}${url}`}
+function shareText(){const d=ddRec(),url=window.claudeHosted?'\n'+location.origin+'/':'';return `Empire Run Daily #${ddNum(d.day)} · ${d.score}\n${d.marks.join('')}${url}`}
 async function shareDaily(){const t=shareText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t);toast('Result copied. Paste it into your group chat.')}catch(e){toast(t)}}
 function vDeal(){const d=ddRec(),n=ddNum(d.day),live=LS&&LS.daily===d.day&&LS.phase!=='over';
@@ -1208,7 +1208,7 @@ function vShop(){if(!SHOP)return '';
  return `<div class="scrim"><div class="dlg"><h2>The Boutique</h2><p>You have <b>${RW.gilt}</b> Gilt. Earn more from your daily stipend and quests.</p>
  <h3 class="h3s">Table felt</h3><div class="igrid">${FELTS.map(f=>item('felt',f)).join('')}</div>
  <h3 class="h3s">Card backs</h3><div class="igrid">${BACKS.map(b=>item('back',b)).join('')}</div>
- <p class="note">${RW.st.games} games played · ${RW.st.wins} won · ${RW.st.runs} Gilded Runs · best round ${RW.st.best}</p>
+ <p class="note">${RW.st.games} games played · ${RW.st.wins} won · ${RW.st.runs} Empire Runs · best round ${RW.st.best}</p>
  <div class="opts"><button class="btn" data-a="shopclose">Done</button></div></div></div>`}
 function vPick(){if(!PICK)return '';const cur=PICK.k==='me'?MYICON:PICK.k==='local'?(L.icons[PICK.i]||defIcon(PICK.i)):(seatsOf(ON.data)[PICK.i]?.icon||defIcon(PICK.i));
  return `<div class="scrim"><div class="dlg"><h2>Choose an icon</h2><p>${PICK.k==='local'?esc(L.names[PICK.i]||'This player'):PICK.k==='me'?'Shown after your name in online games.':'For this seat.'}</p><div class="igrid">${ICONS.map(([id,nm])=>`<button class="ipick${cur===id?' on':''}" data-a="setico" data-ic="${id}" aria-pressed="${cur===id}">${ico(id,56)}<span>${nm}</span></button>`).join('')}</div><div class="opts"><button class="btn ghost" data-a="pickclose">Cancel</button></div></div></div>`}
@@ -1220,7 +1220,7 @@ const lenRow=(v,a,dis)=>`<div class="lenrow" role="group" aria-label="Game lengt
 function gName(g){return seatsOf(g).map(s=>s.bot?LV[s.bot]+' CPU':s.uid?(PROF[s.uid]||(s.uid===ME?'You':'Player')):'Open seat').join(', ')}
 function gRow(g,join){const yt=g.status==='play'&&g.turn===ME;const st=g.status==='lobby'?'Waiting to start':g.status==='done'?'Finished':yt?'Your turn':'Round '+(g.state?.round||1);
  return `<div class="grow"><div class="gi"><b>Game ${esc(g.id)}</b><small>${esc(gName(g))}</small></div><span class="pill${yt?' you':''}">${st}</span><button class="sm" data-a="open" data-id="${esc(g.id)}">${join?'Join':'Open'}</button></div>`}
-function vOnline(){if(DBST!=='on')return `<p class="note">${DBST==='off'?'Online play isn’t available here. Players need to be signed in to Claude, and the owner of Gilded Run must share it with them with permission to take part.':DBST==='slow'?'Still connecting…':'Connecting…'}</p>`;
+function vOnline(){if(DBST!=='on')return `<p class="note">${DBST==='off'?'Online play isn’t available here. Players need to be signed in to Claude, and the owner of Empire Run must share it with them with permission to take part.':DBST==='slow'?'Still connecting…':'Connecting…'}</p>`;
  const my=LIST.filter(g=>seated(g)),open=LIST.filter(g=>g.status==='lobby'&&!seated(g)&&seatsOf(g).some(s=>!s.uid&&!s.bot)),H=window.claudeHosted;
  return `<label class="lbl" for="${H?'nick':'myico'}">${H?'Your name and icon for online games':'Your icon for online games'}</label><div class="nrow"><button class="icb" id="myico" data-a="pickme" aria-label="Choose your icon, now ${icoName(MYICON)}">${ico(MYICON,38)}</button>${H?`<input id="nick" maxlength="18" value="${esc(H.name())}" placeholder="Your name" autocomplete="nickname">`:`<span class="seat">${icoName(MYICON)}. Tap to change.</span>`}</div>
  ${H?`
@@ -1228,7 +1228,7 @@ function vOnline(){if(DBST!=='on')return `<p class="note">${DBST==='off'?'Online
  <button class="btn wide" data-a="create">Create an online game</button>
  <h3 class="h3s">Your games</h3>${my.length?`<div class="glist">${my.map(g=>gRow(g,false)).join('')}</div>`:'<p class="note">No games yet. Create one, or join an open game below.</p>'}
  <h3 class="h3s">Open to join</h3>${open.length?`<div class="glist">${open.map(g=>gRow(g,true)).join('')}</div>`:'<p class="note">No open games right now.</p>'}
- <p class="note">Moves sync as they happen. While Gilded Run is open, it chimes and shows a banner when it’s your turn in any of your games.</p>`}
+ <p class="note">Moves sync as they happen. While Empire Run is open, it chimes and shows a banner when it’s your turn in any of your games.</p>`}
 /* the start screen: a lobby mural of the Gilded Palace in silver and gold marble, swept by spotlights, and the modes to choose from */
 let LIGHTS='';
 function cityLights(){if(LIGHTS)return LIGHTS;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,
@@ -1269,7 +1269,7 @@ function mural(){if(MURAL)return MURAL;const O=[200,34],rods=[];
 </svg>`;return MURAL}
 function vHome(){const d=ddRec(),live=LS&&LS.phase!=='over'&&!LS.daily,ddLive=LS&&LS.daily===d.day&&LS.phase!=='over',stars=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  return `<div class="home"><div class="mbg" aria-hidden="true">${mural()}</div><div class="spots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="lights" aria-hidden="true">${cityLights()}</div>
- <header class="htitle"><small>The Gilded Palace</small><h1>Gilded Run</h1><p>A push-your-luck card game</p></header>
+ <header class="htitle"><small>The Gilded Palace</small><h1>Empire Run</h1><p>A push-your-luck card game</p></header>
  <nav class="modes" aria-label="Choose how to play">
  ${live?`<button class="mode resume" data-a="resume"><b>Resume your game</b><small>Round ${LS.round}${LS.tour?' · '+esc(TOUR[LS.tour.v].name):''}</small></button>`:''}
  <button class="mode" data-a="tab-tour"><b>The Casino</b><small>${RW.me?`${esc(FLOORS[curFloor()].name)} · ${stars} of 36 stars`:'A story for one. Climb the Gilded Palace.'}</small></button>
@@ -1284,8 +1284,8 @@ function vSetup(){if(VIEW==='tour'&&!RW.me&&!CREATE)CREATE=newChar();const OV=vP
  ${VIEW==='online'?vOnline():VIEW==='tour'?(RW.me?vCasino():''):VIEW==='rewards'?vDaily():vLocal()}${OV}</div>`}
 function vLobby(){const g=ON.data;if(!g)return `<div class="setup"><p class="note">Opening game ${esc(ON.id)}…</p><button class="btn ghost wide" data-a="games">All games</button></div>`;
  const seats=seatsOf(g),host=g.host===ME,inn=seated(g),ready=seats.length>=2&&seats.every(s=>s.uid||s.bot);
- return `<header class="top"><div class="logo">Gilded Run</div><div class="meta">Game ${esc(ON.id)}</div>${sndBtn()}<button class="sm" data-a="games">All games</button></header>
- <div class="setup"><h2 class="h2">Game ${esc(ON.id)}</h2>${window.claudeHosted&&!inn&&!window.claudeHosted.name()?`<label class="lbl" for="nick">Your name, so the table knows who you are</label><div class="nrow"><input id="nick" maxlength="18" placeholder="Your name" autocomplete="nickname"></div>`:''}<p class="note">Friends open Gilded Run, tap Online, and join game ${esc(ON.id)}. ${host?'Set each open seat to a friend or a computer, then start.':'The host starts the game when every seat is filled.'}</p>
+ return `<header class="top"><div class="logo">Empire Run</div><div class="meta">Game ${esc(ON.id)}</div>${sndBtn()}<button class="sm" data-a="games">All games</button></header>
+ <div class="setup"><h2 class="h2">Game ${esc(ON.id)}</h2>${window.claudeHosted&&!inn&&!window.claudeHosted.name()?`<label class="lbl" for="nick">Your name, so the table knows who you are</label><div class="nrow"><input id="nick" maxlength="18" placeholder="Your name" autocomplete="nickname"></div>`:''}<p class="note">Friends open Empire Run, tap Online, and join game ${esc(ON.id)}. ${host?'Set each open seat to a friend or a computer, then start.':'The host starts the game when every seat is filled.'}</p>
  <div class="names">${seats.map((s,k)=>{const nm=s.bot?'Computer '+(k+1):s.uid?(PROF[s.uid]||(s.uid===ME?'You':'Player')):'Open seat';
   const b=[];if(!s.uid&&!s.bot&&!inn)b.push(`<button class="who on" data-a="sit" data-i="${k}">Take seat</button>`);
   if(host&&!s.uid)b.push(`<button class="who${s.bot?' on':''}" data-a="seat" data-i="${k}">${s.bot?LV[s.bot]+' CPU':'Friend'}</button>`);
@@ -1309,7 +1309,7 @@ function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=scor
  const others=S.players.map((q,i)=>i).filter(i=>i!==fi);
  const tag=!play?ST[p.st]:fi===S.cur?(cp.bot?'is thinking…':my?'your turn':'is playing'):`${p.st!=='in'?ST[p.st]+' · ':''}${cp.bot?esc(dn(cp))+' is thinking…':'waiting for '+esc(dn(cp))}`;
  const canW=my&&!p.win;
- return `<div class="play"><header class="top"><div class="logo">Gilded Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:(S.daily?'Daily Deal · round '+S.round+' of '+DDR:'Round '+S.round+' · to '+tg())}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
+ return `<div class="play"><header class="top"><div class="logo">Empire Run</div><div class="meta">${net?'Game '+esc(ON.id)+' · Round '+S.round:(S.daily?'Daily Deal · round '+S.round+' of '+DDR:'Round '+S.round+' · to '+tg())}</div>${sndBtn()}<button class="sm" data-a="menu">Menu</button></header>
  <div class="body">
  ${others.length?`<section class="tbl" aria-label="The table">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
   return `<div class="row ${q.st}${now?' now':''}" title="${q.bot?LV[lvl(q)]+' computer':'Player'}"><span class="nm">${nameI(q,22)}</span><span class="pill ${now?'you':q.st}${now&&q.bot?' think':''}">${now?(q.bot?'Thinking':'Turn'):SHORT[q.st]}</span><span class="pips">${pips(q)}</span><span class="mini">${spread(q)}</span><span class="pts"><b>${score(q)}</b><small>${q.total}${q.heat?' · ×'+hm(q).toFixed(1):''}</small></span></div>`}).join('')}</section>`:''}
@@ -1354,13 +1354,13 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
  if(S.phase==='over'){const mx=Math.max(...S.players.map(p=>p.total)),w=S.players.filter(p=>p.total===mx).map(p=>esc(dn(p)));
   if(S.daily&&!net){const d=ddRec();
    return `<div class="scrim"><div class="dlg"><h2>Daily Deal #${ddNum(S.daily)}</h2><p>You scored <b>${S.players[0].total}</b> over ${DDR} rounds.</p><div class="bigstars" style="letter-spacing:10px">${esc((S.marks||[]).join(''))}</div>
-   <p class="note">◆ banked · ✦ Gilded Run · ✕ bust. A new deal arrives tomorrow.</p>${xpGain()}<div class="opts"><button class="btn" data-a="ddshare">Share my result</button><button class="btn ghost" data-a="ddboard">Leaderboard</button><button class="btn ghost" data-a="ddhome">Done</button></div></div></div>`}
+   <p class="note">◆ banked · ✦ Empire Run · ✕ bust. A new deal arrives tomorrow.</p>${xpGain()}<div class="opts"><button class="btn" data-a="ddshare">Share my result</button><button class="btn ghost" data-a="ddboard">Leaderboard</button><button class="btn ghost" data-a="ddhome">Done</button></div></div></div>`}
   if(S.tour&&!net){const r=S.tourRes||{st:0,g:0},F=FLOORS[S.tour.v],last=S.tour.v===3&&S.tour.m===2,nx=last?null:S.tour.m<2?[S.tour.v,S.tour.m+1]:[S.tour.v+1,0];
    const id=r.lead||F.enc[S.tour.m].who[0],c=CH[id],legend=r.host&&last,line=r.host?c.beat||c.lose:r.win?c.lose:c.win,ex=r.win?(legend?'smile':'wince'):'smug';
    return `<div class="scrim"><div class="dlg">${legend?'<p class="legend big">Legend of the Palace</p>':''}<h2>${r.st?'You win the table':'The house wins'}</h2><p>${esc(F.name)}, table ${S.tour.m+1} of 3.</p>
    <div class="tk sm2">${porEl(c.pt,ex,76)}<div><b>${esc(c.name)}</b><blockquote>“${say(line)}”</blockquote></div></div>
    <div class="bigstars">${[0,1,2].map(k=>`<span style="animation-delay:${.2+k*.25}s;${k<r.st?'':'opacity:.25'}">★</span>`).join('')}</div>
-   <p class="note">${r.st?`Win ✓ · Gilded Run ${r.run?'✓':'✗'} · Won by 50 or more ${r.margin>=50?'✓':`✗ (by ${r.margin})`}`:'Win to earn stars and open the next table.'}${r.g?` · +${r.g} Gilt`:''}${r.host&&nx?` · The elevator to ${esc(FLOORS[nx[0]].name)} is open.`:''}</p>
+   <p class="note">${r.st?`Win ✓ · Empire Run ${r.run?'✓':'✗'} · Won by 50 or more ${r.margin>=50?'✓':`✗ (by ${r.margin})`}`:'Win to earn stars and open the next table.'}${r.g?` · +${r.g} Gilt`:''}${r.host&&nx?` · The elevator to ${esc(FLOORS[nx[0]].name)} is open.`:''}</p>
    ${xpGain()}${tally()}<div class="opts">${nx&&tOpen(...nx)?`<button class="btn" data-a="tournext">Meet ${esc(CH[FLOORS[nx[0]].enc[nx[1]].who[0]].name)}</button>`:''}<button class="btn${nx&&tOpen(...nx)?' ghost':''}" data-a="again">Replay this table</button><button class="btn ghost" data-a="tourmenu">Back to the Palace</button></div></div></div>`}
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${xpGain()}${tally()}<div class="opts">${net?`${meIn()?'<button class="btn" data-a="again">Rematch</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
@@ -1392,7 +1392,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='rulesx'){RULESO=false}
  else if(a==='emo'){sendEmo(b.dataset.e);EMOOPEN=false}
  else if(a==='emoopen'){EMOOPEN=!EMOOPEN}
- else if(a==='invite'){const url=location.origin+location.pathname+'#join='+ON.id,t=`Join my Gilded Run game: ${url}`;
+ else if(a==='invite'){const url=location.origin+location.pathname+'#join='+ON.id,t=`Join my Empire Run game: ${url}`;
   (navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>toast('Invite link copied. Send it to a friend.'),()=>toast(url)));return}
  else if(a==='tour'){startTour(+b.dataset.v,+b.dataset.m)}
  else if(a==='tourmenu'){S.menu=false;VIEW='tour';if(S.tour)FSEL=S.tour.v}

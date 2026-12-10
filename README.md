@@ -1,4 +1,4 @@
-# Gilded Run
+# Empire Run
 
 An Art Deco push-your-luck card game for 2 to 8 players. Play on one phone or tablet, against Easy, Normal or Hard computers, or online with friends on their own phones, with notifications when it's your turn.
 
@@ -23,7 +23,7 @@ Every push to the main branch redeploys automatically.
 Players turn them on in the **Online** tab with **Turn on turn alerts**.
 
 - **Android, Windows, Mac, Linux:** works in Chrome, Edge and Firefox. Safari on Mac works too.
-- **iPhone and iPad (iOS 16.4 or later):** open the site in Safari, tap **Share → Add to Home Screen**, then open Gilded Run from the Home Screen and turn alerts on there.
+- **iPhone and iPad (iOS 16.4 or later):** open the site in Safari, tap **Share → Add to Home Screen**, then open Empire Run from the Home Screen and turn alerts on there.
 
 The server makes its own notification keys on first start and saves them in the database. To pin them yourself, set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (make a pair with `npx web-push generate-vapid-keys`). Changing the keys means everyone has to turn alerts on again.
 
