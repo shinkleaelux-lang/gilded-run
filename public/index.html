@@ -648,25 +648,25 @@ body:has(>.vbg)::before,body:has(>.vbg)::after{display:none}
 </ul></details></template>
 <script>
 {
-const TARGET=275,QUICK=100,RUN=6,RUNB=12,KEY='gilded-run-v1',HEATMAX=5;
-const tg=()=>S&&S.target||TARGET,rb=()=>S&&S.rules&&S.rules.runb||RUNB,wn=()=>S&&S.rules&&S.rules.win!=null?S.rules.win:WIN,BR=()=>S&&S.rules||{},hm=p=>1+.1*(p.heat||0);
+/*E{*/const TARGET=275,QUICK=100,RUN=6,RUNB=12,KEY='gilded-run-v1',HEATMAX=5;
+const tg=()=>S&&S.target||TARGET,rb=()=>S&&S.rules&&S.rules.runb||RUNB,wn=()=>S&&S.rules&&S.rules.win!=null?S.rules.win:WIN,BR=()=>S&&S.rules||{},hm=p=>1+.1*(p.heat||0);/*}E*/
 const JEW=['#1d6b5c','#a3263a','#1f4f8a','#6d3a8c','#a8621a'];
 const IV='#f4ead4',INK='#17130e',JADE='#0f4a40';
 const ST={in:'Playing',stood:'Banked',bust:'Bust',run:'Empire Run'};
-const ACT={encore:['Encore','Choose a player still in the round to draw two cards right now.','Make another player draw two.'],curtain:['Curtain Call','Choose a player still in the round to stand now and bank their cards.','Make another player stand.'],charm:['Charm','Cancels the first duplicate you draw this round.','Cancels your first duplicate.']};
+/*E{*/const ACT={encore:['Encore','Choose a player still in the round to draw two cards right now.','Make another player draw two.'],curtain:['Curtain Call','Choose a player still in the round to stand now and bank their cards.','Make another player stand.'],charm:['Charm','Cancels the first duplicate you draw this round.','Cancels your first duplicate.']};/*}E*/
 const CYC=[false,'easy','normal','hard'],LV={easy:'Easy',normal:'Normal',hard:'Hard'};
 const seatLabel=b=>b?LV[b]+' CPU':'Person';
 const app=document.getElementById('app');
 let S=null,LS=null,L=null,VIEW='home',ON=null,DB=null,USER=null,ME=null,DBST='wait',LIST=[],listReady=false;
 const PROF={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lvl=p=>p.bot===true?'normal':p.bot;
+/*E{*/const lvl=p=>p.bot===true?'normal':p.bot;/*}E*/
 const dn=p=>p.uid?(PROF[p.uid]||(p.uid===ME?'You':'Player')):p.name;
-const N=x=>`{{${typeof x==='number'?x:S.players.indexOf(x)}}}`;
+/*E{*/const N=x=>`{{${typeof x==='number'?x:S.players.indexOf(x)}}}`;/*}E*/
 const fmt=s=>esc(s).replace(/\{\{(\d+)\}\}/g,(m,i)=>esc(S&&S.players[+i]?dn(S.players[+i]):'Someone'));
 function need(ids){const miss=[...new Set(ids)].filter(id=>id&&!(id in PROF));if(!miss.length||!USER)return;miss.forEach(id=>PROF[id]='');
  USER.profiles(miss).then(ps=>{let ch=false;for(const id of miss){const n=ps?.[id]?.name||'';if(n){PROF[id]=n;ch=true}}if(ch)render()}).catch(()=>{})}
-const rstep=o=>{let t=o.rs=(o.rs+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+/*E{*/const rstep=o=>{let t=o.rs=(o.rs+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 const rnd=()=>S&&S.rs!=null?rstep(S):Math.random();
 function shuffle(a,r=rnd){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildDeck(r){const d=[];for(let n=0;n<=12;n++)for(let i=0;i<Math.max(1,n);i++)d.push({k:'num',v:n});
@@ -675,7 +675,7 @@ d.forEach((c,i)=>c.id=i);return shuffle(d,r)}
 const WIN=3;
 function offer(n){const a=[];['encore','curtain','charm'].filter(v=>!(v==='charm'&&S.rules&&S.rules.nocharm)).forEach(v=>{for(let i=0;i<3;i++)a.push(v)});return shuffle(a).slice(0,Math.min(9,n+1)).map((v,k)=>({k:'act',v,id:1000+(S.round%50)*20+k}))}
 function draftOrder(){const n=S.players.length,d=i=>(i-S.dealer+n)%n;return S.players.map((p,i)=>i).sort((a,b)=>S.players[a].total-S.players[b].total||d(a)-d(b))}
-function refillWin(){while(S.win.length<wn()){const c=take();if(!c)break;S.win.push(c)}}
+function refillWin(){while(S.win.length<wn()){const c=take();if(!c)break;S.win.push(c)}}/*}E*/
 const freshL=()=>({names:['Player 1','Player 2','Computer 3'],bots:[false,false,'normal'],icons:['tophat','coupe','martini']});
 const snap=()=>({v:2,L,S:LS,VIEW:VIEW==='local'&&LS?'local':'home'});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
@@ -683,15 +683,15 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
 function migrate(o){if(!o)return null;if(o.v===2)return o;
  const Lm={names:o.names||freshL().names,bots:(o.bots||[]).map(b=>b===true?'normal':b||false)};
  return{v:2,L:Lm,S:o.players&&o.phase!=='setup'?o:null,VIEW:o.players&&o.phase!=='setup'?'local':'setup'}}
-const log=m=>{S.log.unshift(m);S.log=S.log.slice(0,5)};
+/*E{*/const log=m=>{S.log.unshift(m);S.log=S.log.slice(0,5)};
 const actives=()=>S.players.map((p,i)=>i).filter(i=>S.players[i].st==='in');
 const distinct=p=>new Set(p.cards.map(c=>c.v)).size;
-const over=()=>S.players.some(p=>p.st==='run')||!actives().length;
+const over=()=>S.players.some(p=>p.st==='run')||!actives().length;/*}E*/
 
 /* game rules */
-function makeGame(seats,o={}){const sd=o.daily?{rs:hsh('gilded-daily-'+o.daily)}:null,deck=buildDeck(sd?()=>rstep(sd):undefined);return{rs:sd?sd.rs:null,deck,phase:'play',target:o.target||TARGET,rules:o.rules||null,tour:o.tour||null,daily:o.daily||null,players:seats.map((x,i)=>({icon:x.icon||defIcon(i),bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),pt:x.pt||null,cid:x.cid||null,total:0,heat:0,cards:[],mods:[],charm:null,act:null,win:false,wt:0,plays:0,st:'in'})),disc:[],win:[],gid:Math.random().toString(36).slice(2,10),cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,draft:null,last:-1,res:null,drv:null}}
+/*E{*/function makeGame(seats,o={}){const sd=o.daily?{rs:hsh('gilded-daily-'+o.daily)}:null,deck=buildDeck(sd?()=>rstep(sd):undefined);return{rs:sd?sd.rs:null,deck,phase:'play',target:o.target||TARGET,rules:o.rules||null,tour:o.tour||null,daily:o.daily||null,players:seats.map((x,i)=>({icon:x.icon||defIcon(i),bot:x.bot||false,uid:x.uid||null,name:(x.name||'').slice(0,18),pt:x.pt||null,cid:x.cid||null,total:0,heat:0,cards:[],mods:[],charm:null,act:null,win:false,wt:0,plays:0,st:'in'})),disc:[],win:[],gid:Math.random().toString(36).slice(2,10),cur:0,dealer:0,round:1,log:[],tasks:[],pend:null,draft:null,last:-1,res:null,drv:null}}/*}E*/
 function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i),pt:null})).filter(x=>x.name);if(seats.length<2)return;LS=S=makeGame(seats,{target:L.len==='quick'?QUICK:TARGET});startRound();VIEW='local'}
-function startRound(){S.players.forEach(p=>{if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in'});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
+/*E{*/function startRound(){S.players.forEach(p=>{if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in'});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
  if(S.daily){S.phase='play';S.draft=null;log(`Daily Deal, round ${S.round} of ${DDR}.`);snd('shuffle');return}
  const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle');autoDraft()}
 function autoDraft(){while(S.phase==='draft'&&S.players[S.draft.order[S.draft.k]].bot)draftPick(botDraft(S.draft.order[S.draft.k]),1)}
@@ -728,7 +728,7 @@ function score(p){if(p.st==='bust')return 0;let s=p.cards.reduce((a,c)=>a+(BR().
  s+=p.mods.filter(m=>m.k==='add').reduce((a,m)=>a+m.v,0);return Math.round((s+(p.st==='run'?rb():0))*hm(p))}
 function endRound(){S.peek=S.players.map(p=>{if(p.bot||p.st!=='stood')return null;const c=take();if(!c)return null;S.disc.push(c);return{k:c.k,v:c.v,bust:c.k==='num'&&p.cards.some(x=>x.v===c.v)&&!p.charm}});S.res=S.players.map(p=>{const s=score(p);p.short=!!(BR().minb&&p.st==='stood'&&s<BR().minb);return p.short?0:s});S.players.forEach((p,i)=>{p.total+=S.res[i];p.nh=p.st==='bust'?0:S.res[i]>0?Math.min(HEATMAX,(p.heat||0)+1):p.heat||0});S.phase=(S.daily?S.round>=DDR:Math.max(...S.players.map(p=>p.total))>=tg())?'over':'end';if(S.daily)S.marks=[...(S.marks||[]),S.players[0].st==='run'?'✦':S.players[0].st==='bust'?'✕':'◆'];snd(S.phase==='over'?'win':'round')}
 function nextRound(){S.players.forEach(p=>{S.disc.push(...p.cards,...p.mods);if(p.charm&&p.charm.id<1000)S.disc.push(p.charm)});S.round++;S.dealer=(S.dealer+1)%S.players.length;startRound()}
-function stand(i){snd('stand');S.players[i].st='stood';S.hit={k:'stand',p:i};log(`${N(i)} stands on ${score(S.players[i])}.`);run()}
+function stand(i){snd('stand');S.players[i].st='stood';S.hit={k:'stand',p:i};log(`${N(i)} stands on ${score(S.players[i])}.`);run()}/*}E*/
 
 /* card faces */
 const P1='16,6 84,6 94,16 94,124 84,134 16,134 6,124 6,16',P2='19,10 81,10 90,19 90,121 81,130 19,130 10,121 10,19';
@@ -756,7 +756,7 @@ function spread(p,held=true){const dv=p.st==='bust'?p.cards[p.cards.length-1].v:
 const cName=c=>c.k==='num'?String(c.v):c.k==='mul'?'Double':c.k==='add'?'+'+c.v:ACT[c.v][0];
 
 /* computer players: easy plays loose, normal reads its own hand, hard counts the deck */
-const pool=()=>S.deck.length?S.deck:S.disc;
+/*E{*/const pool=()=>S.deck.length?S.deck:S.disc;
 const bustOdds=p=>{const pl=pool(),h=new Set(p.cards.map(c=>c.v));return pl.length?pl.filter(c=>c.k==='num'&&h.has(c.v)).length/pl.length:0};
 function botDraw(i){const p=S.players[i],sc=score(p),lv=lvl(p),R=BR();if(!p.cards.length)return true;
  if(R.cap&&lv!=='easy'&&sc>=R.cap-(lv==='hard'?7:10))return false;
@@ -807,18 +807,21 @@ function botAct(i,go){const P=S.players,me=P[i],c=me.act,lv=lvl(me);if(!c)return
   return bustOdds(q)*(score(q)+(lv==='hard'?q.total/5:0))+(lv==='hard'&&q.total===lead?2:0)};
  const best=t.slice().sort((a,b)=>val(b)-val(a))[0],v=val(best);
  if(!go)return best;
- return v>=(c.v==='curtain'?(lv==='hard'?16:18):(lv==='hard'?6:8))?best:null}
+ return v>=(c.v==='curtain'?(lv==='hard'?16:18):(lv==='hard'?6:8))?best:null}/*}E*/
 let botT=null,botWake=null;
-const actor=()=>S.phase==='draft'?S.draft.order[S.draft.k]:S.pend?S.pend.from:S.cur;
+/*E{*/const actor=()=>S.phase==='draft'?S.draft.order[S.draft.k]:S.pend?S.pend.from:S.cur;
+/* one computer move, shared with the server: returns false when it isn't a computer's turn */
+function botMove(){if(!S||(S.phase!=='play'&&S.phase!=='draft'))return false;
+ if(S.phase==='draft'){if(!S.players[actor()].bot)return false;draftPick(botDraft(actor()));return true}
+ if(S.pend){const pd=S.pend;if(!S.players[pd.from].bot)return false;S.pend=null;apply(pd.c,pd.from,botPick(pd));run(!pd.play);return true}
+ const i=S.cur,p=S.players[i];if(!p.bot||p.st!=='in')return false;const go=botDraw(i),a=botAct(i,go),w=a==null?botWin(i,go):-1;
+ if(a!=null)playAct(i,a);else if(w>=0)takeWin(i,w);else if(go){S.tasks=[{p:i}];run()}else stand(i);return true}/*}E*/
 function botTick(){if(botT||fxOn||FXQ.length||!S||(S.phase!=='play'&&S.phase!=='draft')||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;
  const who=actor();if(!S.players[who]?.bot)return;
  if(VIEW==='net'&&S.drv!==ME&&Date.now()-(ON?.data?.updated||0)<15000){clearTimeout(botWake);botWake=setTimeout(botTick,16000);return}
  botT=setTimeout(()=>{botT=null;if(fxOn||!S||(S.phase!=='play'&&S.phase!=='draft')||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;LASTFX=[];LASTSND=[];
   const before=S.players.map(p=>p.st);
-  if(S.phase==='draft'){if(!S.players[actor()].bot)return;draftPick(botDraft(actor()))}
-  else if(S.pend){const pd=S.pend;if(!S.players[pd.from].bot)return;S.pend=null;apply(pd.c,pd.from,botPick(pd));run(!pd.play)}
-  else{const i=S.cur,p=S.players[i];if(!p.bot||p.st!=='in')return;const go=botDraw(i),a=botAct(i,go),w=a==null?botWin(i,go):-1;
-   if(a!=null)playAct(i,a);else if(w>=0)takeWin(i,w);else if(go){S.tasks=[{p:i}];run()}else stand(i)}
+  if(!botMove())return;
   botEmo(before,true);if(VIEW==='net'){S.drv=ME;push()}render()},S.pend||S.phase==='draft'?1000:1100)}
 
 /* sound effects: all synthesised in the browser, no audio files */
@@ -995,7 +998,7 @@ const QUESTS={rounds:['Play 5 rounds',5,25],run:['Complete a Empire Run',1,40],b
 const STIP=[10,15,20,25,30,40,75];
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
-const hsh=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+/*E{*/const hsh=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};/*}E*/
 function dayQuests(day){const ids=Object.keys(QUESTS).sort((a,b)=>hsh(day+a)-hsh(day+b));const out=[];for(const id of ids){if(out.length>=3)break;if((id==='win'&&out.includes('hardwin'))||(id==='hardwin'&&out.includes('win')))continue;out.push(id)}return out}
 let RW=null;try{RW=JSON.parse(localStorage.getItem(RK))}catch(e){}
 RW=Object.assign({xp:0,lvl:1,tour:{},gilt:0,streak:0,last:'',qday:'',q:[],qp:{},paid:{},bonus:false,seen:[],own:['noir','jade','gilt'],felt:'noir',back:'gilt',st:{games:0,wins:0,runs:0,best:0},rec:{},me:null,legend:false},RW||{});

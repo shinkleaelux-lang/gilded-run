@@ -5,7 +5,8 @@
   "description": "Empire Run: an Art Deco push-your-luck card game with pass-and-play, computer opponents and online games.",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node test/engine.test.js"
   },
   "engines": {
     "node": ">=18"
