@@ -1,11 +1,9 @@
 // Ranked play: a matchmaking queue, trophies worked out by the server when a
-// ranked game ends, and a ladder. Ranked games are quick games between 2 to 4
-// people, run by the dealer with a turn timer (see dealer.js).
+// ranked game ends, and a ladder. Ranked games are one-on-one quick games, run by the dealer with a turn timer (see dealer.js).
 //
 // Stored records:
 //   rank/<uid>  { tro: trophies, g: games, w: wins, best: highest trophies, t: last played }
-const MAX = 4;
-const WAIT_MS = +process.env.RANKED_WAIT_MS || 10000; // how long the first in line waits for a full table
+const MAX = 2; // ranked is one against one
 const STALE_MS = 5 * 60e3;
 const K = 60;
 
@@ -37,8 +35,8 @@ function match() {
     if (now - a.at > STALE_MS) { queue.delete(a.uid); continue; }
     if (used.has(a.uid)) continue;
     const range = 150 + 30 * ((now - a.at) / 1000);
-    const group = [a, ...line.filter((b) => b !== a && !used.has(b.uid) && Math.abs(b.tro - a.tro) <= range)].slice(0, MAX);
-    if (group.length >= MAX || (group.length >= 2 && now - a.at >= WAIT_MS)) {
+    const group = [a, ...line.filter((b) => b !== a && !used.has(b.uid) && Math.abs(b.tro - a.tro) <= range).sort((x, y) => Math.abs(x.tro - a.tro) - Math.abs(y.tro - a.tro))].slice(0, MAX);
+    if (group.length >= MAX) {
       group.forEach((g) => { used.add(g.uid); queue.delete(g.uid); });
       start(group);
     }

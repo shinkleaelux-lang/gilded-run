@@ -945,7 +945,7 @@ const armBtn=(fi,my)=>{const p=S.players[fi];if(!p.arms||!p.arms.length)return '
  return `<button class="sm ic armb${rdy?' rdy':''}" data-a="armopen" aria-expanded="${ARMOPEN}" aria-label="Weapons, ${left} left"><svg viewBox="0 0 40 30" width="30" height="22"><path d="M6 12C3 18 2 23 4 26C7 28 11 27 12 24L13 15ZM5 6C5 3 8 2 11 2H30V9H11C8 9 5 8 5 6ZM12 9H22V13H12Z" fill="currentColor"/><rect x="28" y="2" width="8" height="5" rx="2" fill="currentColor"/></svg><i>${left}</i></button>`};
 let ARMOPEN=false,HANDSEL=null;
 function vHand(){const own=RW.hand||{};
- return `<div class="hand-v"><p class="note">Beat a character in the Casino to win their weapon. Bring up to three to a table: each works once a game, one a round. Weapons earn experience as you play; spend Gilt to raise them a level. Ranked games always use Street level.</p>
+ return `<div class="hand-v"><p class="note">Beat a character in the Casino to win their weapon. Bring up to three to a table: each works once a game, one a round. Weapons earn experience as you play; spend Gilt to raise them a level. Ranked games use your weapons as you’ve upgraded them.</p>
  <p class="note"><b>${(RW.load||[]).filter(w=>own[w]).length} of 3</b> chosen · ${GEM} ${RW.gilt} Gilt</p>
  <div class="hgrid">${ARMK.map(w=>{const h=own[w],c=CH[ARMS[w].who];if(!h)return `<button class="hc lock" data-a="handsel" data-w="${w}"><div class="card"><svg viewBox="0 0 100 140"><rect x="4" y="4" width="92" height="132" rx="9" fill="#1a1510" stroke="#5a4a30" stroke-width="2"/><text x="50" y="78" font-size="30" fill="#5a4a30" text-anchor="middle" font-family="Limelight,serif">?</text></svg></div><b>Locked</b><small>Beat ${esc(c.name)}</small></button>`;
   const on=(RW.load||[]).includes(w),up=h.l<3&&h.xp>=ANEED[h.l+1];
@@ -959,7 +959,7 @@ function vHandSel(){const w=HANDSEL,h=(RW.hand||{})[w],W=ARMS[w],c=CH[W.who];
   return `<button class="pkb${sel?' sel':''}" ${act} aria-pressed="${sel}">${esc(o.t)}</button>`}).join('')}</div></div>`};
  return `<div class="scrim"><div class="dlg hsel"><div class="hsc"><div class="card">${armFace(w,h.l)}</div><div><h2>${W.n}</h2><p class="ttl">Won from ${esc(c.name)}${W.react?' · works by itself on other players’ turns':''}</p><p class="note">${esc(armLine(w,h.l,pk))}</p></div></div>
  <p class="pt base"><b>Street</b> · ${esc(W.base)}</p>${[0,1,2].map(tier).join('')}
- ${h.l<3?`<p class="note">${ready&&!afford?`You need ${cost} Gilt to upgrade. `:''}Bringing it to a table earns 1 XP, using it 3, and winning 2 more. Ranked games play every weapon at Street level.</p>`:'<p class="note">Fully upgraded. You can still switch perks.</p>'}
+ ${h.l<3?`<p class="note">${ready&&!afford?`You need ${cost} Gilt to upgrade. `:''}Bringing it to a table earns 1 XP, using it 3, and winning 2 more.</p>`:'<p class="note">Fully upgraded. You can still switch perks.</p>'}
  <div class="opts"><button class="btn ghost" data-a="handload">${on?'Leave it at home':(RW.load||[]).filter(x=>RW.hand[x]).length>=3?'Bring it (swap out the oldest)':'Bring it to the table'}</button><button class="btn ghost" data-a="handx">Close</button></div></div></div>`}
 
 function spread(p,held=true){const dv=p.st==='bust'?p.cards[p.cards.length-1].v:null;
@@ -1588,8 +1588,8 @@ function rankLoad(){const H=window.claudeHosted;if(!H||!H.ladder||RANK.busy)retu
 const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function vRanked(){const H=window.claudeHosted;if(!H||!H.queue)return '';if(!RANK.lad)rankLoad();const L2=RANK.lad,me=L2?L2.me:{tro:0,tier:'Cellar'},nx=TIERS.find(t=>t[0]>me.tro);
  return `<h3 class="h3s">Ranked</h3><div class="rk"><div class="rkt"><span class="tier t-${me.tier.toLowerCase()}">${me.tier}</span><b>${me.tro}</b><small>trophies${me.place?` · ${ordinal(me.place)} of ${me.of}`:''}${nx?` · ${nx[0]-me.tro} to the ${nx[1]}`:''}</small></div>
- ${RANK.q?`<div class="rkq" role="status"><i class="spin" aria-hidden="true"></i><span>Finding players with similar trophies…</span><span class="qt">${mmss(Date.now()-RANK.q)}</span></div><button class="btn ghost wide" data-a="rqx">Stop looking</button>`:`<button class="btn wide" data-a="rq">Play ranked</button>`}
- <p class="note">A quick game against 1 to 3 other people. You have 20 seconds a move. When time runs out, the house plays your seat until you move again. Win trophies to climb from the Cellar to the Penthouse.</p>
+ ${RANK.q?`<div class="rkq" role="status"><i class="spin" aria-hidden="true"></i><span>Finding an opponent with similar trophies…</span><span class="qt">${mmss(Date.now()-RANK.q)}</span></div><button class="btn ghost wide" data-a="rqx">Stop looking</button>`:`<button class="btn wide" data-a="rq">Play ranked</button>`}
+ <p class="note">A one-on-one quick game against a player with similar trophies. Bring your weapons, upgrades and perks included. You have 20 seconds a move. When time runs out, the house plays your seat until you move again. Win trophies to climb from the Cellar to the Penthouse.</p>
  ${L2&&L2.top.length?`<details class="ladder"><summary>Top players</summary><ol>${L2.top.map(x=>`<li class="${x.uid===ME?'me':''}"><span>${esc(x.uid===ME?'You':x.name)}</span><small>${x.tier}</small><b>${x.tro}</b></li>`).join('')}</ol></details>`:''}</div>`}
 function fuseEl(){const d=VIEW==='net'&&ON&&ON.data;if(!d||!d.ranked||!d.clock||!CLK||d.status!=='play')return '';const c=d.clock,left=Math.max(0,CLK.dl-Date.now()),mine=c.uid===ME,who=c.uid&&S.players.find(p=>p.uid===c.uid);
  const lab=c.end?'Next round in':mine?'Your move':who?esc(dn(who)):'';

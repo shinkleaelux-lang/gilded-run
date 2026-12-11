@@ -8,8 +8,9 @@ Working notes, kept short. They record decisions so new features fit together.
   bought that affects winning. Gilt and card progress come only from playing.
 - **Progress gives choices, not power.** Levelling a card unlocks a choice of
   perks of equal strength. A veteran has more options, not stronger cards.
-- **Ranked is level-capped.** In ranked games every card plays at the same level;
-  your loadout and perk choices carry over, your raw levels do not.
+- **Ranked is one against one, with your own weapons.** Levels and perks
+  carry into ranked, so time spent upgrading pays off there too. Gilt is only
+  ever earned, never bought, so this rewards play, not spending.
 - **The server is the dealer.** For online play the server shuffles, deals,
   resolves every move and keeps secrets. Phones send moves, not game state.
 
@@ -37,9 +38,9 @@ Working notes, kept short. They record decisions so new features fit together.
    worked out by the dealer, so they can't be edited.
    Test: `node test/accounts.e2e.js`.
 4. **Ranked play** (done, see `ranked.js` and the ranked parts of `dealer.js`).
-   "Play ranked" puts you in line; the server seats 2 to 4 people with similar
-   trophies (the range widens the longer you wait; a table of 4 starts at once,
-   2 or 3 start after 10 s). Ranked games are quick games with no computers.
+   "Play ranked" puts you in line; the server pairs you with the closest
+   trophy count in range (the range widens the longer you wait). Ranked games
+   are one-on-one quick games with no computers.
    Each move has 20 s, shown as a fuse at the top of the screen that turns red
    and ticks in the last 5 s. When time runs out the house makes that seat's
    move as a normal computer would; after 2 in a row the seat counts as away and
@@ -55,7 +56,7 @@ Working notes, kept short. They record decisions so new features fit together.
    Derringer is a reaction: it fires by itself on someone else's turn. Weapons
    gain experience (1 for bringing, 3 for using, 2 more for a win) and Gilt
    raises them a level: Street, Engraved (6 XP, 60 Gilt), Gilded (16, 150),
-   Masterwork (32, 300). Ranked plays every weapon at Street level. Computers
+   Masterwork (32, 300). Ranked uses weapons as upgraded. Computers
    at a local table bring as many weapons as the person; Casino characters
    carry their own weapon (Engraved on floor 1, Gilded on 2 and 3, Masterwork
    on 4). Rules live in the shared engine, so the dealer runs them online.
@@ -64,7 +65,7 @@ Working notes, kept short. They record decisions so new features fit together.
    The choice is paid for once; picks on unlocked levels can be switched for
    free between games. Old saves without picks count as the first option.
    Casino characters carry fixed picks; computers at a local table pick at
-   random. Ranked drops picks along with levels.
+   random.
 
 ## Balance (computer games on the shared rules, quick games, 25% is fair at 4 seats)
 
@@ -74,6 +75,9 @@ Working notes, kept short. They record decisions so new features fit together.
   2 points of each other (noise is about 1 point).
 - Three upgraded weapons against three Street loadouts: about 29% at
   Engraved, 33% at Gilded, 36% at Masterwork (34% before perks).
+- One on one (fair 50%), three upgraded weapons against three Street ones:
+  54% at Engraved, 58% at Gilded, 62% at Masterwork. Masterwork against
+  Gilded is 55%. Ranked pairs by trophies, not by gear.
 - Hard against normal computers: 31% without weapons and 31% with them, so
   skill still matters.
 - Casino tables, the player's win rate: weapons add about 5–8 points on the

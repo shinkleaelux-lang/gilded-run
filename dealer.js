@@ -133,10 +133,9 @@ function housePlays(d, uid) {
   return { ...d, miss, away: { ...(d.away || {}), [uid]: miss[uid] >= MISSES } };
 }
 
-// streetOnly: ranked tables play every weapon at its first level
-function newGame(seats, len, streetOnly) {
+function newGame(seats, len) {
   const g = E.makeGame(
-    seats.map((s, k) => ({ uid: s.bot ? null : s.uid, bot: s.bot || false, name: s.bot ? 'Computer ' + (k + 1) : '', icon: s.icon || ICONS[k % ICONS.length], pt: s.pt && typeof s.pt === 'object' ? s.pt : null, arms: s.bot ? [] : E.cleanArms(s.arms, streetOnly ? 0 : undefined) })),
+    seats.map((s, k) => ({ uid: s.bot ? null : s.uid, bot: s.bot || false, name: s.bot ? 'Computer ' + (k + 1) : '', icon: s.icon || ICONS[k % ICONS.length], pt: s.pt && typeof s.pt === 'object' ? s.pt : null, arms: s.bot ? [] : E.cleanArms(s.arms) })),
     { target: len === 'quick' ? QUICK : TARGET }
   );
   E.use(g);
@@ -228,7 +227,7 @@ function move(uid, m, reply) {
 
 // Start a game the server set up itself (ranked matches).
 function startGame(path, base, seats, len) {
-  E.use(newGame(seats, len, !!base.ranked));
+  E.use(newGame(seats, len));
   return commit(path, base, 'house');
 }
 
