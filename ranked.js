@@ -1,0 +1,100 @@
+// Ranked play: a matchmaking queue, trophies worked out by the server when a
+// ranked game ends, and a ladder. Ranked games are quick games between 2 to 4
+// people, run by the dealer with a turn timer (see dealer.js).
+//
+// Stored records:
+//   rank/<uid>  { tro: trophies, g: games, w: wins, best: highest trophies, t: last played }
+const MAX = 4;
+const WAIT_MS = +process.env.RANKED_WAIT_MS || 10000; // how long the first in line waits for a full table
+const STALE_MS = 5 * 60e3;
+const K = 60;
+
+const TIERS = [[0, 'Cellar'], [300, 'Lobby'], [700, 'Ballroom'], [1200, 'Penthouse']];
+const tier = (t) => TIERS.filter((x) => t >= x[0]).pop()[1];
+
+let kv, put, dealer, tell;
+const queue = new Map(); // uid -> { uid, tro, icon, at }
+
+function init(o) {
+  ({ kv, put, dealer, tell } = o);
+  setInterval(match, 1000).unref();
+}
+
+const rec = (uid) => kv.get('rank/' + uid) || { tro: 0, g: 0, w: 0, best: 0 };
+
+function join(uid, icon) {
+  queue.set(uid, { uid, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), at: (queue.get(uid) || {}).at || Date.now() });
+  return { waiting: queue.size };
+}
+const leave = (uid) => queue.delete(uid);
+
+// Group players with close trophies. The longer someone waits, the wider the range.
+function match() {
+  const now = Date.now();
+  const line = [...queue.values()].sort((a, b) => a.at - b.at);
+  const used = new Set();
+  for (const a of line) {
+    if (now - a.at > STALE_MS) { queue.delete(a.uid); continue; }
+    if (used.has(a.uid)) continue;
+    const range = 150 + 30 * ((now - a.at) / 1000);
+    const group = [a, ...line.filter((b) => b !== a && !used.has(b.uid) && Math.abs(b.tro - a.tro) <= range)].slice(0, MAX);
+    if (group.length >= MAX || (group.length >= 2 && now - a.at >= WAIT_MS)) {
+      group.forEach((g) => { used.add(g.uid); queue.delete(g.uid); });
+      start(group);
+    }
+  }
+}
+
+function start(group) {
+  const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let id;
+  do id = Array.from({ length: 5 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
+  while (kv.has('games/' + id));
+  const now = Date.now();
+  const seats = group.map((g) => ({ uid: g.uid, bot: false, icon: g.icon || undefined, pt: null }));
+  const base = { status: 'lobby', dealer: true, ranked: true, host: null, created: now, updated: now, seq: 0, n: seats.length, len: 'quick' };
+  seats.forEach((s, k) => (base['s' + k] = { ...s, icon: s.icon || null }));
+  dealer.startGame('games/' + id, base, seats, 'quick');
+  for (const g of group) tell(g.uid, { t: 'matched', id });
+}
+
+// A ranked game ended: everyone is compared with everyone else by final score.
+function onDone(d) {
+  const ps = d.state.players.filter((p) => p.uid && !p.bot);
+  if (ps.length < 2) return null;
+  const top = Math.max(...ps.map((p) => p.total));
+  const before = Object.fromEntries(ps.map((p) => [p.uid, rec(p.uid)]));
+  const result = {};
+  for (const p of ps) {
+    let sum = 0;
+    for (const q of ps) {
+      if (q === p) continue;
+      const exp = 1 / (1 + Math.pow(10, (before[q.uid].tro - before[p.uid].tro) / 400));
+      const got = p.total > q.total ? 1 : p.total === q.total ? 0.5 : 0;
+      sum += got - exp;
+    }
+    const r = before[p.uid], won = p.total === top;
+    const delta = Math.max(-r.tro, Math.round((K / (ps.length - 1)) * sum) + (won ? 5 : 0));
+    const tro = r.tro + delta;
+    put('rank/' + p.uid, { tro, g: r.g + 1, w: r.w + (won ? 1 : 0), best: Math.max(r.best || 0, tro), t: Date.now() });
+    result[p.uid] = { d: delta, tro, tier: tier(tro), up: tier(tro) !== tier(r.tro) && tro > r.tro };
+  }
+  return result;
+}
+
+function ladder(uid) {
+  const all = [];
+  for (const [k, v] of kv) if (k.startsWith('rank/')) all.push({ uid: k.slice(5), tro: v.tro, g: v.g });
+  all.sort((a, b) => b.tro - a.tro || b.g - a.g);
+  const name = (u) => (kv.get('user/' + u) || {}).name || 'Player';
+  const mine = rec(uid);
+  const place = all.findIndex((x) => x.uid === uid);
+  return {
+    top: all.slice(0, 20).map((x) => ({ uid: x.uid, name: name(x.uid), tro: x.tro, tier: tier(x.tro) })),
+    me: { ...mine, tier: tier(mine.tro), place: place >= 0 ? place + 1 : null, of: all.length },
+    waiting: queue.size,
+    queued: queue.has(uid),
+  };
+}
+
+module.exports = { init, join, leave, onDone, ladder, tier, TIERS };

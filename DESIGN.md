@@ -36,8 +36,19 @@ Working notes, kept short. They record decisions so new features fit together.
    gives choices, not power, is what keeps that fair. Ratings (step 4) will be
    worked out by the dealer, so they can't be edited.
    Test: `node test/accounts.e2e.js`.
-4. **Ranked play**: skill rating with a trophy ladder, matchmaking, turn timer
-   (a visible fuse), a computer takes over a disconnected seat after ~20 s.
+4. **Ranked play** (done, see `ranked.js` and the ranked parts of `dealer.js`).
+   "Play ranked" puts you in line; the server seats 2 to 4 people with similar
+   trophies (the range widens the longer you wait; a table of 4 starts at once,
+   2 or 3 start after 10 s). Ranked games are quick games with no computers.
+   Each move has 20 s, shown as a fuse at the top of the screen that turns red
+   and ticks in the last 5 s. When time runs out the house makes that seat's
+   move as a normal computer would; after 2 in a row the seat counts as away and
+   is played quickly until the person moves again. Rounds advance by themselves
+   after 9 s. Trophies are worked out by the server when the game ends: everyone
+   is compared with everyone else by final score (Elo, K = 60, +5 for the
+   winner, never below 0). Tiers are the hotel floors: Cellar 0, Lobby 300,
+   Ballroom 700, Penthouse 1200. Ranked games can't be rematched or deleted.
+   Tests: `node test/ranked.test.js` (server) and `node test/ranked.e2e.js`.
 5. **Your Hand**: personal action-card collection, loadouts and perk choices,
    built on 2 and 3 so it works in PvP from the start.
 
@@ -74,5 +85,7 @@ may know the deck, so only it can tell the one player what they saw.
 - Players from before accounts are claimed by the first device that connects
   with their id after the update. That is normally their own phone.
 - Losing every device loses the account: there is no email recovery yet.
+- The ranked line lives in server memory: a server restart empties it (games
+  in progress carry on). No seasons or trophy resets yet.
 - Online games in the Claude artifact still keep the whole game in a shared
   document every phone can read and write (the dealer needs our own server).

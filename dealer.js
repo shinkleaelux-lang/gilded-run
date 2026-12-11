@@ -8,12 +8,16 @@ const E = createEngine();
 const TARGET = 275, QUICK = 100;
 const ICONS = ['tophat', 'coupe', 'martini', 'moon', 'gem', 'lotus', 'tower', 'cocktail'];
 const BOT_MS = +process.env.DEALER_BOT_MS || 1100, FX_MS = +process.env.DEALER_FX_MS || 2300;
+// ranked games only: the turn timer, how fast the house plays for someone who is away, and the pause between rounds
+const TURN_MS = +process.env.RANKED_TURN_MS || 20000, AWAY_MS = +process.env.RANKED_AWAY_MS || 3000, END_MS = +process.env.RANKED_END_MS || 9000;
+const MISSES = 2; // timeouts in a row before a seat counts as away
 
-let kv, put, broadcast, maybePush;
+let kv, put, broadcast, maybePush, onDone = () => null;
 const timers = new Map();
 
 function init(o) {
   ({ kv, put, broadcast, maybePush } = o);
+  if (o.onDone) onDone = o.onDone;
   // pick up computer turns that were waiting when the server last stopped
   for (const [k, v] of kv) if (k.startsWith('games/') && v.dealer && v.status === 'play') settle(k);
 }
@@ -27,10 +31,28 @@ function turnUid(s) {
   return p && !p.bot ? p.uid : null;
 }
 
-// What phones may see: the deck keeps its size but not its cards.
+// whose choice the game is waiting on: a target choice comes before the turn
+const mover = (s) => (s.pend ? s.pend.from : E.actor());
+
+// What phones may see: the deck keeps its size but not its cards. The clock is
+// sent as time left, so a phone's own clock being off doesn't matter.
 function redact(d) {
   if (!d || !d.dealer || !d.state || !Array.isArray(d.state.deck)) return d;
-  return { ...d, state: { ...d.state, deck: d.state.deck.map(() => ({ k: 'x' })) } };
+  const out = { ...d, state: { ...d.state, deck: d.state.deck.map(() => ({ k: 'x' })) } };
+  if (d.clock) out.clock = { ...d.clock, left: Math.max(0, d.clock.at - Date.now()) };
+  return out;
+}
+
+// Ranked games: who the clock is running for, and until when.
+function clockFor(d, s) {
+  if (!d.ranked) return null;
+  const now = Date.now();
+  if (s.phase === 'end') return { uid: null, end: true, ms: END_MS, at: now + END_MS };
+  if (s.phase !== 'play' && s.phase !== 'draft') return null;
+  const p = s.players[mover(s)];
+  if (!p || p.bot) return null;
+  const ms = d.away && d.away[p.uid] ? AWAY_MS : TURN_MS;
+  return { uid: p.uid, ms, at: now + ms };
 }
 
 // Phones may still edit the lobby (seats, game length) and send reactions, never the game itself.
@@ -50,6 +72,13 @@ function commit(path, d, by) {
   const s = E.state;
   const { fx, snd } = E.drain();
   const next = { ...d, state: s, seq: (d.seq || 0) + 1, updated: Date.now(), by, fx, snd, turn: turnUid(s), status: s.phase === 'over' ? 'done' : 'play' };
+  next.clock = clockFor(next, s);
+  if (next.ranked && next.status === 'done' && !next.rated) {
+    next.rated = true;
+    next.result = onDone(next);
+  }
+  clearTimeout(timers.get(path));
+  timers.delete(path);
   put(path, next);
   maybePush(path, d, next);
   broadcast(path);
@@ -57,26 +86,51 @@ function commit(path, d, by) {
   return next;
 }
 
-// If a computer is to move, play it after a short pause, longer when the last move had an effect to watch.
+// Moves the server makes by itself: computer seats after a short pause (longer
+// when the last move had an effect to watch); in ranked games, a move for a
+// person whose time ran out, and the next round once the tally has been seen.
 function settle(path) {
   if (timers.has(path)) return;
   const d = kv.get(path);
   if (!d || !d.dealer || !d.state || d.status !== 'play') return;
   E.use(d.state);
   const s = d.state;
+  if (s.phase === 'end') {
+    if (d.ranked && d.clock) later(path, d.clock.at - Date.now(), () => (E.nextRound(), true));
+    return;
+  }
   if (s.phase !== 'play' && s.phase !== 'draft') return;
-  const who = E.actor();
-  const p = s.pend ? s.players[s.pend.from] : s.players[who];
-  if (!p || !p.bot) return;
-  const wait = BOT_MS + ((d.fx || []).length ? FX_MS : 0);
+  const who = mover(s), p = s.players[who];
+  if (!p) return;
+  if (p.bot) return later(path, BOT_MS + ((d.fx || []).length ? FX_MS : 0), () => E.botMove());
+  if (d.ranked && d.clock && d.clock.uid === p.uid) later(path, d.clock.at - Date.now(), (cur) => housePlays(cur, p.uid), 'clock');
+}
+
+function later(path, ms, fn, by) {
+  const seq = kv.get(path).seq;
   timers.set(path, setTimeout(() => {
     timers.delete(path);
     const cur = kv.get(path);
-    if (!cur || !cur.state || cur.status !== 'play') return;
+    if (!cur || !cur.state || cur.status !== 'play' || cur.seq !== seq) return settle(path);
     E.use(cur.state);
     E.drain();
-    if (E.botMove()) commit(path, cur, 'house');
-  }, wait));
+    const extra = fn(cur);
+    if (extra) commit(path, typeof extra === 'object' ? extra : cur, by || 'house');
+  }, Math.max(0, ms)));
+}
+
+// Time ran out: the house makes the move this person's seat would, as a normal
+// computer would. After a few in a row the seat counts as away and is played quickly.
+function housePlays(d, uid) {
+  const s = E.state, who = mover(s), p = s.players[who];
+  if (!p || p.uid !== uid || p.bot) return false;
+  const was = p.bot;
+  p.bot = 'normal';
+  let moved = false;
+  try { moved = E.botMove(); } finally { s.players[who].bot = was; }
+  if (!moved) return false;
+  const miss = { ...(d.miss || {}), [uid]: ((d.miss || {})[uid] || 0) + 1 };
+  return { ...d, miss, away: { ...(d.away || {}), [uid]: miss[uid] >= MISSES } };
 }
 
 function newGame(seats, len) {
@@ -109,6 +163,7 @@ function move(uid, m, reply) {
     return reply({ t: 'ok' });
   }
   if (!d.state) return no('not started');
+  if (d.ranked && k === 'again') return no('ranked games can’t be replayed: find a new ranked game');
   const s = E.use(d.state);
   const seat = (j) => s.players[j] && !s.players[j].bot && s.players[j].uid === uid;
   const inGame = s.players.some((p) => p.uid === uid);
@@ -159,8 +214,16 @@ function move(uid, m, reply) {
     default:
       return no('unknown move');
   }
-  commit(path, d, uid);
+  // a person who makes their own move takes their seat back from the house
+  const back = d.ranked && ((d.miss || {})[uid] || (d.away || {})[uid]) ? { ...d, miss: { ...d.miss, [uid]: 0 }, away: { ...d.away, [uid]: false } } : d;
+  commit(path, back, uid);
   reply({ t: 'ok' });
 }
 
-module.exports = { init, move, redact, guard, settle };
+// Start a game the server set up itself (ranked matches).
+function startGame(path, base, seats, len) {
+  E.use(newGame(seats, len));
+  return commit(path, base, 'house');
+}
+
+module.exports = { init, move, redact, guard, settle, startGame };

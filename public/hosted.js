@@ -33,6 +33,8 @@
           // another device holds this player and this one has no key for it: start a fresh player
           reset = true; me = { name: me.name, push: me.push, uid: 'u_' + rnd(), key: rkey() }; keep(); ws.close();
         }
+      } else if (m.t === 'matched') {
+        window.dispatchEvent(new CustomEvent('gilded-matched', { detail: m.id }));
       } else if (m.rid === 'load') {
         if (m.t === 'ok') { H.cloud = { data: m.data || null, adopt: !!me.adopt }; window.dispatchEvent(new Event('gilded-cloud')); }
       } else if (m.t === 'snap' || m.t === 'list') {
@@ -94,6 +96,10 @@
     },
     adopted: function () { if (me.adopt) { delete me.adopt; keep(); } },
     linkCode: function () { return req({ t: 'link' }); },
+    // ranked: wait in line for a table of 2 to 4 people with similar trophies
+    queue: function (icon) { return req({ t: 'queue', icon: icon }); },
+    unqueue: function () { return req({ t: 'unqueue' }).catch(function () {}); },
+    ladder: function () { return req({ t: 'ladder' }); },
     redeem: function (code) {
       return req({ t: 'redeem', code: code }).then(function (r) {
         me = { uid: r.uid, key: r.key, name: r.name || me.name, adopt: true }; keep();

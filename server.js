@@ -8,6 +8,7 @@ const { WebSocketServer } = require('ws');
 const webpush = require('web-push');
 const dealer = require('./dealer');
 const accounts = require('./accounts');
+const ranked = require('./ranked');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -249,6 +250,14 @@ function handle(ws, m) {
       const e = accounts.save(ws.uid, m.data);
       return reply(e ? { t: 'err', msg: e } : { t: 'ok' });
     }
+    case 'queue':
+      if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
+      return reply({ t: 'ok', ...ranked.join(ws.uid, m.icon) });
+    case 'unqueue':
+      if (ws.uid) ranked.leave(ws.uid);
+      return reply({ t: 'ok' });
+    case 'ladder':
+      return reply({ t: 'ok', ...ranked.ladder(ws.uid) });
     case 'load':
       if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
       return reply({ t: 'ok', data: accounts.load(ws.uid) });
@@ -351,7 +360,11 @@ wss.on('connection', (ws) => {
       console.error(e);
     }
   });
-  ws.on('close', () => clients.delete(ws));
+  ws.on('close', () => {
+    clients.delete(ws);
+    // nobody waits in the ranked line without a device connected
+    if (ws.uid && ![...clients].some((c) => c.uid === ws.uid)) ranked.leave(ws.uid);
+  });
 });
 setInterval(() => {
   for (const ws of clients) {
@@ -368,7 +381,8 @@ setInterval(() => {
 initStore()
   .then(() => {
     vapidPublic = initPush();
-    dealer.init({ kv, put, broadcast, maybePush });
+    dealer.init({ kv, put, broadcast, maybePush, onDone: ranked.onDone });
+    ranked.init({ kv, put, dealer, tell: (uid, msg) => { for (const c of clients) if (c.uid === uid) send(c, msg); } });
     accounts.init({ kv, put });
     cleanup();
     setInterval(cleanup, 12 * 3600e3);
