@@ -74,6 +74,8 @@
     return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
   }
   var H = (window.claudeHosted = {
+    // online games on this server are run by the dealer: send it a move
+    move: function (id, mv) { return req({ t: 'move', path: 'games/' + id, move: mv }).then(function () {}); },
     name: function () { return me.name || ''; },
     setName: function (v) {
       me.name = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 18); keep();

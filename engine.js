@@ -32,8 +32,8 @@ function source() {
 // rule then reads and writes that state object in place.
 function createEngine() {
   const body = `
-    let S = null, VIEW = 'net', ME = null;
-    const snd = () => {}, fx = () => {}, sfx = () => {};
+    let S = null, VIEW = 'net', ME = null, FXL = [], SNDL = [];
+    const snd = (n, v) => { SNDL.push({ n, v }); }, fx = (o) => { FXL.push(o); }, sfx = () => {};
     const ICONS = [['tophat'], ['coupe'], ['martini'], ['moon'], ['gem'], ['lotus'], ['tower'], ['cocktail']];
     const defIcon = i => ICONS[i % ICONS.length][0];
     const DDR = 5;
@@ -41,6 +41,8 @@ function createEngine() {
     return {
       use(s) { S = s; return s; },
       get state() { return S; },
+      // effects and sounds the last moves produced, for the phones to play
+      drain() { const o = { fx: FXL.slice(0, 6), snd: SNDL.slice(-6) }; FXL = []; SNDL = []; return o; },
       ${API.map((n) => `${n}: (...a) => ${n}(...a)`).join(',\n      ')}
     };`;
   return new Function(body)();

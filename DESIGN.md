@@ -19,10 +19,13 @@ Working notes, kept short. They record decisions so new features fit together.
    read from the sections of `public/index.html` marked `/*E{*/ ... /*}E*/`.
    See `engine.js`. Anything inside those markers must not touch the screen,
    sound or storage: use `snd`, `fx` and `log`, which the server turns off.
-2. **Server as dealer** for online games: phones send moves (`draw`, `stand`,
-   `window k`, `play to`, `pick`, `draft k`, `next`); the server checks the
-   player may make that move, applies it, plays computer seats, and sends each
-   phone a view without the deck order or other secrets.
+2. **Server as dealer** (done, see `dealer.js`). Online games created on the
+   website carry `dealer: true`. Phones send moves (`start`, `draft`, `draw`,
+   `stand`, `wtake`, `play`, `pick`, `next`, `again`); the server checks the
+   sender may make that move, applies it, plays computer seats, and sends
+   phones a copy with the deck hidden. Phones may only edit the lobby and send
+   reactions. Games in the Claude artifact, and older games, keep the old sync.
+   Tests: `npm test` (rules) and `node test/dealer.e2e.js` (two browsers).
 3. **Accounts on the server**: name, level, Gilt, collection and ratings stored
    server-side instead of in the browser, with a sign-in that proves who you are.
 4. **Ranked play**: skill rating with a trophy ladder, matchmaking, turn timer
@@ -60,7 +63,7 @@ may know the deck, so only it can tell the one player what they saw.
 
 ## Known limits today
 
-- Online games store the whole game, deck included, in a shared document every
-  phone can read, and any phone can write it.
+- Online games in the Claude artifact still keep the whole game in a shared
+  document every phone can read and write (the dealer needs our own server).
 - Players are identified by an ID the phone makes up; there is no sign-in.
 - Progress (levels, Gilt, Salon Tour stars) lives in the browser.

@@ -695,7 +695,7 @@ function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]
  if(S.daily){S.phase='play';S.draft=null;log(`Daily Deal, round ${S.round} of ${DDR}.`);snd('shuffle');return}
  const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle');autoDraft()}
 function autoDraft(){while(S.phase==='draft'&&S.players[S.draft.order[S.draft.k]].bot)draftPick(botDraft(S.draft.order[S.draft.k]),1)}
-function draftPick(j,q){const d=S.draft,i=d.order[d.k],p=S.players[i],c=d.offer.splice(j,1)[0];if(!c)return;if(!q){S.last=c.id;S.lsrc='draft';S.dj=j;S.dp=i;snd('flip');fx({t:'pick',v:c.v,name:S.players.filter(x=>!x.bot&&(VIEW!=='net'||x.uid===ME)).length>1?N(i):''})}
+function draftPick(j,q){const d=S.draft,i=d.order[d.k],p=S.players[i],c=d.offer.splice(j,1)[0];if(!c)return;if(!q){S.last=c.id;S.lsrc='draft';S.dj=j;S.dp=i;snd('flip');fx({t:'pick',p:i,v:c.v,name:S.players.filter(x=>!x.bot&&(VIEW!=='net'||x.uid===ME)).length>1?N(i):''})}
  if(c.v==='charm')p.charm=c;else p.act=c;log(`${N(i)} drafts ${ACT[c.v][0]}.`);
  if(++d.k>=d.order.length){S.draft=null;S.phase='play';log(`Round ${S.round} begins. ${N(S.cur)} goes first.`)}else if(!q)autoDraft()}
 function upgrade(s){if(!s||s.win)return s;const keep=S;S=s;S.deck=S.deck.filter(c=>c.k!=='act');S.disc=S.disc.filter(c=>c.k!=='act');S.win=[];S.gid=S.gid||Math.random().toString(36).slice(2,10);S.draft=null;
@@ -816,7 +816,7 @@ function botMove(){if(!S||(S.phase!=='play'&&S.phase!=='draft'))return false;
  if(S.pend){const pd=S.pend;if(!S.players[pd.from].bot)return false;S.pend=null;apply(pd.c,pd.from,botPick(pd));run(!pd.play);return true}
  const i=S.cur,p=S.players[i];if(!p.bot||p.st!=='in')return false;const go=botDraw(i),a=botAct(i,go),w=a==null?botWin(i,go):-1;
  if(a!=null)playAct(i,a);else if(w>=0)takeWin(i,w);else if(go){S.tasks=[{p:i}];run()}else stand(i);return true}/*}E*/
-function botTick(){if(botT||fxOn||FXQ.length||!S||(S.phase!=='play'&&S.phase!=='draft')||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;
+function botTick(){if(DEALT())return;if(botT||fxOn||FXQ.length||!S||(S.phase!=='play'&&S.phase!=='draft')||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;
  const who=actor();if(!S.players[who]?.bot)return;
  if(VIEW==='net'&&S.drv!==ME&&Date.now()-(ON?.data?.updated||0)<15000){clearTimeout(botWake);botWake=setTimeout(botTick,16000);return}
  botT=setTimeout(()=>{botT=null;if(fxOn||!S||(S.phase!=='play'&&S.phase!=='draft')||S.menu||(VIEW!=='local'&&VIEW!=='net'))return;LASTFX=[];LASTSND=[];
@@ -939,7 +939,7 @@ function subList(){if(listSub||!DB)return;
   listReady=true;need(LIST.flatMap(g=>seatsOf(g).map(s=>s.uid)));if(VIEW==='online')render()},()=>{})}
 const gid=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 async function createGame(){if(!DB)return;const id=gid(),now=Date.now();
- try{await DB.doc('games/'+id).set({status:'lobby',host:ME,created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false,icon:MYICON,pt:null},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal',icon:defIcon(2)},state:null,fx:[],by:ME,turn:null});openGame(id)}
+ try{await DB.doc('games/'+id).set({status:'lobby',host:ME,...(window.claudeHosted&&window.claudeHosted.move?{dealer:true}:{}),created:now,updated:now,seq:0,n:3,s0:{uid:ME,bot:false,icon:MYICON,pt:null},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal',icon:defIcon(2)},state:null,fx:[],by:ME,turn:null});openGame(id)}
  catch(e){toast("Couldn't create a game. You may need permission to play: ask the owner to share Empire Run with you.")}}
 function openGame(id){if(!DB)return;docSub?.();ON={id,data:null,seq:-1};VIEW='lobby';render();
  docSub=DB.doc('games/'+id).onSnapshot(sn=>{if(!ON||ON.id!==id)return;
@@ -948,18 +948,21 @@ function openGame(id){if(!DB)return;docSub?.();ON={id,data:null,seq:-1};VIEW='lo
   if(d.emo&&d.emo.t>EMOT){const fresh=EMOT>0||Date.now()-d.emo.t<5000;EMOT=d.emo.t;if(fresh&&d.emo.u!==ME&&VIEW==='net'){const q=S&&S.players.find(p=>p.uid===d.emo.u);showEmo(q?dn(q):PROF[d.emo.u]||'A player',d.emo.e)}}
   if(d.status==='lobby'){VIEW='lobby';ON.seq=-1;need(seatsOf(d).map(s=>s.uid));render();return}
   if(d.state&&d.seq>ON.seq){const first=ON.seq<0||VIEW!=='net';S=upgrade(JSON.parse(JSON.stringify(d.state)));ON.seq=d.seq;VIEW='net';
-   if(first)S.last=-1;else if(d.by!==ME){(d.fx||[]).forEach(o=>FXQ.push(o));(d.snd||[]).slice(-6).forEach(o=>SQ.push(o))}
+   if(first)S.last=-1;else if(d.dealer||d.by!==ME){(d.fx||[]).filter(o=>o.t!=='pick'||S.players[o.p]?.uid===ME).forEach(o=>FXQ.push(o));(d.snd||[]).slice(-6).forEach(o=>SQ.push(o))}
    need(S.players.map(p=>p.uid));
    if(!first&&d.turn===ME&&prevTurn!==ME&&d.by!==ME)alertTurn(id,true);
    if(!first&&prevLead===ME&&leadOf(S)&&leadOf(S)!==ME){const q=S.players.find(p=>p.uid===leadOf(S))||S.players.reduce((a,b)=>b.total>a.total?b:a);toast(`${dn(q)} took the lead in game ${id}.`)}
    render()}},()=>{})}
 const leadOf=s=>{if(!s||!s.players)return null;const mx=Math.max(...s.players.map(p=>p.total));if(mx<=0)return null;const ls=s.players.filter(p=>p.total===mx);return ls.length===1?(ls[0].uid||'bot'):null};
+/* the dealer: on our own server, online games are run by the server; phones only send moves */
+const DEALT=()=>VIEW==='net'&&!!ON&&!!ON.data&&!!ON.data.dealer;
+function deal(mv){const H=window.claudeHosted;if(!H||!H.move||!ON)return;H.move(ON.id,mv).catch(e=>toast(/turn|pick|choice|now/.test(e.message)?"It isn't your move.":"That move didn't reach the table. Check your connection."))}
 function leaveOnline(){docSub?.();docSub=null;ON=null;S=LS;VIEW='online';FXQ.length=0;render()}
-function push(){if(!ON||!DB)return;const st=JSON.parse(JSON.stringify(S));delete st.menu;ON.seq++;
+function push(){if(!ON||!DB||DEALT())return;const st=JSON.parse(JSON.stringify(S));delete st.menu;ON.seq++;
  DB.doc('games/'+ON.id).update({state:st,seq:ON.seq,updated:Date.now(),by:ME,fx:LASTFX.slice(0,6),snd:LASTSND.slice(-6),turn:turnOf(S),status:S.phase==='over'?'done':'play'}).catch(()=>toast("That move didn't save. Check your connection."))}
 const lob=(o)=>DB.doc('games/'+ON.id).update({...o,updated:Date.now()}).catch(()=>toast("That change didn't save."));
 function setSeats(arr){const o={n:arr.length};for(let k=0;k<8;k++)o['s'+k]=arr[k]||null;return lob(o)}
-function startOnline(){const g=ON.data,seats=seatsOf(g);if(seats.length<2||seats.some(s=>!s.uid&&!s.bot))return;
+function startOnline(){const g=ON.data,seats=seatsOf(g);if(seats.length<2||seats.some(s=>!s.uid&&!s.bot))return;if(g.dealer){deal({k:'start'});return}
  S=makeGame(seats.map((s,k)=>({uid:s.bot?null:s.uid,bot:s.bot||false,name:s.bot?'Computer '+(k+1):'',icon:s.icon||defIcon(k),pt:s.pt&&typeof s.pt==='object'?s.pt:null})),{target:g.len==='quick'?QUICK:TARGET});startRound();S.drv=ME;LASTFX=[];LASTSND=[];ON.seq=Math.max(0,g.seq||0);VIEW='net';push();render()}
 const mine=i=>VIEW!=='net'||S.players[i]?.uid===ME;
 const meIn=()=>VIEW!=='net'||S.players.some(p=>p.uid===ME);
@@ -1722,6 +1725,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='menu')S.menu=true;
  else if(a==='close')S.menu=false;
  else if(['draw','stand','pick','next','wtake','play','dpick'].includes(a)){LASTFX=[];LASTSND=[];const pre=S.players.map(p=>p.st);
+  if(DEALT()){if(a==='play'){const hc=document.querySelector('.actbox .card');HELD=hc?{r:hc.getBoundingClientRect(),t:Date.now()}:null}deal({k:a,i:Number.isInteger(i)?i:undefined});return}
   if(a==='dpick'){if(S.phase!=='draft')return;const w=S.draft.order[S.draft.k];if(!mine(w)||S.players[w].bot)return;draftPick(i)}
   else if(a==='wtake'){if(S.phase!=='play'||S.pend||!mine(S.cur)||S.players[S.cur].bot)return;takeWin(S.cur,i)}
   else if(a==='play'){if(S.phase!=='play'||S.pend||!mine(S.cur)||S.players[S.cur].bot)return;const hc=document.querySelector('.actbox .card');HELD=hc?{r:hc.getBoundingClientRect(),t:Date.now()}:null;playAct(S.cur)}
@@ -1732,7 +1736,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   else{if(S.phase!=='end'||!meIn())return;nextRound()}
   if(VIEW==='net'){S.drv=ME;push()}else botEmo(pre)}
  else if(a==='again'){S.menu=false;
-  if(VIEW==='net'){if(!S.players.some(p=>p.uid===ME))return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name,icon:p.icon,pt:p.pt})),{target:S.target});startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
+  if(VIEW==='net'&&DEALT()){deal({k:'again'})}
+  else if(VIEW==='net'){if(!S.players.some(p=>p.uid===ME))return;S=makeGame(S.players.map(p=>({uid:p.uid,bot:p.bot,name:p.name,icon:p.icon,pt:p.pt})),{target:S.target});startRound();S.drv=ME;LASTFX=[];LASTSND=[];push()}
   else if(S.daily){VIEW='home'}
   else if(S.tour){startTour(S.tour.v,S.tour.m,true)}
   else{L={names:S.players.map(p=>p.name),bots:S.players.map(p=>p.bot||false),icons:S.players.map((p,i)=>p.icon||defIcon(i)),len:S.target===QUICK?'quick':'std'};newLocal()}}

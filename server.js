@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const webpush = require('web-push');
+const dealer = require('./dealer');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -205,7 +206,7 @@ function listGames(sub) {
 function sendSub(ws, sid, sub) {
   if (sub.kind === 'doc') {
     const d = kv.get(sub.path);
-    send(ws, { t: 'snap', sid, id: sub.path.split('/').pop(), exists: !!d, data: d || null });
+    send(ws, { t: 'snap', sid, id: sub.path.split('/').pop(), exists: !!d, data: d ? dealer.redact(d) : null });
   } else if (sub.kind === 'list' && sub.coll === 'games') {
     send(ws, { t: 'list', sid, docs: listGames(sub) });
   } else if (sub.kind === 'list' && sub.coll === 'daily') {
@@ -257,6 +258,11 @@ function handle(ws, m) {
       put('push/' + ws.uid, list.slice(-5));
       return reply({ t: 'ok' });
     }
+    case 'move': {
+      if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
+      if (typeof m.path !== 'string' || !GAME_PATH.test(m.path)) return reply({ t: 'err', msg: 'bad path' });
+      return dealer.move(ws.uid, m, reply);
+    }
     case 'set':
     case 'update':
     case 'delete': {
@@ -264,6 +270,9 @@ function handle(ws, m) {
       if (typeof m.path === 'string' && DAILY_PATH.test(m.path)) return daily(ws, m, reply);
       if (typeof m.path !== 'string' || !GAME_PATH.test(m.path)) return reply({ t: 'err', msg: 'bad path' });
       const prev = kv.get(m.path);
+      const refused = dealer.guard(prev, m);
+      if (refused) return reply({ t: 'err', msg: refused });
+      if (m.t === 'set' && !prev && m.data && m.data.dealer && m.data.state) return reply({ t: 'err', msg: 'a new game starts in the lobby' });
       if (m.t === 'delete') {
         if (prev && prev.host !== ws.uid) return reply({ t: 'err', msg: 'only the host can delete a game' });
         put(m.path, undefined);
@@ -340,6 +349,7 @@ setInterval(() => {
 initStore()
   .then(() => {
     vapidPublic = initPush();
+    dealer.init({ kv, put, broadcast, maybePush });
     cleanup();
     setInterval(cleanup, 12 * 3600e3);
     server.listen(PORT, () => console.log(`Empire Run is running on port ${PORT}`));
