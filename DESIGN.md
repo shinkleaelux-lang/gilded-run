@@ -59,12 +59,21 @@ Working notes, kept short. They record decisions so new features fit together.
    at a local table bring as many weapons as the person; Casino characters
    carry their own weapon (Engraved on floor 1, Gilded on 2 and 3, Masterwork
    on 4). Rules live in the shared engine, so the dealer runs them online.
+   **Perks:** each upgrade is a choice of two perks (usually points against
+   an effect: Heat, a lost Window, can't be blocked, extra draws, a Charm).
+   The choice is paid for once; picks on unlocked levels can be switched for
+   free between games. Old saves without picks count as the first option.
+   Casino characters carry fixed picks; computers at a local table pick at
+   random. Ranked drops picks along with levels.
 
 ## Balance (computer games on the shared rules, quick games, 25% is fair at 4 seats)
 
 - Each weapon at Street level, everyone armed: 24–26% for whoever holds it.
-- One weapon raised to Masterwork: 25–32% depending on the weapon.
-- Three Masterwork weapons against three Street loadouts: about 33%.
+- One weapon raised to Masterwork: 25–33% depending on the weapon and picks.
+- Each perk pair, tested level by level: the two options land within about
+  2 points of each other (noise is about 1 point).
+- Three upgraded weapons against three Street loadouts: about 29% at
+  Engraved, 33% at Gilded, 36% at Masterwork (34% before perks).
 - Hard against normal computers: 31% without weapons and 31% with them, so
   skill still matters.
 - Casino tables, the player's win rate: weapons add about 5–8 points on the

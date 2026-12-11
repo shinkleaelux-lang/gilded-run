@@ -1,6 +1,6 @@
 // Run: node test/arms.test.js
 // Two players bring weapons to a game run by the dealer and use them. Checks the
-// server applies weapons, refuses them out of turn, and plays ranked weapons at Street level.
+// server applies weapons and their perk choices, refuses them out of turn, and plays ranked weapons at Street level.
 const {spawn}=require('child_process');const fs=require('fs'),os=require('os'),path=require('path');const WS=require('ws');
 const PORT=3995,DATA=fs.mkdtempSync(path.join(os.tmpdir(),'arms-'));
 const srv=spawn('node',['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT,DATA_DIR:DATA,DEALER_BOT_MS:'20',DEALER_FX_MS:'20',RANKED_WAIT_MS:'200',RANKED_TURN_MS:'200',RANKED_AWAY_MS:'20',RANKED_END_MS:'40'}});
@@ -11,13 +11,13 @@ function client(uid){return new Promise(ok=>{const w=new WS(`ws://localhost:${PO
  w.on('message',d=>{const m=JSON.parse(d);if(m.rid&&pend.has(m.rid)){pend.get(m.rid)(m);pend.delete(m.rid)}else got.push(m)})})}
 (async()=>{await sleep(800);const out={};
  const A=await client('u_aaaaaaaaaa'),B=await client('u_bbbbbbbbbb');const gid='games/ARMS1';
- const armsA=[{w:'revolver',l:2},{w:'knuckles',l:1},{w:'derringer',l:0}],armsB=[{w:'switch',l:3},{w:'tommy',l:0},{w:'cane',l:1}];
+ const armsA=[{w:'revolver',l:2,pk:[1,1]},{w:'knuckles',l:1},{w:'derringer',l:0}],armsB=[{w:'switch',l:3,pk:[1,0,1]},{w:'tommy',l:0},{w:'cane',l:1}];
  await A.req({t:'set',path:gid,data:{status:'lobby',host:A.uid,dealer:true,created:Date.now(),updated:Date.now(),seq:0,n:3,len:'quick',s0:{uid:A.uid,bot:false,icon:'moon',arms:armsA},s1:{uid:null,bot:false},s2:{uid:null,bot:'normal'}}});
  await B.req({t:'update',path:gid,data:{s1:{uid:B.uid,bot:false,icon:'gem',arms:armsB}}});
  out.start=(await A.req({t:'move',path:gid,move:{k:'start'}})).t;
  A.w.send(JSON.stringify({t:'sub',kind:'doc',path:gid,sid:1}));await sleep(300);
  const snap=()=>A.got.filter(m=>m.t==='snap').pop().data;
- out.levelsKept=snap().state.players.map(p=>p.arms.map(a=>a.w+':'+a.l).join(','));
+ out.levelsKept=snap().state.players.map(p=>p.arms.map(a=>a.w+':'+a.l+(a.pk.length?'/'+a.pk.join(''):'')).join(','));
  out.outOfTurn=(await (snap().turn===A.uid?B:A).req({t:'move',path:gid,move:{k:'arm',i:0}})).msg;
  const used={A:0,B:0};let guard=0;
  while(guard++<3000){await sleep(15);const d=snap();if(d.status==='done')break;const s=d.state;
@@ -31,8 +31,8 @@ function client(uid){return new Promise(ok=>{const w=new WS(`ws://localhost:${PO
  const d=snap();out.done=d.status;out.used=used;out.weaponLog=JSON.stringify(d.state.log).match(/calls the shot|shakes down|Derringer|cuts|sprays|Cane/g)||'(none in the last lines)';
  // ranked: levels are forced to Street
  const C=await client('u_cccccccccc'),D=await client('u_dddddddddd');
- await C.req({t:'queue',icon:'moon',arms:[{w:'revolver',l:3},{w:'tommy',l:3}]});await D.req({t:'queue',icon:'gem',arms:[{w:'cane',l:2}]});
+ await C.req({t:'queue',icon:'moon',arms:[{w:'revolver',l:3,pk:[1,1,1]},{w:'tommy',l:3}]});await D.req({t:'queue',icon:'gem',arms:[{w:'cane',l:2}]});
  await sleep(1500);const m=C.got.find(x=>x.t==='matched');C.w.send(JSON.stringify({t:'sub',kind:'doc',path:'games/'+m.id,sid:2}));await sleep(300);
- out.rankedLevels=C.got.filter(x=>x.t==='snap').pop().data.state.players.map(p=>p.arms.map(a=>a.w+':'+a.l).join(','));
+ out.rankedLevels=C.got.filter(x=>x.t==='snap').pop().data.state.players.map(p=>p.arms.map(a=>a.w+':'+a.l+(a.pk.length?'/'+a.pk.join(''):'')).join(','));
  console.log(JSON.stringify(out,null,1));srv.kill();if(/Error/.test(slog))console.log(slog.slice(-1500));
- const ok=out.done==='done'&&(used.A+used.B)>0&&out.rankedLevels.every(x=>!/:[123]/.test(x));process.exit(ok?0:1)})().catch(e=>{console.log('FAIL',e.message,slog.slice(-800));srv.kill();process.exit(1)});
+ const ok=out.levelsKept[0].startsWith('revolver:2/11')&&out.levelsKept[1].startsWith('switch:3/101')&&out.done==='done'&&(used.A+used.B)>0&&out.rankedLevels.every(x=>!/:[123]|\//.test(x));process.exit(ok?0:1)})().catch(e=>{console.log('FAIL',e.message,slog.slice(-800));srv.kill();process.exit(1)});
