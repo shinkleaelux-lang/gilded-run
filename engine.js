@@ -19,7 +19,7 @@ function extract(html) {
 const API = [
   'makeGame', 'startRound', 'autoDraft', 'draftPick', 'take', 'doDraw', 'gain', 'takeWin', 'playAct', 'apply', 'run',
   'score', 'endRound', 'nextRound', 'stand', 'actives', 'distinct', 'over', 'actTargets', 'draftOrder', 'refillWin',
-  'botMove', 'botDraw', 'botPick', 'botWin', 'botDraft', 'botAct', 'bustOdds', 'actor', 'tg', 'wn', 'rb', 'BR', 'lvl',
+  'botMove', 'useArm', 'canArm', 'botArm', 'armTargets', 'cleanArms', 'botDraw', 'botPick', 'botWin', 'botDraft', 'botAct', 'bustOdds', 'actor', 'tg', 'wn', 'rb', 'BR', 'lvl',
 ];
 
 let SRC = null;
@@ -41,6 +41,7 @@ function createEngine() {
     return {
       use(s) { S = s; return s; },
       get state() { return S; },
+      ARMS,
       // effects and sounds the last moves produced, for the phones to play
       drain() { const o = { fx: FXL.slice(0, 6), snd: SNDL.slice(-6) }; FXL = []; SNDL = []; return o; },
       ${API.map((n) => `${n}: (...a) => ${n}(...a)`).join(',\n      ')}

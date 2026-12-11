@@ -22,8 +22,8 @@ function init(o) {
 
 const rec = (uid) => kv.get('rank/' + uid) || { tro: 0, g: 0, w: 0, best: 0 };
 
-function join(uid, icon) {
-  queue.set(uid, { uid, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), at: (queue.get(uid) || {}).at || Date.now() });
+function join(uid, icon, arms) {
+  queue.set(uid, { uid, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), arms: Array.isArray(arms) ? arms.slice(0, 3) : [], at: (queue.get(uid) || {}).at || Date.now() });
   return { waiting: queue.size };
 }
 const leave = (uid) => queue.delete(uid);
@@ -51,7 +51,7 @@ function start(group) {
   do id = Array.from({ length: 5 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
   while (kv.has('games/' + id));
   const now = Date.now();
-  const seats = group.map((g) => ({ uid: g.uid, bot: false, icon: g.icon || undefined, pt: null }));
+  const seats = group.map((g) => ({ uid: g.uid, bot: false, icon: g.icon || undefined, pt: null, arms: g.arms }));
   const base = { status: 'lobby', dealer: true, ranked: true, host: null, created: now, updated: now, seq: 0, n: seats.length, len: 'quick' };
   seats.forEach((s, k) => (base['s' + k] = { ...s, icon: s.icon || null }));
   dealer.startGame('games/' + id, base, seats, 'quick');

@@ -133,9 +133,10 @@ function housePlays(d, uid) {
   return { ...d, miss, away: { ...(d.away || {}), [uid]: miss[uid] >= MISSES } };
 }
 
-function newGame(seats, len) {
+// streetOnly: ranked tables play every weapon at its first level
+function newGame(seats, len, streetOnly) {
   const g = E.makeGame(
-    seats.map((s, k) => ({ uid: s.bot ? null : s.uid, bot: s.bot || false, name: s.bot ? 'Computer ' + (k + 1) : '', icon: s.icon || ICONS[k % ICONS.length], pt: s.pt && typeof s.pt === 'object' ? s.pt : null })),
+    seats.map((s, k) => ({ uid: s.bot ? null : s.uid, bot: s.bot || false, name: s.bot ? 'Computer ' + (k + 1) : '', icon: s.icon || ICONS[k % ICONS.length], pt: s.pt && typeof s.pt === 'object' ? s.pt : null, arms: s.bot ? [] : E.cleanArms(s.arms, streetOnly ? 0 : undefined) })),
     { target: len === 'quick' ? QUICK : TARGET }
   );
   E.use(g);
@@ -172,7 +173,7 @@ function move(uid, m, reply) {
   switch (k) {
     case 'again': {
       if (d.host !== uid) return no('only the host can restart');
-      E.use(newGame(s.players.map((p) => ({ uid: p.uid, bot: p.bot, icon: p.icon, pt: p.pt })), s.target === QUICK ? 'quick' : 'std'));
+      E.use(newGame(s.players.map((p) => ({ uid: p.uid, bot: p.bot, icon: p.icon, pt: p.pt, arms: p.arms })), s.target === QUICK ? 'quick' : 'std'));
       break;
     }
     case 'dpick': {
@@ -195,6 +196,11 @@ function move(uid, m, reply) {
         if (!s.players[s.cur].act || !E.actTargets(s.cur).length) return no('no card to play');
         E.playAct(s.cur);
       }
+      break;
+    }
+    case 'arm': {
+      if (s.phase !== 'play' || s.pend || !seat(s.cur) || i == null || !E.canArm(s.cur, i)) return no('you can’t use that weapon now');
+      E.useArm(s.cur, i, Number.isInteger(mv.t) ? mv.t : undefined);
       break;
     }
     case 'pick': {
@@ -222,7 +228,7 @@ function move(uid, m, reply) {
 
 // Start a game the server set up itself (ranked matches).
 function startGame(path, base, seats, len) {
-  E.use(newGame(seats, len));
+  E.use(newGame(seats, len, !!base.ranked));
   return commit(path, base, 'house');
 }
 

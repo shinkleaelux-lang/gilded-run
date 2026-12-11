@@ -97,7 +97,7 @@
     adopted: function () { if (me.adopt) { delete me.adopt; keep(); } },
     linkCode: function () { return req({ t: 'link' }); },
     // ranked: wait in line for a table of 2 to 4 people with similar trophies
-    queue: function (icon) { return req({ t: 'queue', icon: icon }); },
+    queue: function (icon, arms) { return req({ t: 'queue', icon: icon, arms: arms || [] }); },
     unqueue: function () { return req({ t: 'unqueue' }).catch(function () {}); },
     ladder: function () { return req({ t: 'ladder' }); },
     redeem: function (code) {

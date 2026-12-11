@@ -49,10 +49,39 @@ Working notes, kept short. They record decisions so new features fit together.
    winner, never below 0). Tiers are the hotel floors: Cellar 0, Lobby 300,
    Ballroom 700, Penthouse 1200. Ranked games can't be rematched or deleted.
    Tests: `node test/ranked.test.js` (server) and `node test/ranked.e2e.js`.
-5. **Your Hand**: personal action-card collection, loadouts and perk choices,
-   built on 2 and 3 so it works in PvP from the start.
+5. **Your Hand** (built, stand-in art). Eight 1930s weapons, each carried by a
+   Casino character; beat them to win it. Bring up to 3 to a table. Each works
+   once a game, at most one a round, on top of the drafted action card. The
+   Derringer is a reaction: it fires by itself on someone else's turn. Weapons
+   gain experience (1 for bringing, 3 for using, 2 more for a win) and Gilt
+   raises them a level: Street, Engraved (6 XP, 60 Gilt), Gilded (16, 150),
+   Masterwork (32, 300). Ranked plays every weapon at Street level. Computers
+   at a local table bring as many weapons as the person; Casino characters
+   carry their own weapon (Engraved on floor 1, Gilded on 2 and 3, Masterwork
+   on 4). Rules live in the shared engine, so the dealer runs them online.
 
-## Your Hand (planned)
+## Balance (computer games on the shared rules, quick games, 25% is fair at 4 seats)
+
+- Each weapon at Street level, everyone armed: 24–26% for whoever holds it.
+- One weapon raised to Masterwork: 25–32% depending on the weapon.
+- Three Masterwork weapons against three Street loadouts: about 33%.
+- Hard against normal computers: 31% without weapons and 31% with them, so
+  skill still matters.
+- Casino tables, the player's win rate: weapons add about 5–8 points on the
+  early floors and 1–4 on the top floor.
+- Re-run: the scripts in `test/` and the balance notes in this file.
+
+## Turn order and playing on other turns
+
+Turns stay in order. Playing cards at any moment sounds lively, but it breaks
+three things: games where people take their turns hours apart (turn alerts),
+fairness on slow connections (whoever's phone is faster wins the race), and
+clarity on a small screen. Instead, cards that act on other players' turns are
+reactions that fire by themselves when their moment comes, like the Derringer.
+Players choose them in advance, so nobody has to watch the table constantly and
+nobody can stall it. More reactions can follow the same pattern.
+
+## Your Hand (first ideas, now built as weapons)
 
 - Beat a character in the Salon Tour to win their signature action card.
 - Choose a loadout of 3 cards; they join the draft offer for you.
