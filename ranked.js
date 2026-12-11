@@ -1,8 +1,7 @@
 // Ranked play: a matchmaking queue, trophies worked out by the server when a
 // ranked game ends, and a ladder. Ranked games are one-on-one quick games, run by the dealer with a turn timer (see dealer.js).
-// If no one is found in BOT_MS, or the player asks, they play a computer rival
-// (hard, with weapons at the same total level). Those games give half the
-// trophies and no winner's bonus.
+// For testing, a player can ask for a computer rival instead (hard, with weapons
+// at the same total level). Those games leave trophies and the ladder alone.
 //
 // Stored records:
 //   rank/<uid>  { tro: trophies, g: games, w: wins, best: highest trophies, t: last played }
@@ -10,7 +9,6 @@ const MAX = 2; // ranked is one against one
 const STALE_MS = 5 * 60e3;
 const GEAR_STEP_MS = +process.env.RANKED_GEAR_MS || 20000;
 const K = 60;
-const BOT_MS = +process.env.RANKED_BOT_MS || 20000;
 const WEAPONS = ['letter', 'switch', 'revolver', 'knuckles', 'derringer', 'cane', 'ring', 'tommy'];
 const RIVALS = ['Lucky Dawes', 'Velma Crane', 'Moe Kessler', 'Slick Morgan', 'Ruby Lark', 'Duke Harlan', 'Nell Sorrow', 'Ace Delaney'];
 
@@ -55,7 +53,7 @@ function match() {
     if (group.length >= MAX) {
       group.forEach((g) => { used.add(g.uid); queue.delete(g.uid); });
       start(group);
-    } else if (a.house || now - a.at >= BOT_MS) {
+    } else if (a.house) {
       used.add(a.uid); queue.delete(a.uid);
       start([a], rival(a.gear));
     }
@@ -88,7 +86,7 @@ function start(group, bot) {
 function onDone(d) {
   const ps = d.state.players.filter((p) => p.uid && !p.bot);
   const bot = d.vsBot && d.state.players.find((p) => p.bot);
-  if (bot && ps.length === 1) return vsBot(ps[0], bot);
+  if (bot && ps.length === 1) return vsBot(ps[0]);
   if (ps.length < 2) return null;
   const top = Math.max(...ps.map((p) => p.total));
   const before = Object.fromEntries(ps.map((p) => [p.uid, rec(p.uid)]));
@@ -110,14 +108,10 @@ function onDone(d) {
   return result;
 }
 
-// One player against a computer rival rated at the player's own trophies:
-// half the usual swing (+/-15, nothing for a tie) and no winner's bonus.
-function vsBot(p, bot) {
-  const r = rec(p.uid), got = p.total > bot.total ? 1 : p.total === bot.total ? 0.5 : 0;
-  const delta = Math.max(-r.tro, Math.round((K / 2) * (got - 0.5)));
-  const tro = r.tro + delta;
-  put('rank/' + p.uid, { tro, g: r.g + 1, w: r.w + (got === 1 ? 1 : 0), best: Math.max(r.best || 0, tro), t: Date.now() });
-  return { [p.uid]: { d: delta, tro, tier: tier(tro), up: tier(tro) !== tier(r.tro) && tro > r.tro, bot: true } };
+// A test game against a computer rival: nothing is rated or recorded.
+function vsBot(p) {
+  const r = rec(p.uid);
+  return { [p.uid]: { d: 0, tro: r.tro, tier: tier(r.tro), up: false, bot: true } };
 }
 
 function ladder(uid) {
