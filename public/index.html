@@ -620,6 +620,7 @@ body:has(>.vbg)::before,body:has(>.vbg)::after{display:none}
 .sp.boss{border-color:var(--gold);color:var(--gold)}
 .enc .er .bch{color:var(--gold);font-size:11px;letter-spacing:.04em}
 .window.shut .wcards{min-height:calc(var(--cw)*1.4);border:1px dashed var(--line);border-radius:4px;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(214,177,90,.08) 8px 9px)}
+.acode{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 4px;padding:14px;border:1px solid var(--gold,#c9a227);border-radius:10px;background:rgba(0,0,0,.35);text-align:center}.acode b{font-size:34px;letter-spacing:.18em;color:var(--gold,#e6c35c);font-variant-numeric:tabular-nums}.acode small{opacity:.8}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -1015,7 +1016,16 @@ function addXP(n){RW.xp+=n;const ups=[];while(RW.xp>=xpNeed(RW.lvl)){RW.xp-=xpNe
   const un=[...FELTS,...BACKS].filter(x=>x[2]===-RW.lvl);un.forEach(x=>{if(!RW.own.includes(x[0]))RW.own.push(x[0])});ups.push(`Level ${RW.lvl}! +${g} Gilt${un.length?' and the '+un.map(x=>x[1]).join(', ')+(FELTS.includes(un[0])?' felt':' card back'):''}`)}
  return ups}
 const xpBar=()=>`<div class="xp"><div class="xpl"><b>Level ${RW.lvl}</b><span>${title(RW.lvl)}</span><small>${RW.xp} / ${xpNeed(RW.lvl)} XP</small></div><div class="xpb"><i style="width:${(100*RW.xp/xpNeed(RW.lvl)).toFixed(1)}%"></i></div></div>`;
-const saveRW=()=>{try{localStorage.setItem(RK,JSON.stringify(RW))}catch(e){}};
+let BOOT=true,CLOUD=false;
+const cloudPush=()=>{const H=window.claudeHosted;if(H&&H.save&&CLOUD)H.save({save:{rw:RW,icon:MYICON},t:RW.t||0})};
+const saveRW=()=>{if(!BOOT)RW.t=Date.now();try{localStorage.setItem(RK,JSON.stringify(RW))}catch(e){}cloudPush()};
+/* the account's saved progress arrives from the server: the newer copy wins, and a device that just signed in takes the account's */
+function cloudIn(){const H=window.claudeHosted,c=H&&H.cloud;if(!c)return;CLOUD=true;const d=c.data&&c.data.save;
+ if(d&&d.rw&&(c.adopt||(c.data.t||0)>(RW.t||0))){RW=Object.assign({},RW,d.rw,{t:c.data.t});if(d.icon){MYICON=d.icon;try{localStorage.setItem('gilded-icon',MYICON)}catch(e){}}
+  try{localStorage.setItem(RK,JSON.stringify(RW))}catch(e){}const b=BOOT;BOOT=true;dayRoll();BOOT=b;if(c.adopt)toast('Signed in. Your progress is here.');render()}
+ else if(!d||(RW.t||0)>(c.data.t||0))cloudPush();
+ if(c.adopt)H.adopted()}
+window.addEventListener('gilded-cloud',cloudIn);
 if(RW.noir===1){RW.noir=2;saveRW()}
 function dayRoll(){const t=dkey();if(RW.qday!==t){RW.qday=t;RW.q=dayQuests(t);RW.qp={};RW.paid={};RW.bonus=false;saveRW()}}
 const canClaim=()=>RW.last!==dkey();
@@ -1334,7 +1344,12 @@ function vOnline(){if(DBST!=='on')return `<p class="note">${DBST==='off'?'Online
  <button class="btn wide" data-a="create">Create an online game</button>
  <h3 class="h3s">Your games</h3>${my.length?`<div class="glist">${my.map(g=>gRow(g,false)).join('')}</div>`:'<p class="note">No games yet. Create one, or join an open game below.</p>'}
  <h3 class="h3s">Open to join</h3>${open.length?`<div class="glist">${open.map(g=>gRow(g,true)).join('')}</div>`:'<p class="note">No open games right now.</p>'}
- <p class="note">Moves sync as they happen. While Empire Run is open, it chimes and shows a banner when it’s your turn in any of your games.</p>`}
+ <p class="note">Moves sync as they happen. While Empire Run is open, it chimes and shows a banner when it’s your turn in any of your games.</p>${H&&H.linkCode?vAcct():''}`}
+let ACODE=null;
+function vAcct(){return `<h3 class="h3s">Your account</h3><p class="note">Your name, level, Gilt, unlocks and games are saved to your account on the server, not just this device.</p>
+ ${ACODE?`<div class="acode" role="status"><small>On your other device, open Online and type</small><b>${ACODE.code.slice(0,3)} ${ACODE.code.slice(3)}</b><small>Works once, for the next ${ACODE.mins} minutes.</small></div>`:`<button class="btn ghost wide" data-a="acode">Play on another phone or computer</button>`}
+ <label class="lbl" for="lcode">Got a code from your other device?</label><div class="nrow"><input id="lcode" maxlength="7" placeholder="ABC 123" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"><button class="btn" data-a="redeem">Sign in</button></div>
+ <p class="note">Signing in switches this device to that account. Progress made here so far is replaced by the account’s.</p>`}
 /* the start screen: a lobby mural of the Empire Palace in silver and gold marble, swept by spotlights, and the modes to choose from */
 let LIGHTS='';
 function cityLights(){if(LIGHTS)return LIGHTS;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,
@@ -1694,6 +1709,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='mkx'){CREATE=null}
  else if((a==='create'||a==='sit')&&window.claudeHosted&&!window.claudeHosted.name()){toast('Add your name first, so other players know who you are.');document.getElementById('nick')?.focus();return}
  else if(a==='create'){createGame();return}
+ else if(a==='acode'){window.claudeHosted.linkCode().then(r=>{ACODE=r;render();setTimeout(()=>{if(ACODE===r){ACODE=null;if(VIEW==='online')render()}},r.mins*60e3)},()=>toast('Couldn’t reach the server. Check your connection.'));return}
+ else if(a==='redeem'){const v=(document.getElementById('lcode')?.value||'').replace(/[^a-z0-9]/gi,'');if(v.length!==6){toast('Type the 6 letters and numbers from your other device.');return}
+  b.disabled=true;window.claudeHosted.redeem(v).catch(e=>{b.disabled=false;toast(/code|tries/.test(e.message)?e.message:'Couldn’t reach the server. Check your connection.')});return}
  else if(a==='open'){openGame(b.dataset.id);return}
  else if(a==='games'){leaveOnline();return}
  else if(a==='quit'){if(S)S.menu=false;TALK=null;if(VIEW==='net'){docSub?.();docSub=null;ON=null;S=LS;FXQ.length=0}VIEW='home'}
@@ -1719,8 +1737,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   RW[k]=id;saveRW();applyFelt();sfx('bonus')}
  else if(a==='setico'){const id=b.dataset.ic;if(!ICONS.some(x=>x[0]===id))return;
   if(PICK?.k==='local')L.icons[PICK.i]=id;
-  else if(PICK?.k==='me'){MYICON=id;try{localStorage.setItem('gilded-icon',id)}catch(e){}const k=seats.findIndex(x=>x.uid===ME);if(ON&&VIEW==='lobby'&&k>=0)lob({['s'+k]:{...seats[k],icon:id}})}
-  else if(PICK?.k==='seat'&&seats[PICK.i]){const sk=seats[PICK.i];if(sk.uid===ME){MYICON=id;try{localStorage.setItem('gilded-icon',id)}catch(e){}}lob({['s'+PICK.i]:{...sk,icon:id}})}
+  else if(PICK?.k==='me'){MYICON=id;try{localStorage.setItem('gilded-icon',id)}catch(e){}saveRW();const k=seats.findIndex(x=>x.uid===ME);if(ON&&VIEW==='lobby'&&k>=0)lob({['s'+k]:{...seats[k],icon:id}})}
+  else if(PICK?.k==='seat'&&seats[PICK.i]){const sk=seats[PICK.i];if(sk.uid===ME){MYICON=id;try{localStorage.setItem('gilded-icon',id)}catch(e){}saveRW();}lob({['s'+PICK.i]:{...sk,icon:id}})}
   PICK=null}
  else if(a==='menu')S.menu=true;
  else if(a==='close')S.menu=false;
@@ -1747,7 +1765,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  render()});
 function start(d){applyFelt();const o=(d&&d.v===2?d:migrate(d&&d.players?d:null))||load()||{v:2,L:null,S:null,VIEW:'setup'};
  L=o.L||freshL();L.icons=L.names.map((n,i)=>(L.icons||[])[i]||defIcon(i));L.bots=(L.bots||[]).map(b=>b===true?'normal':b||false);LS=upgrade(o.S||null);if(LS){LS.menu=false;LS.players.forEach(p=>{if(p.bot===true)p.bot='normal'})}
- VIEW=o.VIEW==='local'&&LS?'local':'home';S=VIEW==='local'?LS:null;render()}
+ VIEW=o.VIEW==='local'&&LS?'local':'home';S=VIEW==='local'?LS:null;render();BOOT=false;cloudIn()}
 window.claude?.hot?.snapshot?.(()=>snap());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }

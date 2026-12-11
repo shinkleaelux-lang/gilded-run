@@ -7,6 +7,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const webpush = require('web-push');
 const dealer = require('./dealer');
+const accounts = require('./accounts');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -228,11 +229,29 @@ function handle(ws, m) {
   const reply = (o) => send(ws, { rid: m.rid, ...o });
   switch (m.t) {
     case 'hello':
-      if (typeof m.uid === 'string' && UID.test(m.uid)) {
+      // a device proves it is this player with its private key
+      ws.uid = null;
+      if (typeof m.uid === 'string' && UID.test(m.uid) && accounts.verify(m.uid, m.key)) {
         ws.uid = m.uid;
         if (m.name) setName(m.uid, m.name);
+        return send(ws, { t: 'hello', ok: true });
       }
-      return;
+      return send(ws, { t: 'hello', ok: false });
+    case 'link':
+      if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
+      return reply({ t: 'ok', ...accounts.newCode(ws.uid) });
+    case 'redeem': {
+      const r = accounts.redeem(ws, m.code);
+      return reply(r.err ? { t: 'err', msg: r.err } : { t: 'ok', ...r });
+    }
+    case 'save': {
+      if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
+      const e = accounts.save(ws.uid, m.data);
+      return reply(e ? { t: 'err', msg: e } : { t: 'ok' });
+    }
+    case 'load':
+      if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
+      return reply({ t: 'ok', data: accounts.load(ws.uid) });
     case 'vis':
       ws.visible = !!m.v;
       return;
@@ -350,6 +369,7 @@ initStore()
   .then(() => {
     vapidPublic = initPush();
     dealer.init({ kv, put, broadcast, maybePush });
+    accounts.init({ kv, put });
     cleanup();
     setInterval(cleanup, 12 * 3600e3);
     server.listen(PORT, () => console.log(`Empire Run is running on port ${PORT}`));

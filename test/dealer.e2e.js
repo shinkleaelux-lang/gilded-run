@@ -7,8 +7,8 @@ const srv=spawn('node',['server.js'],{cwd:path.join(__dirname,'..'),env:{...proc
 let slog='';srv.stdout.on('data',d=>slog+=d);srv.stderr.on('data',d=>slog+=d);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // a raw socket that pretends to be a phone
-function raw(uid){return new Promise(ok=>{const w=new WS(`ws://localhost:${PORT}/ws`);let n=0;const pend=new Map(),snaps=[];
- w.on('open',()=>{w.send(JSON.stringify({t:'hello',uid}));ok({w,snaps,req:m=>new Promise(r=>{const rid=++n;pend.set(rid,r);w.send(JSON.stringify({...m,rid}))}),sub:p=>w.send(JSON.stringify({t:'sub',kind:'doc',path:p,sid:99}))})});
+function raw(uid,key){return new Promise(ok=>{const w=new WS(`ws://localhost:${PORT}/ws`);let n=0;const pend=new Map(),snaps=[];
+ w.on('open',()=>{w.send(JSON.stringify({t:'hello',uid,key:key||('k'+Math.random().toString(36).slice(2)).padEnd(30,'0')}));ok({w,snaps,req:m=>new Promise(r=>{const rid=++n;pend.set(rid,r);w.send(JSON.stringify({...m,rid}))}),sub:p=>w.send(JSON.stringify({t:'sub',kind:'doc',path:p,sid:99}))})});
  w.on('message',d=>{const m=JSON.parse(d);if(m.rid&&pend.has(m.rid)){pend.get(m.rid)(m);pend.delete(m.rid)}if(m.t==='snap')snaps.push(m)})})}
 (async()=>{await sleep(900);const out={};
  const b=await chromium.launch();const errs=[];
@@ -18,7 +18,7 @@ function raw(uid){return new Promise(ok=>{const w=new WS(`ws://localhost:${PORT}
  const code=await A.evaluate(()=>location.hash.match(/join=([A-Z0-9]+)/)?.[1]||document.body.innerText.match(/\b[A-Z0-9]{5}\b/)?.[0]);out.code=code;
  await A.click('[data-a=glen][data-v=quick]').catch(e=>out.lenErr=e.message.slice(0,60));await A.waitForTimeout(300);
  await B.click('[data-a=tab-online]');await B.waitForTimeout(400);await B.fill('#nick','Bob');await B.press('#nick','Tab');await B.waitForTimeout(500);await B.click('[data-a=open]');await B.waitForTimeout(600);await B.click('[data-a=sit]');await B.waitForTimeout(600);
- const uidA=await A.evaluate(()=>JSON.parse(localStorage.getItem('gilded-hosted')).uid),uidB=await B.evaluate(()=>JSON.parse(localStorage.getItem('gilded-hosted')).uid);
+ const uidA=await A.evaluate(()=>JSON.parse(localStorage.getItem('gilded-hosted')).uid),uidB=await B.evaluate(()=>JSON.parse(localStorage.getItem('gilded-hosted')).uid),keyB=await B.evaluate(()=>JSON.parse(localStorage.getItem('gilded-hosted')).key);
  const path='games/'+(await A.evaluate(()=>{const m=document.body.innerHTML.match(/games\/([A-Z0-9]{5})/);return m&&m[1]})||code);
  // find the game id from the server's list
  const spy=await raw('u_spyspyspy1');const list=await new Promise(r=>{spy.w.on('message',d=>{const m=JSON.parse(d);if(m.t==='list')r(m.docs)});spy.w.send(JSON.stringify({t:'sub',kind:'list',coll:'games',sid:5}))});
@@ -28,7 +28,8 @@ function raw(uid){return new Promise(ok=>{const w=new WS(`ws://localhost:${PORT}
  await A.click('[data-a=go]');await A.waitForTimeout(900);
  spy.sub(gid);await sleep(400);const sn=spy.snaps.at(-1);
  out.deckHidden=sn&&sn.data.state&&sn.data.state.deck.every(c=>c.k==='x');out.deckSize=sn&&sn.data.state.deck.length;
- const bobSock=await raw(uidB);
+ const fake=await raw(uidB);out.impostorMove=(await fake.req({t:'move',path:gid,move:{k:'draw'}})).msg;
+ const bobSock=await raw(uidB,keyB);
  out.writeState=(await bobSock.req({t:'update',path:gid,data:{state:{hacked:true}}})).msg;
  out.overwrite=(await bobSock.req({t:'set',path:gid,data:{status:'lobby'}})).msg;
  out.outOfTurn=(await spy.req({t:'move',path:gid,move:{k:'draw'}})).msg;

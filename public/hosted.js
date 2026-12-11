@@ -5,11 +5,13 @@
   var me = {};
   try { me = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   function rnd() { return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return (b % 36).toString(36); }).join(''); }
+  function rkey() { return rnd() + rnd(); }
   if (!me.uid) me.uid = 'u_' + rnd();
+  if (!me.key) me.key = rkey(); // private: proves to the server that this device is this player
   function keep() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
   keep();
 
-  var ws = null, open = false, out = [], subs = new Map(), reqs = new Map(), n = 0;
+  var reset = false, saveT = null, ws = null, open = false, out = [], subs = new Map(), reqs = new Map(), n = 0;
   function send(m) { var s = JSON.stringify(m); if (open) ws.send(s); else out.push(s); }
   function snap(id, exists, data) {
     return { id: id, exists: !!exists, metadata: { fromCache: false }, data: function () { return data ? JSON.parse(JSON.stringify(data)) : undefined; } };
@@ -18,14 +20,22 @@
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     ws.onopen = function () {
       open = true;
-      ws.send(JSON.stringify({ t: 'hello', uid: me.uid, name: me.name || '' }));
+      ws.send(JSON.stringify({ t: 'hello', uid: me.uid, key: me.key, name: me.name || '' }));
+      ws.send(JSON.stringify({ t: 'load', rid: 'load' }));
       ws.send(JSON.stringify({ t: 'vis', v: document.visibilityState === 'visible' }));
       subs.forEach(function (s, sid) { ws.send(JSON.stringify(Object.assign({}, s.req, { sid: sid }))); });
       out.splice(0).forEach(function (x) { ws.send(x); });
     };
     ws.onmessage = function (e) {
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
-      if (m.t === 'snap' || m.t === 'list') {
+      if (m.t === 'hello') {
+        if (!m.ok && !reset) {
+          // another device holds this player and this one has no key for it: start a fresh player
+          reset = true; me = { name: me.name, push: me.push, uid: 'u_' + rnd(), key: rkey() }; keep(); ws.close();
+        }
+      } else if (m.rid === 'load') {
+        if (m.t === 'ok') { H.cloud = { data: m.data || null, adopt: !!me.adopt }; window.dispatchEvent(new Event('gilded-cloud')); }
+      } else if (m.t === 'snap' || m.t === 'list') {
         var s = subs.get(m.sid); if (!s) return;
         s.cb(m.t === 'snap' ? snap(m.id, m.exists, m.data) : { docs: m.docs.map(function (d) { return snap(d.id, true, d.data); }) });
       } else if (m.rid && reqs.has(m.rid)) {
@@ -77,6 +87,19 @@
     // online games on this server are run by the dealer: send it a move
     move: function (id, mv) { return req({ t: 'move', path: 'games/' + id, move: mv }).then(function () {}); },
     name: function () { return me.name || ''; },
+    // progress is kept on the server too, so it follows the player to other devices
+    save: function (blob) {
+      clearTimeout(saveT);
+      saveT = setTimeout(function () { req({ t: 'save', data: blob }).catch(function () {}); }, 1500);
+    },
+    adopted: function () { if (me.adopt) { delete me.adopt; keep(); } },
+    linkCode: function () { return req({ t: 'link' }); },
+    redeem: function (code) {
+      return req({ t: 'redeem', code: code }).then(function (r) {
+        me = { uid: r.uid, key: r.key, name: r.name || me.name, adopt: true }; keep();
+        location.reload();
+      });
+    },
     setName: function (v) {
       me.name = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 18); keep();
       send({ t: 'name', name: me.name }); window.dispatchEvent(new Event('gilded-name'));

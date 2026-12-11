@@ -26,8 +26,16 @@ Working notes, kept short. They record decisions so new features fit together.
    phones a copy with the deck hidden. Phones may only edit the lobby and send
    reactions. Games in the Claude artifact, and older games, keep the old sync.
    Tests: `npm test` (rules) and `node test/dealer.e2e.js` (two browsers).
-3. **Accounts on the server**: name, level, Gilt, collection and ratings stored
-   server-side instead of in the browser, with a sign-in that proves who you are.
+3. **Accounts on the server** (done, see `accounts.js`). Each device holds a
+   private key and the server keeps only its hash, so nobody can act as another
+   player by copying their player id. "Play on another phone or computer" shows a
+   6-character code (10 minutes, works once); typing it on a second device gives
+   that device the same account with its own key. Progress (level, Gilt, unlocks,
+   Salon Tour, icon) is saved to the account and the newest copy wins.
+   Gilt and levels are still earned on the device: the game's rule that progress
+   gives choices, not power, is what keeps that fair. Ratings (step 4) will be
+   worked out by the dealer, so they can't be edited.
+   Test: `node test/accounts.e2e.js`.
 4. **Ranked play**: skill rating with a trophy ladder, matchmaking, turn timer
    (a visible fuse), a computer takes over a disconnected seat after ~20 s.
 5. **Your Hand**: personal action-card collection, loadouts and perk choices,
@@ -63,7 +71,8 @@ may know the deck, so only it can tell the one player what they saw.
 
 ## Known limits today
 
+- Players from before accounts are claimed by the first device that connects
+  with their id after the update. That is normally their own phone.
+- Losing every device loses the account: there is no email recovery yet.
 - Online games in the Claude artifact still keep the whole game in a shared
   document every phone can read and write (the dealer needs our own server).
-- Players are identified by an ID the phone makes up; there is no sign-in.
-- Progress (levels, Gilt, Salon Tour stars) lives in the browser.
