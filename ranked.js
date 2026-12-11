@@ -1,5 +1,8 @@
 // Ranked play: a matchmaking queue, trophies worked out by the server when a
 // ranked game ends, and a ladder. Ranked games are one-on-one quick games, run by the dealer with a turn timer (see dealer.js).
+// If no one is found in BOT_MS, or the player asks, they play a computer rival
+// (hard, with weapons at the same total level). Those games give half the
+// trophies and no winner's bonus.
 //
 // Stored records:
 //   rank/<uid>  { tro: trophies, g: games, w: wins, best: highest trophies, t: last played }
@@ -7,6 +10,9 @@ const MAX = 2; // ranked is one against one
 const STALE_MS = 5 * 60e3;
 const GEAR_STEP_MS = +process.env.RANKED_GEAR_MS || 20000;
 const K = 60;
+const BOT_MS = +process.env.RANKED_BOT_MS || 20000;
+const WEAPONS = ['letter', 'switch', 'revolver', 'knuckles', 'derringer', 'cane', 'ring', 'tommy'];
+const RIVALS = ['Lucky Dawes', 'Velma Crane', 'Moe Kessler', 'Slick Morgan', 'Ruby Lark', 'Duke Harlan', 'Nell Sorrow', 'Ace Delaney'];
 
 const TIERS = [[0, 'Cellar'], [300, 'Lobby'], [700, 'Ballroom'], [1200, 'Penthouse']];
 const tier = (t) => TIERS.filter((x) => t >= x[0]).pop()[1];
@@ -21,8 +27,8 @@ function init(o) {
 
 const rec = (uid) => kv.get('rank/' + uid) || { tro: 0, g: 0, w: 0, best: 0 };
 
-function join(uid, icon, arms) {
-  queue.set(uid, { uid, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), arms: Array.isArray(arms) ? arms.slice(0, 3) : [], gear: gearOf(arms), at: (queue.get(uid) || {}).at || Date.now() });
+function join(uid, icon, arms, house) {
+  queue.set(uid, { uid, house: !!house, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), arms: Array.isArray(arms) ? arms.slice(0, 3) : [], gear: gearOf(arms), at: (queue.get(uid) || {}).at || Date.now() });
   return { waiting: queue.size };
 }
 const leave = (uid) => queue.delete(uid);
@@ -49,18 +55,30 @@ function match() {
     if (group.length >= MAX) {
       group.forEach((g) => { used.add(g.uid); queue.delete(g.uid); });
       start(group);
+    } else if (a.house || now - a.at >= BOT_MS) {
+      used.add(a.uid); queue.delete(a.uid);
+      start([a], rival(a.gear));
     }
   }
 }
 
-function start(group) {
+// A computer rival: three weapons sharing the same total level as the player's, random perks.
+function rival(gear) {
+  const ws = WEAPONS.slice().sort(() => Math.random() - 0.5).slice(0, 3), l = [0, 0, 0];
+  for (let g = Math.min(9, gear | 0); g > 0; g--) { const open = [0, 1, 2].filter((k) => l[k] < 3); l[open[Math.floor(Math.random() * open.length)]]++; }
+  return { uid: null, bot: 'hard', name: RIVALS[Math.floor(Math.random() * RIVALS.length)], pt: null,
+    arms: ws.map((w, k) => ({ w, l: l[k], pk: Array.from({ length: l[k] }, () => (Math.random() < 0.5 ? 1 : 0)) })) };
+}
+
+function start(group, bot) {
   const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let id;
   do id = Array.from({ length: 5 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
   while (kv.has('games/' + id));
   const now = Date.now();
   const seats = group.map((g) => ({ uid: g.uid, bot: false, icon: g.icon || undefined, pt: null, arms: g.arms }));
-  const base = { status: 'lobby', dealer: true, ranked: true, host: null, created: now, updated: now, seq: 0, n: seats.length, len: 'quick' };
+  if (bot) seats.push(bot);
+  const base = { status: 'lobby', dealer: true, ranked: true, vsBot: !!bot, host: null, created: now, updated: now, seq: 0, n: seats.length, len: 'quick' };
   seats.forEach((s, k) => (base['s' + k] = { ...s, icon: s.icon || null }));
   dealer.startGame('games/' + id, base, seats, 'quick');
   for (const g of group) tell(g.uid, { t: 'matched', id });
@@ -69,6 +87,8 @@ function start(group) {
 // A ranked game ended: everyone is compared with everyone else by final score.
 function onDone(d) {
   const ps = d.state.players.filter((p) => p.uid && !p.bot);
+  const bot = d.vsBot && d.state.players.find((p) => p.bot);
+  if (bot && ps.length === 1) return vsBot(ps[0], bot);
   if (ps.length < 2) return null;
   const top = Math.max(...ps.map((p) => p.total));
   const before = Object.fromEntries(ps.map((p) => [p.uid, rec(p.uid)]));
@@ -88,6 +108,16 @@ function onDone(d) {
     result[p.uid] = { d: delta, tro, tier: tier(tro), up: tier(tro) !== tier(r.tro) && tro > r.tro };
   }
   return result;
+}
+
+// One player against a computer rival rated at the player's own trophies:
+// half the usual swing (+/-15, nothing for a tie) and no winner's bonus.
+function vsBot(p, bot) {
+  const r = rec(p.uid), got = p.total > bot.total ? 1 : p.total === bot.total ? 0.5 : 0;
+  const delta = Math.max(-r.tro, Math.round((K / 2) * (got - 0.5)));
+  const tro = r.tro + delta;
+  put('rank/' + p.uid, { tro, g: r.g + 1, w: r.w + (got === 1 ? 1 : 0), best: Math.max(r.best || 0, tro), t: Date.now() });
+  return { [p.uid]: { d: delta, tro, tier: tier(tro), up: tier(tro) !== tier(r.tro) && tro > r.tro, bot: true } };
 }
 
 function ladder(uid) {

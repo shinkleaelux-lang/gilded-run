@@ -44,8 +44,13 @@ Working notes, kept short. They record decisions so new features fit together.
    the server pairs you with someone close in trophies and in weapon levels
    (the total level of the weapons brought, 0 to 9). Trophies start within
    150 and widen 30 a second; weapons start within 1 level and widen by 1
-   every 20 s (`RANKED_GEAR_MS`). Ranked games are one-on-one quick games
-   with no computers.
+   every 20 s (`RANKED_GEAR_MS`). Ranked games are one-on-one quick games.
+   **Computer rival:** if no one is found in 20 s (`RANKED_BOT_MS`), or the
+   player taps "Play a computer now", they play a hard computer with three
+   random weapons at the same total level (random perks). It is rated as if it
+   had the player's trophies, at half the swing (+/-15, no winner's bonus),
+   and the player's weapons earn experience as in any ranked game.
+   Test: `node test/rival.e2e.js`.
    Each move has 20 s, shown as a fuse at the top of the screen that turns red
    and ticks in the last 5 s. When time runs out the house makes that seat's
    move as a normal computer would; after 2 in a row the seat counts as away and

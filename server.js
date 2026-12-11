@@ -252,7 +252,7 @@ function handle(ws, m) {
     }
     case 'queue':
       if (!ws.uid) return reply({ t: 'err', msg: 'say hello first' });
-      return reply({ t: 'ok', ...ranked.join(ws.uid, m.icon, m.arms) });
+      return reply({ t: 'ok', ...ranked.join(ws.uid, m.icon, m.arms, m.house) });
     case 'unqueue':
       if (ws.uid) ranked.leave(ws.uid);
       return reply({ t: 'ok' });

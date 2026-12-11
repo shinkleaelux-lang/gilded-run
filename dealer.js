@@ -135,7 +135,7 @@ function housePlays(d, uid) {
 
 function newGame(seats, len) {
   const g = E.makeGame(
-    seats.map((s, k) => ({ uid: s.bot ? null : s.uid, bot: s.bot || false, name: s.bot ? 'Computer ' + (k + 1) : '', icon: s.icon || ICONS[k % ICONS.length], pt: s.pt && typeof s.pt === 'object' ? s.pt : null, arms: s.bot ? [] : E.cleanArms(s.arms) })),
+    seats.map((s, k) => ({ uid: s.bot ? null : s.uid, bot: s.bot || false, name: s.bot ? String(s.name || 'Computer ' + (k + 1)).slice(0, 18) : '', icon: s.icon || ICONS[k % ICONS.length], pt: s.pt && typeof s.pt === 'object' ? s.pt : null, arms: E.cleanArms(s.bot ? s.arms || [] : s.arms) })),
     { target: len === 'quick' ? QUICK : TARGET }
   );
   E.use(g);
