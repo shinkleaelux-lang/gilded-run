@@ -191,7 +191,7 @@ p.legend.big{text-align:center;font-size:22px;margin:0 0 6px;animation:pop .6s b
 .sw2{display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px var(--gold)}
 .say{position:fixed;left:50%;top:calc(max(56px,env(safe-area-inset-top) + 48px));transform:translateX(-50%);z-index:26;display:flex;gap:10px;align-items:center;max-width:min(92vw,440px);padding:8px 14px 8px 8px;background:var(--ink);border:1.5px solid var(--gold);border-radius:28px;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:say 3.6s both;pointer-events:none}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
-.say span{display:grid;line-height:1.25}.say b{font-size:12px;color:var(--gold)}.say i{font-size:15px}
+.say .sayt{display:grid;line-height:1.25}.say .sayt b{font-size:12px;color:var(--gold)}.say .sayt i{font-size:15px}
 @keyframes say{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
 @media(prefers-reduced-motion:reduce){.say{animation:none}}
 .venue{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.2)}
@@ -1270,7 +1270,7 @@ function exprOf(p){if(!S)return 'neutral';const sc=score(p);if(p.st==='bust')ret
  if(p.st==='stood')return sc>=25?'smug':'smile';const turn=S.phase==='play'&&S.players[S.cur]===p;
  if(turn&&(distinct(p)>=4||sc>=30))return 'worry';return sc>=18?'smile':'neutral'}
 function showSay(p,text){if(!text)return;const el=document.createElement('div');el.className='say';el.setAttribute('role','status');
- el.innerHTML=`${porEl(p.pt,exprOf(p),40,true)}<span><b></b><i></i></span>`;el.querySelector('b').textContent=dn(p);el.querySelector('i').textContent='“'+String(text).replace(/\{you\}/g,RW.me?.name||'friend')+'”';
+ el.innerHTML=`${porEl(p.pt,exprOf(p),40,true)}<span class="sayt"><b></b><i></i></span>`;el.querySelector('.sayt b').textContent=dn(p);el.querySelector('.sayt i').textContent='“'+String(text).replace(/\{you\}/g,RW.me?.name||'friend')+'”';
  document.querySelectorAll('.say').forEach(x=>x.remove());document.body.appendChild(el);setTimeout(()=>el.remove(),3600)}
 /* the Daily Deal: everyone gets the same shuffle, one attempt, five rounds, solo. Scores go on a shared board. */
 const DDR=5,DD0=Date.UTC(2026,11,1);
