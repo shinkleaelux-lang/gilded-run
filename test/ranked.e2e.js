@@ -7,8 +7,11 @@ const srv=spawn('node',['server.js'],{cwd:path.join(__dirname,'..'),env:{...proc
 let slog='';srv.stdout.on('data',d=>slog+=d);srv.stderr.on('data',d=>slog+=d);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{await sleep(900);const out={};const b=await chromium.launch();const errs=[];
- async function phone(tag,name){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(tag+': '+e.message));
+ async function phone(tag,name,all=true){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});
+  // ranked needs every weapon from the Casino
+  if(all)await ctx.addInitScript(()=>{if(!localStorage.getItem('gilded-rewards'))localStorage.setItem('gilded-rewards',JSON.stringify({gilt:0,lvl:3,hand:Object.fromEntries(['letter','switch','revolver','knuckles','derringer','cane','ring','tommy'].map(w=>[w,{xp:0,l:0}])),load:['revolver','knuckles','cane']}))});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(tag+': '+e.message));
   await p.goto(URL);await p.waitForTimeout(700);await p.click('[data-a=tab-online]');await p.waitForTimeout(400);await p.fill('#nick',name);await p.press('#nick','Tab');await p.waitForTimeout(300);return p}
+ const N=await phone('N','Newcomer',false);out.lockedPanel=await N.evaluate(()=>document.querySelector('.rk')?.innerText.replace(/\s+/g,' ').slice(0,90));out.lockedNoButton=!(await N.$('[data-a=rq]'));await N.context().close();
  const A=await phone('A','Alice'),B=await phone('B','Bob');
  out.panel=await A.evaluate(()=>document.querySelector('.rk')?.innerText.slice(0,80));
  await A.click('[data-a=rq]');await A.waitForTimeout(700);out.searching=await A.evaluate(()=>!!document.querySelector('.rkq'));
@@ -34,6 +37,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  out.titleA=await A.evaluate(()=>document.querySelector('.dlg h2')?.textContent);
  await A.screenshot({path:SHOTS+'/rk-result.png'});
  out.noRematch=!(await A.$('[data-a=again]'));
+ out.weaponXP=await A.evaluate(()=>Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('gilded-rewards')).hand).filter(([k,v])=>v.xp).map(([k,v])=>[k,v.xp])));
  await A.click('[data-a=games]');await A.waitForTimeout(900);out.ladder=await A.evaluate(()=>document.querySelector('.rkt')?.innerText.replace(/\s+/g,' '));
  out.errs=errs.slice(0,6);console.log(JSON.stringify(out,null,1));
  await b.close();srv.kill();if(/Error/.test(slog))console.log(slog.slice(-1500));})().catch(e=>{console.log('FAIL',e.message,slog.slice(-800));srv.kill();process.exit(1)});

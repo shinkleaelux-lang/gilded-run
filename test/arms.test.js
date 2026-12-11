@@ -30,10 +30,13 @@ function client(uid){return new Promise(ok=>{const w=new WS(`ws://localhost:${PO
     if(k>=0&&!me.armR&&Math.random()<.4){const r=await C.req({t:'move',path:gid,move:{k:'arm',i:k}});if(r.t==='ok')used[tag]++;break}
     const sc=me.cards.reduce((a,c)=>a+c.v,0);await C.req({t:'move',path:gid,move:{k:sc>=18?'stand':'draw'}});break}}}
  const d=snap();out.done=d.status;out.used=used;out.weaponLog=JSON.stringify(d.state.log).match(/calls the shot|shakes down|Derringer|cuts|sprays|Cane/g)||'(none in the last lines)';
- // ranked: one against one, weapons as upgraded
- const C=await client('u_cccccccccc'),D=await client('u_dddddddddd');
- await C.req({t:'queue',icon:'moon',arms:[{w:'revolver',l:3,pk:[1,1,1]},{w:'tommy',l:3}]});await D.req({t:'queue',icon:'gem',arms:[{w:'cane',l:2}]});const E3=await client('u_eeeeeeeeee');out.thirdWaits=(await E3.req({t:'queue',icon:'key'})).waiting;
- await sleep(1500);const m=C.got.find(x=>x.t==='matched');C.w.send(JSON.stringify({t:'sub',kind:'doc',path:'games/'+m.id,sid:2}));await sleep(300);
+ // ranked: one against one, weapons as upgraded, paired by trophies and by weapon levels
+ // (C brings 6 levels in total, F 5, D 2, E 0: C meets F; D and E are too far apart to meet yet)
+ const C=await client('u_cccccccccc'),D=await client('u_dddddddddd'),F=await client('u_ffffffffff'),E3=await client('u_eeeeeeeeee');
+ await C.req({t:'queue',icon:'moon',arms:[{w:'revolver',l:3,pk:[1,1,1]},{w:'tommy',l:3}]});await D.req({t:'queue',icon:'gem',arms:[{w:'cane',l:2}]});
+ await F.req({t:'queue',icon:'key',arms:[{w:'cane',l:3,pk:[0,1,0]},{w:'ring',l:2}]});await E3.req({t:'queue',icon:'star'});
+ await sleep(2500);const m=C.got.find(x=>x.t==='matched');C.w.send(JSON.stringify({t:'sub',kind:'doc',path:'games/'+m.id,sid:2}));await sleep(300);
  out.rankedLevels=C.got.filter(x=>x.t==='snap').pop().data.state.players.map(p=>p.arms.map(a=>a.w+':'+a.l+(a.pk.length?'/'+a.pk.join(''):'')).join(','));
+ out.fMatched=F.got.some(x=>x.t==='matched');out.dWaits=!D.got.some(x=>x.t==='matched');out.eWaits=!E3.got.some(x=>x.t==='matched');
  console.log(JSON.stringify(out,null,1));srv.kill();if(/Error/.test(slog))console.log(slog.slice(-1500));
- const ok=out.levelsKept[0].startsWith('revolver:2/11')&&out.levelsKept[1].startsWith('switch:3/101')&&out.done==='done'&&(used.A+used.B)>0&&out.rankedLevels.length===2&&out.rankedLevels.includes('revolver:3/111,tommy:3/000')&&out.rankedLevels.includes('cane:2/00')&&!E3.got.some(x=>x.t==='matched');process.exit(ok?0:1)})().catch(e=>{console.log('FAIL',e.message,slog.slice(-800));srv.kill();process.exit(1)});
+ const ok=out.levelsKept[0].startsWith('revolver:2/11')&&out.levelsKept[1].startsWith('switch:3/101')&&out.done==='done'&&(used.A+used.B)>0&&out.rankedLevels.length===2&&out.rankedLevels.includes('revolver:3/111,tommy:3/000')&&out.rankedLevels.includes('cane:3/010,ring:2/00')&&out.fMatched&&out.dWaits&&out.eWaits;process.exit(ok?0:1)})().catch(e=>{console.log('FAIL',e.message,slog.slice(-800));srv.kill();process.exit(1)});

@@ -5,6 +5,7 @@
 //   rank/<uid>  { tro: trophies, g: games, w: wins, best: highest trophies, t: last played }
 const MAX = 2; // ranked is one against one
 const STALE_MS = 5 * 60e3;
+const GEAR_STEP_MS = +process.env.RANKED_GEAR_MS || 20000;
 const K = 60;
 
 const TIERS = [[0, 'Cellar'], [300, 'Lobby'], [700, 'Ballroom'], [1200, 'Penthouse']];
@@ -21,12 +22,20 @@ function init(o) {
 const rec = (uid) => kv.get('rank/' + uid) || { tro: 0, g: 0, w: 0, best: 0 };
 
 function join(uid, icon, arms) {
-  queue.set(uid, { uid, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), arms: Array.isArray(arms) ? arms.slice(0, 3) : [], at: (queue.get(uid) || {}).at || Date.now() });
+  queue.set(uid, { uid, tro: rec(uid).tro, icon: String(icon || '').slice(0, 12), arms: Array.isArray(arms) ? arms.slice(0, 3) : [], gear: gearOf(arms), at: (queue.get(uid) || {}).at || Date.now() });
   return { waiting: queue.size };
 }
 const leave = (uid) => queue.delete(uid);
+// How upgraded a loadout is: the levels of the (up to 3, different) weapons brought, 0 to 9.
+function gearOf(arms) {
+  const seen = new Set();
+  return (Array.isArray(arms) ? arms : []).filter((x) => x && typeof x.w === 'string' && !seen.has(x.w) && seen.add(x.w)).slice(0, 3)
+    .reduce((t, x) => t + Math.max(0, Math.min(3, x.l | 0)), 0);
+}
 
-// Group players with close trophies. The longer someone waits, the wider the range.
+// Pair players with close trophies and similarly upgraded weapons. The longer
+// someone waits, the wider both ranges: weapons start within 1 level in total
+// and widen by 1 every GEAR_STEP_MS.
 function match() {
   const now = Date.now();
   const line = [...queue.values()].sort((a, b) => a.at - b.at);
@@ -34,8 +43,9 @@ function match() {
   for (const a of line) {
     if (now - a.at > STALE_MS) { queue.delete(a.uid); continue; }
     if (used.has(a.uid)) continue;
-    const range = 150 + 30 * ((now - a.at) / 1000);
-    const group = [a, ...line.filter((b) => b !== a && !used.has(b.uid) && Math.abs(b.tro - a.tro) <= range).sort((x, y) => Math.abs(x.tro - a.tro) - Math.abs(y.tro - a.tro))].slice(0, MAX);
+    const range = 150 + 30 * ((now - a.at) / 1000), gr = 1 + Math.floor((now - a.at) / GEAR_STEP_MS);
+    const gap = (b) => Math.abs(b.tro - a.tro) / 150 + Math.abs(b.gear - a.gear);
+    const group = [a, ...line.filter((b) => b !== a && !used.has(b.uid) && Math.abs(b.tro - a.tro) <= range && Math.abs(b.gear - a.gear) <= gr).sort((x, y) => gap(x) - gap(y))].slice(0, MAX);
     if (group.length >= MAX) {
       group.forEach((g) => { used.add(g.uid); queue.delete(g.uid); });
       start(group);

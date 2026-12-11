@@ -8,9 +8,11 @@ Working notes, kept short. They record decisions so new features fit together.
   bought that affects winning. Gilt and card progress come only from playing.
 - **Progress gives choices, not power.** Levelling a card unlocks a choice of
   perks of equal strength. A veteran has more options, not stronger cards.
-- **Ranked is one against one, with your own weapons.** Levels and perks
-  carry into ranked, so time spent upgrading pays off there too. Gilt is only
-  ever earned, never bought, so this rewards play, not spending.
+- **The path: Casino, then Ranked.** Play the Casino campaign to win all
+  eight weapons; that unlocks Ranked. Ranked is one against one with your own
+  weapons, and it is the only place weapons earn experience, so it is where
+  they level up and unlock perks (Gilt pays for each level). Matchmaking pairs
+  similar trophies and similarly upgraded weapons. Gilt is only ever earned.
 - **The server is the dealer.** For online play the server shuffles, deals,
   resolves every move and keeps secrets. Phones send moves, not game state.
 
@@ -38,9 +40,12 @@ Working notes, kept short. They record decisions so new features fit together.
    worked out by the dealer, so they can't be edited.
    Test: `node test/accounts.e2e.js`.
 4. **Ranked play** (done, see `ranked.js` and the ranked parts of `dealer.js`).
-   "Play ranked" puts you in line; the server pairs you with the closest
-   trophy count in range (the range widens the longer you wait). Ranked games
-   are one-on-one quick games with no computers.
+   Locked until you own all eight weapons. "Play ranked" puts you in line;
+   the server pairs you with someone close in trophies and in weapon levels
+   (the total level of the weapons brought, 0 to 9). Trophies start within
+   150 and widen 30 a second; weapons start within 1 level and widen by 1
+   every 20 s (`RANKED_GEAR_MS`). Ranked games are one-on-one quick games
+   with no computers.
    Each move has 20 s, shown as a fuse at the top of the screen that turns red
    and ticks in the last 5 s. When time runs out the house makes that seat's
    move as a normal computer would; after 2 in a row the seat counts as away and
@@ -54,7 +59,8 @@ Working notes, kept short. They record decisions so new features fit together.
    Casino character; beat them to win it. Bring up to 3 to a table. Each works
    once a game, at most one a round, on top of the drafted action card. The
    Derringer is a reaction: it fires by itself on someone else's turn. Weapons
-   gain experience (1 for bringing, 3 for using, 2 more for a win) and Gilt
+   gain experience in Ranked only (1 for bringing, 3 for using, 2 more for a
+   win) and Gilt
    raises them a level: Street, Engraved (6 XP, 60 Gilt), Gilded (16, 150),
    Masterwork (32, 300). Ranked uses weapons as upgraded. Computers
    at a local table bring as many weapons as the person; Casino characters
@@ -77,7 +83,7 @@ Working notes, kept short. They record decisions so new features fit together.
   Engraved, 33% at Gilded, 36% at Masterwork (34% before perks).
 - One on one (fair 50%), three upgraded weapons against three Street ones:
   54% at Engraved, 58% at Gilded, 62% at Masterwork. Masterwork against
-  Gilded is 55%. Ranked pairs by trophies, not by gear.
+  Gilded is 55%. That is why Ranked pairs by weapon levels as well as trophies.
 - Hard against normal computers: 31% without weapons and 31% with them, so
   skill still matters.
 - Casino tables, the player's win rate: weapons add about 5–8 points on the
@@ -123,6 +129,10 @@ Cards with secret information (Gossip, Foresight) need step 2: only the server
 may know the deck, so only it can tell the one player what they saw.
 
 ## Known limits today
+
+- The Ranked lock and the weapon levels sent to matchmaking come from the
+  player's own save, so a modified client could skip the lock or misreport
+  its levels. Checking them on the server against the cloud save is a later step.
 
 - Players from before accounts are claimed by the first device that connects
   with their id after the update. That is normally their own phone.
