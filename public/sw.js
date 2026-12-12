@@ -1,5 +1,5 @@
 // Empire Run service worker: works offline for pass-and-play, shows turn notifications.
-const CACHE = 'gilded-run-v26';
+const CACHE = 'gilded-run-v27';
 const CORE = ['/', '/hosted.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -13,7 +13,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request;
   const u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/ws' || u.pathname === '/vapid') return;
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/ws' || u.pathname === '/vapid' || u.pathname.startsWith('/music/')) return;
   e.respondWith(
     fetch(r)
       .then((res) => {

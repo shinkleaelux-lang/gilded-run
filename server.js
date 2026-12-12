@@ -152,6 +152,7 @@ const TYPES = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
+  '.mp3': 'audio/mpeg',
 };
 const HEAD_EXTRA =
   '<link rel="manifest" href="/manifest.webmanifest">' +
@@ -181,7 +182,25 @@ const server = http.createServer((req, res) => {
     }
     const ext = path.extname(file);
     res.setHeader('Content-Type', TYPES[ext] || 'application/octet-stream');
-    res.setHeader('Cache-Control', ext === '.png' || ext === '.webp' ? 'public, max-age=86400' : 'no-cache');
+    res.setHeader('Cache-Control', ext === '.png' || ext === '.webp' || ext === '.mp3' ? 'public, max-age=86400' : 'no-cache');
+    if (ext === '.mp3') {
+      res.setHeader('Accept-Ranges', 'bytes');
+      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (m && (m[1] || m[2])) {
+        const n = buf.length;
+        let a = m[1] ? +m[1] : n - +m[2];
+        let b = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+        if (a < 0) a = 0;
+        if (a > b || a >= n) {
+          res.statusCode = 416;
+          res.setHeader('Content-Range', `bytes */${n}`);
+          return res.end();
+        }
+        res.statusCode = 206;
+        res.setHeader('Content-Range', `bytes ${a}-${b}/${n}`);
+        return res.end(buf.subarray(a, b + 1));
+      }
+    }
     if (p === '/index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', HEAD_EXTRA));
     res.end(buf);
   });
