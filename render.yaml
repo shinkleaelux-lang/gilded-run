@@ -1,9 +1,10 @@
-# Render Blueprint: a web service for the game plus a free Postgres database for online games.
+# Render Blueprint: a web service for the game plus a Postgres database for online games.
+# Paid plans: the web service never sleeps, and the database does not expire.
 services:
   - type: web
     name: gilded-run
     runtime: node
-    plan: free
+    plan: starter
     buildCommand: npm install --omit=dev
     startCommand: node server.js
     healthCheckPath: /healthz
@@ -15,4 +16,4 @@ services:
           property: connectionString
 databases:
   - name: gilded-run-db
-    plan: free
+    plan: basic-256mb
