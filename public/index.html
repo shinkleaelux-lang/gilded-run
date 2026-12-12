@@ -1086,7 +1086,14 @@ const SFX={
  swish:t=>{noise(t,.22,{f:900,f2:3400,q:.7,g:.16})},
  thud:(t,v)=>{const k=+v||1;tone(120,t,.16,{to:48,g:.3*k});noise(t,.07,{type:'lowpass',f:520,g:.42*k});noise(t+.005,.025,{f:2400,q:.7,g:.07*k})},
  heart:t=>{[0,.24].forEach((d,i)=>tone(62,t+.2+d,.16,{to:44,g:i?.22:.3}))}};
-function sfx(n,v,dt=0){const a=ac();if(!a||!SFX[n])return;try{SFX[n](a.currentTime+.02+dt,v)}catch(e){}}
+/* recorded sounds (sfx/<name>.mp3) replace the synthesised ones once loaded; until then, or if a file fails, the synth plays */
+const SAMPLES=['flip','num','shuffle','roll','bust','stand','bonus','double','run','round','win','turn','tick','encore','curtain','charm'],SB={};let SG=null,SBL=false;
+function loadSamples(a){if(SBL)return;SBL=true;if(location.protocol==='file:')return;SG=a.createGain();SG.gain.value=.6;SG.connect(a.destination);
+ SAMPLES.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{}))}
+const semi=v=>12*Math.floor(v/5)+[0,2,4,7,9][v%5];
+function sfx(n,v,dt=0){const a=ac();if(!a)return;loadSamples(a);
+ if(SB[n]){try{const s=a.createBufferSource();s.buffer=SB[n];if(n==='num')s.playbackRate.value=2**((semi(+v||0)-14)/24);s.connect(SG);s.start(a.currentTime+.02+dt)}catch(e){}return}
+ if(!SFX[n])return;try{SFX[n](a.currentTime+.02+dt,v)}catch(e){}}
 function flushSnd(){let t=0;SQ.splice(0).slice(-6).forEach(o=>{sfx(o.n,o.v,t);t+=o.n==='roll'?.5:.16})}
 const SPK=()=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${SOUND?'<path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
 const sndBtn=()=>`<button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="${SOUND?'Turn sound off':'Turn sound on'}">${SPK()}</button>`;
