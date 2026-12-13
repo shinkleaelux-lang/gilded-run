@@ -59,6 +59,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .card svg{display:block;width:100%;height:100%}
 .card.dup{outline:3px solid var(--ruby);outline-offset:3px}
 .card.new{animation:deal .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes cblink{0%,84%,100%{opacity:1}85%{opacity:.12}86.5%{opacity:1}88%{opacity:.12}90%{opacity:1}}
+.cnl{animation:cblink 8s infinite}
+@keyframes mchase{0%,33%{opacity:0}34%,100%{opacity:1}}
+.mbulb{animation:mchase .75s steps(1,end) infinite}.mbulb.b1{animation-delay:-.25s}.mbulb.b0{animation-delay:-.5s}
+.chipf{transform-box:fill-box;transform-origin:center}
+.card.cspin .chipf{animation:cspin 1.2s var(--cd) linear both}.card.cspin .cfn{animation:cfn 1.2s var(--cd) linear both}.card.cspin .cfb{animation:cfb 1.2s var(--cd) linear both}
+@keyframes cspin{0.0%{transform:scaleX(1)}12.24%{transform:scaleX(0.03)}23.93%{transform:scaleX(1)}35.05%{transform:scaleX(0.03)}45.57%{transform:scaleX(1)}55.45%{transform:scaleX(0.03)}64.64%{transform:scaleX(1)}73.1%{transform:scaleX(0.03)}80.75%{transform:scaleX(1)}87.5%{transform:scaleX(0.03)}93.2%{transform:scaleX(1)}97.59%{transform:scaleX(0.03)}100.0%{transform:scaleX(1)}}@keyframes cfn{0%{opacity:1}12.24%{opacity:1}12.25%{opacity:0}35.05%{opacity:0}35.06%{opacity:1}55.45%{opacity:1}55.46%{opacity:0}73.1%{opacity:0}73.11%{opacity:1}87.5%{opacity:1}87.51%{opacity:0}97.59%{opacity:0}97.60%{opacity:1}100%{opacity:1}}@keyframes cfb{0%{opacity:0}12.24%{opacity:0}12.25%{opacity:1}35.05%{opacity:1}35.06%{opacity:0}55.45%{opacity:0}55.46%{opacity:1}73.1%{opacity:1}73.11%{opacity:0}87.5%{opacity:0}87.51%{opacity:1}97.59%{opacity:1}97.60%{opacity:0}100%{opacity:0}}
 @keyframes deal{from{transform:rotateY(90deg) translateY(-14px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.card.new{animation:none}}
 .glint{stroke-dasharray:9 91;animation:glint 3.4s linear infinite}
@@ -686,7 +693,7 @@ body:has(>.vbg)::before,body:has(>.vbg)::after{display:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
-<radialGradient id="glow"><stop offset="0" stop-color="#fff6cc" stop-opacity=".95"/><stop offset="1" stop-color="#fff6cc" stop-opacity="0"/></radialGradient><clipPath id="inr"><polygon points="16,6 84,6 94,16 94,124 84,134 16,134 6,124 6,16"/></clipPath>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff6cc" stop-opacity=".95"/><stop offset="1" stop-color="#fff6cc" stop-opacity="0"/></radialGradient><clipPath id="inr"><polygon points="16,6 84,6 94,16 94,124 84,134 16,134 6,124 6,16"/></clipPath><filter id="cng" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1" result="a"/><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="awob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
 <filter id="agrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 -1.6 1.05"/></filter>
 <filter id="awash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 -.18"/></filter>
@@ -879,17 +886,43 @@ const ICON={encore:'<path d="M35 72l15-13 15 13M35 86l15-13 15 13" fill="none" s
  charm:'<path d="M50 50l15 14-15 24-15-24z" fill="none" stroke="url(#gold)" stroke-width="2.6"/><path d="M35 64h30M43 57l7 7 7-7M44 64l6 24 6-24" fill="none" stroke="url(#gold)" stroke-width="1.2"/>'};
 const FR='M16 6H84L94 16V124L84 134H16L6 124V16Z',FR2='M19 10H81L90 19V121L81 130H19L10 121V19Z';
 const GL=`<g class="glint" fill="none" stroke-linecap="round"><path d="${FR}" pathLength="100" stroke="#fff3b0" stroke-width="5" opacity=".3"/><path d="${FR}" pathLength="100" stroke="#fffbe6" stroke-width="2"/></g><g class="glint g2" fill="none" stroke-linecap="round"><path d="${FR2}" pathLength="100" stroke="#fffbe6" stroke-width="1.3"/></g>`;
+/* number card styles, bought in the Boutique; Medallion is the original */
+const NEONC=['#3ff5d0','#ff4f7e','#5cb8ff','#c98bff','#ffb54a'],NWORD=['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE'];
+const JT=(x,y,s,fill,txt,extra='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="700" ${extra}>${txt}</text>`;
+const NCORN=(v,col)=>T(21,33,12,col,v)+T(21,33,12,col,v,'transform="rotate(180 50 70)"');
+function shell2(bg,ray,op,inner){return `<svg viewBox="0 0 100 140" role="img"><rect x="1" y="1" width="98" height="138" rx="7" fill="${bg}" stroke="url(#gold)" stroke-width="2"/>${op?rays(ray,op):''}<polygon points="${P1}" fill="none" stroke="url(#gold)" stroke-width="1.8"/><polygon points="${P2}" fill="none" stroke="url(#gold)" stroke-width=".6" opacity=".7"/>${inner}</svg>`}
+const CHIPS=(col)=>`<circle cx="50" cy="70" r="32" fill="${col}"/>${Array.from({length:8},(_,i)=>`<rect x="47" y="38" width="6" height="9" rx="1" fill="${IV}" transform="rotate(${i*45} 50 70)"/>`).join('')}<circle cx="50" cy="70" r="22" fill="${IV}" stroke="url(#gold)" stroke-width="2"/><circle cx="50" cy="70" r="18.5" fill="none" stroke="${col}" stroke-width=".8" stroke-dasharray="2 2"/>`;
+const NUMF={
+ medallion:v=>{const col=JEW[v%5],big=v>9?27:34;return shell(IV,col,.22,`<circle cx="50" cy="70" r="25" fill="${col}" stroke="url(#gold)" stroke-width="3"/><circle cx="50" cy="70" r="20.5" fill="none" stroke="${IV}" stroke-width=".7" opacity=".55"/>${T(50,70+big*.36,big,IV,v)}${NCORN(v,col)}`)},
+ neon:v=>{const col=NEONC[v%5],big=v>9?40:50,tube=(s,x,y,a='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Limelight,serif" fill="none" stroke="${col}" stroke-width="${s/14}" ${a}>${v}</text>`,core=(s,x,y,a='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Limelight,serif" fill="none" stroke="#fff" stroke-width="${s/40}" ${a}>${v}</text>`,R='transform="rotate(180 50 70)"';
+  return shell2('#0b0a10','',0,`<rect x="14" y="14" width="72" height="112" rx="4" fill="#120f1a"/><g stroke="#2a2533" stroke-width=".6">${Array.from({length:12},(_,i)=>`<line x1="14" y1="${22+i*9}" x2="86" y2="${22+i*9}"/>`).join('')}</g><g class="cnl" style="animation-duration:${7+v%4}s;animation-delay:${(v*1.37%8).toFixed(2)}s"><g filter="url(#cng)">${tube(big,50,70+big*.36)}<path d="M28 102H72" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>${tube(12,21,33)}${tube(12,21,33,R)}</g>${core(big,50,70+big*.36)}<path d="M28 102H72" stroke="#fff" stroke-width=".5"/>${core(12,21,33)}${core(12,21,33,R)}</g>`)},
+ skyline:v=>{const col=JEW[v%5],big=v>9?52:62;
+  return shell2(IV,col,.15,`<g clip-path="url(#inr)"><path d="M38 128V58h4V46h4V34h2V22h4v12h2v12h4v12h4v70Z" fill="${col}"/><path d="M20 128V84h8V74h10v54ZM62 128V74h10v10h8v44Z" fill="${col}" opacity=".55"/><g stroke="${IV}" stroke-width=".7" opacity=".55">${[62,70,78,86,94,102,110,118].map(y=>`<line x1="41" y1="${y}" x2="59" y2="${y}"/>`).join('')}</g></g><g transform="translate(50 0) scale(.72 1) translate(-50 0)">${T(50,94,big,IV,v,`stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`)}${T(50,94,big,'none',v,'stroke="url(#gold)" stroke-width="1"')}</g>${NCORN(v,col)}`)},
+ marquee:v=>{const col=NEONC[v%5],big=v>9?26:36,pts=[];for(let x=27;x<73;x+=7.67)pts.push([x,40]);for(let y=40;y<100;y+=7.5)pts.push([73,y]);for(let x=73;x>27;x-=7.67)pts.push([x,100]);for(let y=100;y>40;y-=7.5)pts.push([27,y]);
+  return shell2(INK,'#d6b15a',.1,`<rect x="27" y="40" width="46" height="60" rx="4" fill="#211a12" stroke="url(#gold)" stroke-width="1.4"/>${pts.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${i%2?'#fff1c4':col}" stroke="#7a5a1c" stroke-width=".5"/><circle class="mbulb b${i%3}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="#4a3a1e"/>`).join('')}${T(50,70+big*.36,big,'url(#gold)',v)}${NCORN(v,'#d6b15a')}`)},
+ playbill:v=>{const col=JEW[v%5],big=v>9?44:54,w=NWORD[v]||String(v);
+  return shell2('#efe2c2','',0,`<rect x="14" y="16" width="72" height="22" fill="${col}"/><rect x="14" y="102" width="72" height="22" fill="${col}"/>${JT(50,31.5,w.length>5?9:10.5,IV,w,'letter-spacing="2"')}${JT(50,117,7,IV,'ACT · '+v,'letter-spacing="2.2"')}<path d="M18 42H82M18 98H82" stroke="url(#gold)" stroke-width="1.2"/>${T(50,70+big*.36,big,INK,v)}`)},
+ foil:v=>{const col=JEW[v%5],big=v>9?42:52,dia=y=>`<path d="M50 ${y}l5 5-5 5-5-5z" fill="${col}" stroke="url(#gold)" stroke-width="1"/>`;
+  return shell2('#0a0908','#d6b15a',.32,`<circle cx="50" cy="70" r="30" fill="#0a0908" opacity=".85"/>${T(50,70+big*.36,big,'url(#gold)',v,'stroke="#000" stroke-width="1.4" paint-order="stroke"')}${dia(108)}${dia(22)}${NCORN(v,'url(#gold)')}`)},
+ chip:v=>{const col=JEW[v%5],big=v>9?22:28;
+  return shell2(JADE,'#d6b15a',.14,`<g class="chipf"><g class="cfn">${CHIPS(col)}${T(50,70+big*.36,big,col,v)}</g><g class="cfb" opacity="0">${CHIPS(col)}<path d="M50 59l9 11-9 11-9-11z" fill="${col}" stroke="url(#gold)" stroke-width="1.5"/></g></g>${NCORN(v,'#e9d39a')}`)}};
+const FACES=[['medallion','Medallion',0],['playbill','Playbill',150],['skyline','Skyline',200],['foil','Gilt Foil',250],['chip','Casino Chip',300],['marquee','Marquee',350],['neon','Neon',450]];
+const numFace=(v,st)=>(NUMF[st||RW.face]||NUMF.medallion)(v);
 function face(c,bid){
  if(c&&c.k==='arm')return armFace(c.v,c.l);
  if(!c){const b=BACKS.find(x=>x[0]===(bid||RW.back))||BACKS[0];return shell(b[3],'#d6b15a',.35,`<path d="M50 48l18 22-18 22-18-22z" fill="${b[4]}" stroke="url(#gold)" stroke-width="2.5"/>${T(50,78,20,'#d6b15a','G')}`)}
- if(c.k==='num'){const col=JEW[c.v%5],big=c.v>9?27:34;
-  return shell(IV,col,.22,`<circle cx="50" cy="70" r="25" fill="${col}" stroke="url(#gold)" stroke-width="3"/><circle cx="50" cy="70" r="20.5" fill="none" stroke="${IV}" stroke-width=".7" opacity=".55"/>${T(50,70+big*.36,big,IV,c.v)}${T(21,33,12,col,c.v)}${T(21,33,12,col,c.v,'transform="rotate(180 50 70)"')}`)}
+ if(c.k==='num')return numFace(c.v);
  if(c.k!=='act'){const lab=c.k==='mul'?'×2':'+'+c.v;
   return shell(INK,'#d6b15a',.14,`${GL}${T(50,82,32,'url(#gold)',lab)}<text x="50" y="104" font-size="9" fill="#d6b15a" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="700" letter-spacing="1">${c.k==='mul'?'DOUBLE':'BONUS'}</text>`)}
  return shell(JADE,'#d6b15a',.13,`${ICON[c.v]}<text x="50" y="106" font-size="${ACT[c.v][0].length>8?7.4:9.5}" fill="#f4ead4" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="700" letter-spacing="1">${ACT[c.v][0].toUpperCase()}</text>`)}
 let NEW=-1;
 let SLOW=false;
-const cardEl=(c,cls='')=>`<div class="card ${cls}${c&&c.id===NEW?' new'+(SLOW?' slow':''):''}">${face(c)}</div>`;
+// Casino Chip faces spin once as the card lands; the start time is kept so a redraw mid-spin carries on rather than restarting
+const CHIPT={};
+function chipSpin(c){if(!c||c.k!=='num'||RW.face!=='chip')return '';const now=performance.now();
+ if(c.id===NEW&&!(CHIPT[c.id]>now-1700))CHIPT[c.id]=now+(SLOW?450:0);const t=CHIPT[c.id];if(!(t>now-1700))return '';
+ return ` cspin" style="--cd:${((t-now)/1000+.38).toFixed(3)}s`}
+const cardEl=(c,cls='')=>`<div class="card ${cls}${c&&c.id===NEW?' new'+(SLOW?' slow':''):''}${chipSpin(c)}">${face(c)}</div>`;
 /* Your Hand: stand-in weapon art (1930s cartoon, inked) until the painted art arrives */
 const AL=[
  {name:'Street',paper:'#efe0bd',ray:'#e2cc9c',rib:'#8a8f94',ribT:'#fff8e6',metal:'#a3a7ab',shade:'#6c7075',grip:'#9a5b2e',gripS:'#6a3a1a',trim:null,txt:'#1a1208'},
@@ -1287,7 +1320,7 @@ const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 /*E{*/const hsh=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};/*}E*/
 function dayQuests(day){const ids=Object.keys(QUESTS).sort((a,b)=>hsh(day+a)-hsh(day+b));const out=[];for(const id of ids){if(out.length>=3)break;if((id==='win'&&out.includes('hardwin'))||(id==='hardwin'&&out.includes('win')))continue;out.push(id)}return out}
 let RW=null;try{RW=JSON.parse(localStorage.getItem(RK))}catch(e){}
-const RWDEF=()=>({xp:0,lvl:1,tour:{},gilt:0,streak:0,last:'',qday:'',q:[],qp:{},paid:{},bonus:false,seen:[],own:['noir','jade','gilt'],felt:'noir',back:'gilt',st:{games:0,wins:0,runs:0,best:0},rec:{},me:null,legend:false,hand:{},load:[]});
+const RWDEF=()=>({xp:0,lvl:1,tour:{},gilt:0,streak:0,last:'',qday:'',q:[],qp:{},paid:{},bonus:false,seen:[],own:['noir','jade','gilt'],felt:'noir',back:'gilt',face:'medallion',st:{games:0,wins:0,runs:0,best:0},rec:{},me:null,legend:false,hand:{},load:[]});
 RW=Object.assign(RWDEF(),RW||{});
 if(!RW.noir){RW.noir=1;if(RW.felt==='jade')RW.felt='noir';if(!RW.own.includes('noir'))RW.own.unshift('noir')}
 /* levels: every round earns XP; each level pays Gilt, and some unlock items that can't be bought */
@@ -1607,12 +1640,13 @@ function vBoard(){if(!ddShow)return '';const d=ddRec(),rows=DDB||[],mi=rows.find
 const ordinal=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
 let SHOP=false;
 function vShop(){if(!SHOP)return '';
- const item=(kind,[id,name,price,...r])=>{const own=RW.own.includes(id),on=RW[kind]===id,lk=price<0&&!own;
-  const sw=kind==='felt'?`<span class="sw" style="background:radial-gradient(ellipse at 50% 0,${r[2]},${r[0]} 55%,${r[1]})"></span>`:`<span class="card">${face(null,id)}</span>`;
+ const item=(kind,[id,name,price,...r])=>{const own=price===0||RW.own.includes(id),on=RW[kind]===id,lk=price<0&&!own;
+  const sw=kind==='felt'?`<span class="sw" style="background:radial-gradient(ellipse at 50% 0,${r[2]},${r[0]} 55%,${r[1]})"></span>`:`<span class="card">${kind==='face'?numFace(7,id):face(null,id)}</span>`;
   return `<button class="ipick${on?' on':''}" data-a="buy" data-k="${kind}" data-id="${id}" ${lk||(!own&&RW.gilt<price)?'disabled':''} aria-pressed="${on}">${sw}<span>${name}</span><small>${on?'In use':own?'Use':lk?'Reach level '+(-price):price+' Gilt'}</small></button>`};
  return `<div class="scrim"><div class="dlg"><h2>The Boutique</h2><p>You have <b>${RW.gilt}</b> Gilt. Earn more from your daily stipend and quests.</p>
  <h3 class="h3s">Table felt</h3><div class="igrid">${FELTS.map(f=>item('felt',f)).join('')}</div>
  <h3 class="h3s">Card backs</h3><div class="igrid">${BACKS.map(b=>item('back',b)).join('')}</div>
+ <h3 class="h3s">Card faces</h3><div class="igrid">${FACES.map(f=>item('face',f)).join('')}</div>
  <p class="note">${RW.st.games} games played · ${RW.st.wins} won · ${RW.st.runs} Empire Runs · best round ${RW.st.best}</p>
  <div class="opts"><button class="btn" data-a="shopclose">Done</button></div></div></div>`}
 function vPick(){if(!PICK)return '';const cur=PICK.k==='me'?MYICON:PICK.k==='local'?(L.icons[PICK.i]||defIcon(PICK.i)):(seatsOf(ON.data)[PICK.i]?.icon||defIcon(PICK.i));
@@ -2073,8 +2107,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='claim')claim();
  else if(a==='shop')SHOP=true;
  else if(a==='shopclose')SHOP=false;
- else if(a==='buy'){const k=b.dataset.k,id=b.dataset.id,it=(k==='felt'?FELTS:k==='back'?BACKS:[]).find(x=>x[0]===id);if(!it)return;
-  if(!RW.own.includes(id)){if(it[2]<0||RW.gilt<it[2])return;RW.gilt-=it[2];RW.own.push(id);toast(`${it[1]} ${k==='felt'?'felt':'card back'} unlocked.`)}
+ else if(a==='buy'){const k=b.dataset.k,id=b.dataset.id,it=(k==='felt'?FELTS:k==='back'?BACKS:k==='face'?FACES:[]).find(x=>x[0]===id);if(!it)return;
+  if(it[2]!==0&&!RW.own.includes(id)){if(it[2]<0||RW.gilt<it[2])return;RW.gilt-=it[2];RW.own.push(id);toast(`${it[1]} ${k==='felt'?'felt':k==='face'?'card faces':'card back'} unlocked.`)}
   RW[k]=id;saveRW();applyFelt();sfx('bonus')}
  else if(a==='setico'){const id=b.dataset.ic;if(!ICONS.some(x=>x[0]===id))return;
   if(PICK?.k==='local')L.icons[PICK.i]=id;
