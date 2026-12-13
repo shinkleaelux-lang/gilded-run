@@ -539,8 +539,15 @@ body.athome #app{z-index:auto}
 .sign.s-local{grid-area:f;width:92%}
 .sign.s-daily{grid-area:d;width:82%}
 @keyframes nflick{0%,90%,100%{opacity:1}91%{opacity:.3}92%{opacity:1}95%{opacity:.55}96%{opacity:1}}
-.sign.s-online svg{animation:nflick 6s infinite}
-@media (prefers-reduced-motion:reduce){.sign.s-online svg{animation:none}}
+@keyframes nblink{0%,84%,100%{opacity:1}85%{opacity:.12}86.5%{opacity:1}88%{opacity:.12}90%{opacity:1}}
+@keyframes nsput{0%,78%,100%{opacity:1}79%{opacity:.4}80%{opacity:1}81%{opacity:.15}86%{opacity:.15}87%{opacity:.7}88%{opacity:.25}89.5%{opacity:1}}
+.sign .nl{animation:nblink 9s infinite}
+.sign.s-casino .nl{animation-duration:11s;animation-delay:1.5s}
+.sign.s-hand .nl{animation:nsput 13s 3s infinite}
+.sign.s-online .nl{animation:nflick 6s infinite}
+.sign.s-local .nl{animation-duration:10s;animation-delay:5s}
+.sign.s-daily .nl{animation:nsput 12s 7s infinite}
+@media (prefers-reduced-motion:reduce){.sign .nl{animation:none!important}}
 .enter,.enterall{display:none}
 .splash .home .modes,.splash .home .hrow{display:none}
 .splash .enter{display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto 0 max(9vh,40px);position:relative;z-index:3}
@@ -1710,7 +1717,7 @@ daily:(n,sub)=>`<svg viewBox="0 0 330 118" aria-hidden="true"><path d="M14 22H31
 // one glow per sign (no boxy halo edges): coloured tubes blur together, the white-hot cores sit on top unblurred
 function nglow(svg){const i=svg.indexOf('<g filter="url(#ng)">'),j=svg.lastIndexOf('</g></svg>');if(i<0||j<0)return svg;let body=svg.slice(i+21,j);const cores=[];
  body=body.replace(/<path [^>]*stroke="#fff"[^>]*\/>|<text [^>]*fill="#fff"[^>]*>[^<]*<\/text>|<circle [^>]*fill="#fff"\/>/g,m=>{cores.push(m);return ''});
- return svg.slice(0,i)+'<g filter="url(#ng)">'+body+'</g>'+cores.join('')+'</svg>'}
+ return svg.slice(0,i)+'<g class="nl"><g filter="url(#ng)">'+body+'</g>'+cores.join('')+'</g></svg>'}
 function neonWall(d,ddLive,stars){const nh=Object.keys(RW.hand||{}).length,up=s=>esc(s).toUpperCase();
  const cs=RW.me?`${FLOORS[curFloor()].name} · ${stars} of 36 stars`:'A story for one · climb the Palace',hs=nh?`${nh} of ${ARMK.length} · ${myArms().length} chosen`:'Win weapons',
   ds=d.done?`You scored ${d.score} · leaderboard`:ddLive?`Resume · round ${LS.round} of ${DDR}`:'Same shuffle for everyone · one try',n=ddNum(d.day);
