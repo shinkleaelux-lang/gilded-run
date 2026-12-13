@@ -526,6 +526,17 @@ body.athome #app{z-index:auto}
 .htitle h1{margin:4px 0 2px;font-family:Limelight,serif;font-weight:400;font-size:clamp(48px,14vw,84px);line-height:1;background:linear-gradient(#ffffff,#c9d1cd 48%,#7e8a86 52%,#eef1ec);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #000) drop-shadow(0 0 18px rgba(255,220,150,.35));letter-spacing:.03em}
 .htitle p{margin:0;font-size:15px;opacity:.9;text-shadow:2px 2px 0 #000}
 .home{justify-content:flex-start}.home .modes{margin-top:auto}
+.enter,.enterall{display:none}
+.splash .home .modes,.splash .home .hrow{display:none}
+.splash .enter{display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto 0 max(9vh,40px);position:relative;z-index:3}
+.enterbtn{font-family:Limelight,serif;font-size:clamp(22px,6.4vw,30px);letter-spacing:.06em;color:#f3d98d;padding:14px 34px;border:2px solid #d9b25a;border-radius:4px;background:linear-gradient(#3a1410,#1a0907);box-shadow:0 0 0 4px #120705,0 0 0 5px #8a6a2c,0 8px 26px #000a,0 0 30px #d9b25a33;text-shadow:2px 2px 0 #000;animation:glowp 2.4s ease-in-out infinite}
+.enter small{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#d8c08a;text-shadow:2px 2px 0 #000;opacity:.85}
+.splash .enterall{display:block;position:fixed;inset:0;z-index:50;background:none;border:0;padding:0;margin:0;cursor:pointer;opacity:0}
+@keyframes glowp{0%,100%{box-shadow:0 0 0 4px #120705,0 0 0 5px #8a6a2c,0 8px 26px #000a,0 0 18px #d9b25a22}50%{box-shadow:0 0 0 4px #120705,0 0 0 5px #d9b25a,0 8px 26px #000a,0 0 38px #d9b25a66}}
+.entering .home .modes,.entering .home .hrow{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.entering .home .hrow{animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.enterbtn,.entering .home .modes,.entering .home .hrow{animation:none}}
 .mkme{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.mkme .icb,.prof .icb{width:auto;min-width:0;padding:4px}.mkme small{opacity:.8}.prof .icb{flex:none}
 .thump{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-50%) scale(.5);border-radius:50%;background:radial-gradient(closest-side,rgba(240,200,120,.35),rgba(240,200,120,.12) 55%,transparent);box-shadow:0 0 0 1px rgba(240,200,120,.25);animation:thump .55s cubic-bezier(.2,.7,.3,1) forwards}.thump.sm{opacity:.6}.thump.big{background:radial-gradient(closest-side,rgba(255,214,140,.55),rgba(240,170,80,.2) 55%,transparent);box-shadow:0 0 0 2px rgba(240,200,120,.4)}.card.flyer{position:fixed;z-index:45;pointer-events:none;margin:0;will-change:transform}
 @keyframes thump{to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
@@ -1144,6 +1155,8 @@ function playFx(){if(fxOn||!FXQ.length)return;if(Date.now()<SLAMT){clearTimeout(
  let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300,run:2600,pick:2200,arm:2300}[o.t]||2000)}
 
 /* online play: one shared document per game */
+// title screen: shown once per visit so the first tap can start the music (browsers block sound until then)
+let SPLASH=location.protocol!=='file:'&&(!navigator.webdriver||location.hash==='#splash');
 let AC=null,listSub=null,docSub=null;const baseTitle=document.title;
 document.addEventListener('pointerdown',()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}music()});
 function chime(){sfx('turn')}
@@ -1669,7 +1682,8 @@ function vHome(){const d=ddRec(),live=LS&&LS.phase!=='over'&&!LS.daily,ddLive=LS
  <button class="mode" data-a="tab-local"><b>Friends &amp; Computers</b><small>Pass one phone around, or play the house</small></button>
  <button class="mode" data-a="tab-online"><b>Online</b><small>Everyone plays from their own phone</small></button>
  <button class="mode" data-a="${d.done?'ddboard':'daily'}"><b>Daily Deal #${ddNum(d.day)}</b><small>${d.done?`You scored ${d.score} · leaderboard`:ddLive?`Resume · round ${LS.round} of ${DDR}`:'Same shuffle for everyone, one try'}</small></button></nav>
- <div class="hrow"><button class="sm" data-a="rewards">${GEM} ${RW.gilt} Gilt · Level ${RW.lvl}${canClaim()?'<i class="dot" aria-label="Stipend ready"></i>':''}</button><button class="sm" data-a="rules">How to play</button><button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="Sound and music ${SOUND?'on':'off'}">${SPK()}</button></div></div>`}
+ <div class="hrow"><button class="sm" data-a="rewards">${GEM} ${RW.gilt} Gilt · Level ${RW.lvl}${canClaim()?'<i class="dot" aria-label="Stipend ready"></i>':''}</button><button class="sm" data-a="rules">How to play</button><button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="Sound and music ${SOUND?'on':'off'}">${SPK()}</button></div>
+ <div class="enter" aria-hidden="${!SPLASH}"><span class="enterbtn">Tap to enter</span><small>${SOUND?'Best with the sound on':'Sound is off'}</small></div><button class="enterall" data-a="enter" aria-label="Tap to enter"></button></div>`}
 const MODE={setup:'Friends &amp; Computers',tour:'The Casino',online:'Online',rewards:'Rewards',hand:'Your Hand'};
 function vRules(){return RULESO?`<div class="scrim"><div class="dlg"><h2>How to play</h2>${document.getElementById('rules').innerHTML.replace('<details class="rules">','<details class="rules" open>')}<div class="opts"><button class="btn" data-a="rulesx">Close</button></div></div></div>`:''}
 function vSetup(){if(VIEW==='tour'&&!RW.me&&!CREATE)CREATE=newChar();const OV=vShop()+vBoard()+vCreate()+vTalk()+vRules()+vPick()+vReset();if(VIEW==='home')return vHome()+OV;const fan=[{k:'num',v:7},{k:'add',v:5},null,{k:'act',v:'charm'},{k:'num',v:12}];
@@ -1940,7 +1954,7 @@ function land(src){const els=[...document.querySelectorAll('.card.new')];if(!els
 function render(){let wr=null,sl=null,dr=null;if(S){NEW=S.last;S.last=-1;SLOW=!!S.slow;S.slow=false;if(NEW>=0&&S.lsrc==='win')wr=document.querySelector('.window')?.getBoundingClientRect()||null;
  if(NEW>=0&&S.lsrc==='draft'){const e=document.querySelector(`.dcards .dc[data-i="${S.dj}"] .card`);dr={r:e?e.getBoundingClientRect():null,p:S.dp}}S.lsrc='';
  if(S.hit){HIT=S.hit;S.hit=null}if(S.slam){sl=S.slam;S.slam=null;const fi=VIEW==='net'||VIEW==='local'?focusIdx():-1,e=sl.from===fi?document.querySelector('.actbox .card'):document.querySelector(`.row[data-p="${sl.from}"]`);sl.r=e?e.getBoundingClientRect():null;sl.held=!!(e&&e.classList.contains('card'));if(!sl.held&&sl.from===fi&&HELD&&Date.now()-HELD.t<30000){sl.r=HELD.r;sl.held=true}HELD=null}}tallyRewards();detectRx();
- const inplay=!(VIEW==='home'||VIEW==='hand'||VIEW==='rewards'||VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');document.body.classList.toggle('athome',VIEW==='home');document.body.classList.toggle('inplay',inplay);
+ const inplay=!(VIEW==='home'||VIEW==='hand'||VIEW==='rewards'||VIEW==='setup'||VIEW==='online'||VIEW==='tour'||VIEW==='lobby');if(SPLASH&&VIEW!=='home')SPLASH=false;document.body.classList.toggle('athome',VIEW==='home');document.body.classList.toggle('splash',SPLASH);document.body.classList.toggle('inplay',inplay);
  app.innerHTML=!inplay?(VIEW==='lobby'?vLobby():vSetup()):vPlay();if(inplay){fitHand();tiltApply();glintSync();let li=-1;if(dr){if(!draftFly(dr))li=land(dr.r)}else if(NEW>=0)li=land(wr);if(sl)slam(sl);if(HIT){hitFx(HIT,li);HIT=null}}save();playFx();if(!fxOn)flushSnd();botTick();syncVbg();music()}
 
 app.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -1961,6 +1975,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='ddclose'){ddShow=false}
  else if(a==='ddshare'){shareDaily();return}
  else if(a==='ddhome'){VIEW='home'}
+ else if(a==='enter'){SPLASH=false;unlock();document.body.classList.add('entering');setTimeout(()=>document.body.classList.remove('entering'),1200)}
  else if(a==='home'){VIEW='home';TALK=null}
  else if(a==='rewards'){VIEW='rewards'}
  else if(a==='rules'){RULESO=true}
