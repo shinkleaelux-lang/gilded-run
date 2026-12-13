@@ -526,6 +526,21 @@ body.athome #app{z-index:auto}
 .htitle h1{margin:4px 0 2px;font-family:Limelight,serif;font-weight:400;font-size:clamp(48px,14vw,84px);line-height:1;background:linear-gradient(#ffffff,#c9d1cd 48%,#7e8a86 52%,#eef1ec);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #000) drop-shadow(0 0 18px rgba(255,220,150,.35));letter-spacing:.03em}
 .htitle p{margin:0;font-size:15px;opacity:.9;text-shadow:2px 2px 0 #000}
 .home{justify-content:flex-start}.home .modes{margin-top:auto}
+.home .modes.wall{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"r r" "c c" "h o" "f f" "d d";gap:6px 8px;padding:0 2px;align-items:center;justify-items:center;position:relative}
+.home .modes.wall .resume{grid-area:r;width:100%}
+.home .modes.wall::before{content:"";position:absolute;inset:-30px -20px;background:radial-gradient(40% 30% at 30% 20%,#ff2f7a22,transparent),radial-gradient(40% 30% at 80% 45%,#5ab8ff1c,transparent),radial-gradient(50% 30% at 40% 70%,#2fe6d01c,transparent),radial-gradient(50% 25% at 60% 95%,#ff4a2e1c,transparent);pointer-events:none;z-index:-1}
+.sign{background:none;border:0;padding:0;margin:0;cursor:pointer;display:block;width:100%;filter:drop-shadow(0 8px 14px #000c);-webkit-tap-highlight-color:transparent}
+.sign svg{display:block;width:100%;height:auto;overflow:visible}
+.sign:active{filter:drop-shadow(0 8px 14px #000c) brightness(1.35)}
+.sign:focus-visible{outline:2px solid #ffe2a6;outline-offset:4px;border-radius:8px}
+.sign.s-casino{grid-area:c;width:94%}
+.sign.s-hand{grid-area:h;width:86%;transform:rotate(-3deg)}
+.sign.s-online{grid-area:o;width:84%;transform:rotate(3deg) translateY(6px)}
+.sign.s-local{grid-area:f;width:92%}
+.sign.s-daily{grid-area:d;width:82%;transform:rotate(-1.5deg)}
+@keyframes nflick{0%,90%,100%{opacity:1}91%{opacity:.3}92%{opacity:1}95%{opacity:.55}96%{opacity:1}}
+.sign.s-online svg{animation:nflick 6s infinite}
+@media (prefers-reduced-motion:reduce){.sign.s-online svg{animation:none}}
 .enter,.enterall{display:none}
 .splash .home .modes,.splash .home .hrow{display:none}
 .splash .enter{display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto 0 max(9vh,40px);position:relative;z-index:3}
@@ -1672,16 +1687,38 @@ function mural(){if(MURAL)return MURAL;const O=[200,34],rods=[];
  <rect x="-500" width="1400" height="540" fill="url(#burst)"/>${rods.join('')}${tw}
  <circle cx="200" cy="34" r="5" fill="#fff"/><circle cx="200" cy="34" r="14" fill="#fff" opacity=".35"/></g>
 </svg>`;return MURAL}
+
+/* home menu: a wall of neon signs, one shape per game (drawn in SVG so they stay sharp) */
+const NEONDEF=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ng" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feGaussianBlur in="SourceGraphic" stdDeviation="12" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="npnl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0e10"/><stop offset="1" stop-color="#0c0405"/></linearGradient>
+<linearGradient id="npnl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a22"/><stop offset="1" stop-color="#05080b"/></linearGradient>
+<linearGradient id="nbrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c77a"/><stop offset=".5" stop-color="#8a6626"/><stop offset="1" stop-color="#d9b25a"/></linearGradient></defs></svg>`;
+const NTUBE=(d,c,w=3.2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" filter="url(#ng)"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${w*.38}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// neon text: glow layer plus hot core; long lines shrink to fit maxW
+function NTXT(x,y,s,c,t,ls=0,sm=0,maxW=0){if(maxW){const w=t.length*(s*(sm?.7:.74)+ls);if(w>maxW)s=s*maxW/w}const ff=sm?'Josefin Sans,sans-serif':'Limelight,serif',fw=sm?700:400,a=`x="${x}" y="${y}" font-size="${s.toFixed(2)}" font-family="${ff}" font-weight="${fw}" letter-spacing="${ls}" text-anchor="middle"`;
+ return `<text ${a} fill="${c}" filter="url(#ng)">${t}</text><text ${a} fill="#fff" fill-opacity=".9">${t}</text>`}
+const NBULB=pts=>pts.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#ffd36b" filter="url(#ng)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" fill="#fff"/>`).join('');
+const NSIGN={
+casino:sub=>{const rays=[];for(let i=0;i<9;i++){const a=Math.PI*(.18+i*.08);rays.push(`M${(180-Math.cos(a)*34).toFixed(1)} ${(86-Math.sin(a)*30).toFixed(1)}L${(180-Math.cos(a)*92).toFixed(1)} ${(86-Math.sin(a)*58).toFixed(1)}`)}
+ const b=[];for(let i=0;i<=16;i++){const t=i/16;b.push([18+t*324,(1-t)*(1-t)*78+2*(1-t)*t*-6+t*t*78+9])}
+ return `<svg viewBox="0 0 360 160" aria-hidden="true"><path d="M18 150L18 78Q180-6 342 78L342 150Z" fill="url(#npnl)" stroke="url(#nbrass)" stroke-width="3"/>${NBULB(b)}${NTUBE(rays.join(''),'#ffb21a',2.4)}${NTUBE('M146 86A34 30 0 0 1 214 86','#ffb21a',2.6)}${NTXT(180,124,40,'#ff2f7a','THE CASINO',2)}${NTXT(180,145,11.5,'#ffc46b',sub,2.2,1,300)}</svg>`},
+hand:sub=>{const card=r=>`<g transform="rotate(${r} 85 96)">${NTUBE('M71 52h28a4 4 0 0 1 4 4v40a4 4 0 0 1-4 4h-28a4 4 0 0 1-4-4v-40a4 4 0 0 1 4-4z','#ffb21a',2.6)}</g>`;
+ return `<svg viewBox="0 0 170 172" aria-hidden="true"><path d="M85 6L150 26L150 104Q150 140 85 164Q20 140 20 104L20 26Z" fill="url(#npnl)" stroke="url(#nbrass)" stroke-width="3"/>${NTUBE('M85 16L140 33L140 102Q140 132 85 153Q30 132 30 102L30 33Z','#ffb21a',2.2)}${card(-18)}${card(0)}${card(18)}${NTXT(85,122,15.5,'#ffb21a','YOUR HAND',.5)}${NTXT(85,137,7.5,'#ffe2a6',sub,1.6,1,92)}</svg>`},
+online:()=>`<svg viewBox="0 0 170 172" aria-hidden="true"><circle cx="85" cy="86" r="78" fill="url(#npnl2)" stroke="url(#nbrass)" stroke-width="3"/>${NTUBE('M85 86L74 116M85 86L96 116M77 106L93 106M85 58L85 86','#5ab8ff',2.6)}${NTUBE('M70 64A20 20 0 0 1 70 40M100 40A20 20 0 0 1 100 64M60 72A34 34 0 0 1 60 32M110 32A34 34 0 0 1 110 72','#5ab8ff',2.2)}<circle cx="85" cy="52" r="4" fill="#ff4a6a" filter="url(#ng)"/>${NTXT(85,140,17,'#5ab8ff','ONLINE',1.5)}</svg>`,
+local:()=>`<svg viewBox="0 0 360 112" aria-hidden="true"><path d="M56 8H330Q352 8 352 30V82Q352 104 330 104H56Q8 104 8 56Q8 8 56 8Z" fill="url(#npnl2)" stroke="url(#nbrass)" stroke-width="3"/>${NTUBE('M20 34H62M14 56H62M20 78H62','#2fe6d0',2.4)}${NTUBE('M44 18H322Q338 18 338 34V78Q338 94 322 94H44','#2fe6d0',2)}${NTXT(196,58,21.5,'#2fe6d0','FRIENDS &amp; COMPUTERS',.3)}${NTXT(196,79,9.5,'#b8fff4','PASS THE PHONE · PLAY THE HOUSE',2,1)}</svg>`,
+daily:(n,sub)=>`<svg viewBox="0 0 330 118" aria-hidden="true"><path d="M14 22H316V110H14Z" fill="#120a08" stroke="url(#nbrass)" stroke-width="3"/><path d="M120 6H210L220 22H110Z" fill="#2a0e10" stroke="url(#nbrass)" stroke-width="2"/>${NTXT(165,19,10,'#ff5a3c','EXTRA!',3,1)}${NTUBE('M26 32H304M26 100H304','#ff4a2e',1.8)}${NTXT(146,76,29,'#ff4a2e','DAILY DEAL',1.5)}<circle cx="282" cy="66" r="20" fill="none" stroke="#ffe0a0" stroke-width="2.2" filter="url(#ng)"/>${NTXT(282,73,n>999?12:17,'#ffd36b','#'+n)}${NTXT(146,93,8,'#ffd2c7',sub,1.4,1,230)}</svg>`};
+function neonWall(d,ddLive,stars){const nh=Object.keys(RW.hand||{}).length,up=s=>esc(s).toUpperCase();
+ const cs=RW.me?`${FLOORS[curFloor()].name} · ${stars} of 36 stars`:'A story for one · climb the Palace',hs=nh?`${nh} of ${ARMK.length} · ${myArms().length} chosen`:'Win weapons',
+  ds=d.done?`You scored ${d.score} · leaderboard`:ddLive?`Resume · round ${LS.round} of ${DDR}`:'Same shuffle for everyone · one try',n=ddNum(d.day);
+ const s=(k,a,label,svg)=>`<button class="sign s-${k}" data-a="${a}" aria-label="${esc(label)}">${svg}</button>`;
+ return NEONDEF+s('casino','tab-tour','The Casino. '+cs,NSIGN.casino(up(cs)))+s('hand','tab-hand','Your Hand. '+hs,NSIGN.hand(up(hs)))+s('online','tab-online','Online. Everyone plays from their own phone',NSIGN.online())
+  +s('local','tab-local','Friends and Computers. Pass one phone around, or play the house',NSIGN.local())+s('daily',d.done?'ddboard':'daily','Daily Deal #'+n+'. '+ds,NSIGN.daily(n,up(ds)))}
 function vHome(){const d=ddRec(),live=LS&&LS.phase!=='over'&&!LS.daily,ddLive=LS&&LS.daily===d.day&&LS.phase!=='over',stars=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  return `<div class="home"><div class="mbg" aria-hidden="true">${mural()}</div><div class="spots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="lights" aria-hidden="true">${cityLights()}</div>
  <header class="htitle"><small>The Empire Palace</small><h1>Empire Run</h1><p>A push-your-luck card game</p></header>
- <nav class="modes" aria-label="Choose how to play">
+ <nav class="modes wall" aria-label="Choose how to play">
  ${live?`<button class="mode resume" data-a="resume"><b>Resume your game</b><small>Round ${LS.round}${LS.tour?' · '+esc(TOUR[LS.tour.v].name):''}</small></button>`:''}
- <button class="mode" data-a="tab-tour"><b>The Casino</b><small>${RW.me?`${esc(FLOORS[curFloor()].name)} · ${stars} of 36 stars`:'A story for one. Climb the Empire Palace.'}</small></button>
- <button class="mode" data-a="tab-hand"><b>Your Hand</b><small>${Object.keys(RW.hand||{}).length?`${Object.keys(RW.hand).length} of ${ARMK.length} weapons · ${myArms().length} chosen`:'Win weapons in the Casino'}</small></button>
- <button class="mode" data-a="tab-local"><b>Friends &amp; Computers</b><small>Pass one phone around, or play the house</small></button>
- <button class="mode" data-a="tab-online"><b>Online</b><small>Everyone plays from their own phone</small></button>
- <button class="mode" data-a="${d.done?'ddboard':'daily'}"><b>Daily Deal #${ddNum(d.day)}</b><small>${d.done?`You scored ${d.score} · leaderboard`:ddLive?`Resume · round ${LS.round} of ${DDR}`:'Same shuffle for everyone, one try'}</small></button></nav>
+ ${neonWall(d,ddLive,stars)}</nav>
  <div class="hrow"><button class="sm" data-a="rewards">${GEM} ${RW.gilt} Gilt · Level ${RW.lvl}${canClaim()?'<i class="dot" aria-label="Stipend ready"></i>':''}</button><button class="sm" data-a="rules">How to play</button><button class="sm ic" data-a="sound" aria-pressed="${SOUND}" aria-label="Sound and music ${SOUND?'on':'off'}">${SPK()}</button></div>
  <div class="enter" aria-hidden="${!SPLASH}"><span class="enterbtn">Tap to enter</span><small>${SOUND?'Best with the sound on':'Sound is off'}</small></div><button class="enterall" data-a="enter" aria-label="Tap to enter"></button></div>`}
 const MODE={setup:'Friends &amp; Computers',tour:'The Casino',online:'Online',rewards:'Rewards',hand:'Your Hand'};
