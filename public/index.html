@@ -1093,12 +1093,16 @@ const SAMPLES=['flip','num','shuffle','roll','bust','stand','bonus','double','ru
 function loadSamples(a){if(SBL)return;SBL=true;if(location.protocol==='file:')return;SG=a.createGain();SG.gain.value=.6;SG.connect(a.destination);
  SAMPLES.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{}))}
 const MUS={home:'music/home.mp3',table:'music/table.mp3'},MV=.3,MEL={};let MCUR=null;
-function music(){const a=AC;if(!a||location.protocol==='file:')return;const tgt=SOUND&&!document.hidden?(document.body.classList.contains('inplay')?'table':'home'):null;if(tgt===MCUR)return;
+function music(){const a=AC;if(!a||location.protocol==='file:')return;const tgt=SOUND&&!document.hidden?(document.body.classList.contains('inplay')?'table':'home'):null;
+ // phones only allow sound on a finished tap: wake a sleeping context and restart a stalled track on every call
+ if(tgt===MCUR){if(tgt){if(a.state!=='running')a.resume().catch(()=>{});const o=MEL[tgt];if(o&&o.el.paused)o.el.play().catch(()=>{})}return}
  const now=a.currentTime;if(MCUR){const o=MEL[MCUR];o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+1);clearTimeout(o.tm);o.tm=setTimeout(()=>o.el.pause(),1100)}
  MCUR=tgt;if(!tgt)return;let o=MEL[tgt];
  if(!o){try{const el=new Audio(MUS[tgt]);el.loop=true;el.preload='auto';const g=a.createGain();g.gain.value=0;a.createMediaElementSource(el).connect(g);g.connect(a.destination);o=MEL[tgt]={el,g,tm:0}}catch(e){MCUR=null;return}}
  clearTimeout(o.tm);if(a.state==='suspended')a.resume().catch(()=>{});o.el.play().catch(()=>{if(MCUR===tgt)MCUR=null});o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(MV,now+1.5)}
-document.addEventListener('visibilitychange',()=>music());document.addEventListener('click',()=>music());
+document.addEventListener('visibilitychange',()=>music());let UNL=false;function unlock(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(AC.state!=='running')AC.resume().catch(()=>{});
+ if(!UNL){UNL=true;try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}}
+['click','touchend','keydown'].forEach(e=>document.addEventListener(e,()=>{unlock();music()}));
 function sfx(n,v,dt=0){const a=ac();if(!a)return;loadSamples(a);
  if(SB[n]){try{const s=a.createBufferSource();s.buffer=SB[n];if(n==='thud'&&v){const g=a.createGain();g.gain.value=Math.min(1.2,v);s.connect(g);g.connect(SG)}else s.connect(SG);s.start(a.currentTime+.02+dt)}catch(e){}return}
  if(!SFX[n])return;try{SFX[n](a.currentTime+.02+dt,v)}catch(e){}}
