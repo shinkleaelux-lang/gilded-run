@@ -853,6 +853,8 @@ function gain(i,c,src=''){const p=S.players[i];S.last=c.id;S.lsrc=src?'win':'dec
  if(BR().cap&&p.st==='in'&&score(p)>BR().cap){snd('bust');p.st='bust';S.hit={k:'bust',p:i};log(`${N(i)} goes over ${BR().cap} and busts at the Velvet Rope.`)}}
 function takeWin(i,k){const p=S.players[i],c=S.win[k];if(!c||p.win||p.st!=='in')return;S.win.splice(k,1);p.win=true;p.wt++;gain(i,c,' from the Window');refillWin();run()}
 const actTargets=i=>actives().filter(j=>j!==i);
+// Encore pauses the draws until its animation has played (games on this device only)
+let HOLD=null;
 function playAct(i,to){const p=S.players[i],c=p.act;if(!c||p.st!=='in')return;const t=actTargets(i);if(!t.length)return;p.act=null;p.plays++;
  if(to!=null&&t.includes(to)){apply(c,i,to);return run(false)}
  if(t.length===1){apply(c,i,t[0]);return run(false)}S.pend={c,from:i,t,play:true}}
@@ -860,8 +862,8 @@ function apply(c,from,t){if(c.k==='arm')return applyArm(c,from,t);if(t!==from&&c
  if(c.v==='charm'){p.charm=c;log(`${f} hands a Charm to ${pn}.`);fx({t:'charm',msg:`${f} hands a Charm to ${pn}.`});return}
  if(c.id<1000)S.disc.push(c);
  if(c.v==='curtain'){p.st='stood';log(`${f} plays Curtain Call. ${pn} banks ${score(p)}.`);fx({t:'curtain',name:pn,pts:score(p)})}
- else{S.tasks.unshift({p:t},{p:t});log(`${f} plays Encore. ${pn} must draw two.`);fx({t:'encore',name:pn})}}
-function run(adv=true){while(S.tasks.length&&!S.pend&&!over()){const t=S.tasks.shift();if(S.players[t.p].st==='in')doDraw(t.p)}
+ else{S.tasks.unshift({p:t},{p:t});log(`${f} plays Encore. ${pn} must draw two.`);fx({t:'encore',name:pn});if(VIEW==='local'&&!S.tut)HOLD=S}}
+function run(adv=true){if(HOLD&&HOLD===S)return;while(S.tasks.length&&!S.pend&&!over()){const t=S.tasks.shift();if(S.players[t.p].st==='in')doDraw(t.p)}
  if(S.pend)return;S.tasks=[];if(over())return endRound();
  if(!adv&&S.players[S.cur].st==='in')return;
  let n=S.cur;do{n=(n+1)%S.players.length}while(S.players[n].st!=='in');S.cur=n}
@@ -1233,7 +1235,7 @@ function fxHtml(o){
  if(o.t==='charm')return `<div class="fx fx-dim"><div class="col"><div class="stg sq">${fxCharm()}</div><div><h3>Charm</h3><p>${fmt(o.msg)}</p></div></div></div>`;
  return `<div class="fx fx-dim"><div class="col"><div class="stg enc">${DEALER}<div class="rail"><span>${fmt(o.name)}</span></div><div class="card fly" style="--x:30%;--r:-8deg;animation-delay:.55s">${face(null)}</div><div class="card fly" style="--x:52%;--r:8deg;animation-delay:1.05s">${face(null)}</div></div><div><h3>Encore</h3><p>The dealer deals ${fmt(o.name)} two cards.</p></div></div></div>`}
 function playFx(){if(fxOn||!FXQ.length)return;if(Date.now()<SLAMT){clearTimeout(SLAMW);SLAMW=setTimeout(playFx,SLAMT-Date.now());return}fxOn=true;const o=FXQ.shift(),w=document.createElement('div');w.innerHTML=fxHtml(o);const el=w.firstElementChild;document.body.appendChild(el);sfx(o.t,o.w);
- let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300,run:2600,pick:2200,arm:2300}[o.t]||2000)}
+ let t;const done=()=>{clearTimeout(t);el.remove();fxOn=false;if(HOLD&&o.t==='encore'){const h=HOLD;HOLD=null;if(S===h){run(false);render();return}}playFx();if(!fxOn)flushSnd();botTick()};el.addEventListener('click',done);t=setTimeout(done,RM()?1600:{curtain:2450,charm:2700,encore:2300,run:2600,pick:2200,arm:2300}[o.t]||2000)}
 
 /* online play: one shared document per game */
 // title screen: shown once per visit so the first tap can start the music (browsers block sound until then)
@@ -2208,7 +2210,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   PICK=null}
  else if(a==='menu')S.menu=true;
  else if(a==='armopen'){ARMOPEN=!ARMOPEN}
- else if(a==='arm'){ARMOPEN=false;const k=i;if(DEALT()){deal({k:'arm',i:k});render();return}
+ else if(a==='arm'){ARMOPEN=false;const k=i;if(HOLD&&HOLD===S)return;if(DEALT()){deal({k:'arm',i:k});render();return}
   if(S.phase!=='play'||S.pend||!mine(S.cur)||S.players[S.cur].bot)return;LASTFX=[];LASTSND=[];const pre=S.players.map(p=>p.st);useArm(S.cur,k);if(VIEW==='net'){S.drv=ME;push()}else botEmo(pre)}
  else if(a==='resetq'){RESETQ=true}
  else if(a==='resetx'){RESETQ=false}
@@ -2220,7 +2222,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='handpk'){const h=RW.hand[HANDSEL],k=i>>1,x=i&1;if(!h||k>=h.l)return;const pk=[...(h.pk||[])];while(pk.length<h.l)pk.push(0);pk[k]=x;h.pk=pk;saveRW()}
  else if(a==='handload'){const w=HANDSEL;if(!RW.hand[w])return;let L2=(RW.load||[]).filter(x=>RW.hand[x]);if(L2.includes(w))L2=L2.filter(x=>x!==w);else{L2.push(w);if(L2.length>3)L2=L2.slice(-3)}RW.load=L2;saveRW()}
  else if(a==='close')S.menu=false;
- else if(['draw','stand','pick','next','wtake','play','dpick'].includes(a)){LASTFX=[];LASTSND=[];const pre=S.players.map(p=>p.st);
+ else if(['draw','stand','pick','next','wtake','play','dpick'].includes(a)){if(HOLD&&HOLD===S)return;LASTFX=[];LASTSND=[];const pre=S.players.map(p=>p.st);
   if(DEALT()){if(a==='play'){const hc=document.querySelector('.actbox .card');HELD=hc?{r:hc.getBoundingClientRect(),t:Date.now()}:null}deal({k:a,i:Number.isInteger(i)?i:undefined});return}
   if(a==='dpick'){if(S.phase!=='draft')return;const w=S.draft.order[S.draft.k];if(!mine(w)||S.players[w].bot)return;draftPick(i)}
   else if(a==='wtake'){if(S.phase!=='play'||S.pend||!mine(S.cur)||S.players[S.cur].bot)return;takeWin(S.cur,i)}
@@ -2243,7 +2245,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  render()});
 function start(d){applyFelt();const o=(d&&d.v===2?d:migrate(d&&d.players?d:null))||load()||{v:2,L:null,S:null,VIEW:'setup'};
  L=o.L||freshL();L.icons=L.names.map((n,i)=>(L.icons||[])[i]||defIcon(i));L.bots=(L.bots||[]).map(b=>b===true?'normal':b||false);LS=upgrade(o.S||null);if(LS){LS.menu=false;LS.players.forEach(p=>{if(p.bot===true)p.bot='normal'})}
- VIEW=o.VIEW==='local'&&LS?'local':'home';S=VIEW==='local'?LS:null;render();BOOT=false;cloudIn()}
+ VIEW=o.VIEW==='local'&&LS?'local':'home';S=VIEW==='local'?LS:null;if(S&&S.phase==='play'&&S.tasks&&S.tasks.length&&!S.pend)run(false);render();BOOT=false;cloudIn()}
 window.claude?.hot?.snapshot?.(()=>snap());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
