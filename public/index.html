@@ -1013,7 +1013,7 @@ const ART={
  <circle cx="38" cy="25" r="9.5" fill="${t.metal}" ${AW}/><circle cx="38" cy="25" r="4" fill="${t.shade}" ${AW} stroke-width="1.4"/><path d="M31 21Q34 17 38 16.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
  <path d="M20 11.4H50" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>${t.l===3?`<circle cx="38" cy="25" r="1.8" fill="#d81f3a"/>`:''}</g>`};
 // painted weapon art (four levels each) replaces the drawn art where it exists
-const ARMIMG={revolver:1};
+const ARMIMG={revolver:1,letter:1};
 function armFace(w,l){l=l|0;const t={...AL[l],l},nm=ARMS[w].n;
  const stars=[0,1,2,3].map(i=>`<path transform="translate(${38.5+i*7.7} 127) scale(.62)" d="M0-5L1.5-1.6 5.2-1.5 2.3.8 3.3 4.4 0 2.3-3.3 4.4-2.3.8-5.2-1.5-1.5-1.6Z" fill="${i<=l?(l===3?'#f7d35a':t.rib):'#fff8e6'}" stroke="${AINK}" stroke-width="1.3" stroke-linejoin="round"/>`).join('');
  return `<svg viewBox="0 0 100 140" role="img" aria-label="${nm}, ${t.name}"><g clip-path="url(#acard)"><rect width="100" height="140" fill="${t.paper}"/>${aburst(t.ray,l===3?.75:.6,l===3?20:16)}
