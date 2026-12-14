@@ -1,5 +1,5 @@
 // Empire Run service worker: works offline for pass-and-play, shows turn notifications.
-const CACHE = 'gilded-run-v43';
+const CACHE = 'gilded-run-v44';
 const CORE = ['/', '/hosted.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
