@@ -1770,6 +1770,8 @@ function vTalk(){if(!TALK)return '';const c=CH[TALK.id],last=TALK.i>=TALK.lines.
  <blockquote>“${say(text)}”</blockquote>
  ${enc&&TALK.reply!=null?`<p class="note">${enc.who.length>1?'At the table: '+enc.who.map(x=>esc(CH[x].name)).join(' and ')+'. ':''}${esc(FLOORS[TALK.v].rule)} First to ${TOURT}.</p>${enc.boss?`<p class="bossnote"><span>Boss challenge</span><b>${esc(enc.boss.name)}</b>${esc(enc.boss.rule)}</p>`:''}`:''}
  ${enc&&TALK.reply!=null?lessonPanel(TALK.v,TALK.m):''}<div class="opts">${btns}</div></div></div>`}
+/* recorded voice lines: Ambrose's welcome at the door, one file a line */
+let VEL=null;function sayLine(){if(VEL){VEL.pause();VEL=null}if(!SOUND||!TALK||TALK.scene!=='door'||TALK.reply!=null||location.protocol==='file:')return;try{VEL=new Audio('voice/ambrose-door'+(TALK.i+1)+'.mp3');VEL.volume=.95;VEL.play().catch(()=>{})}catch(e){}}
 const doorScene=()=>({scene:'door',id:'ambrose',i:0,lines:['Evening. Invitation? …Ah. The Proprietor’s own seal. I haven’t seen one of these in years.','Welcome to the Empire Palace. Four floors of cards, and every table has a story.','Start in the Cellar, behind the bookcase. Beat the host of each floor and the elevator will take you higher.','Reach the Penthouse and you’ll meet the one who sent for you. Good luck, {you}.'],end:'Head down to the Cellar'});
 function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  const me=RW.me;
@@ -2483,13 +2485,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
  else if(a==='tournext'){const t=S.tour,nm=t.m<2?[t.v,t.m+1]:[t.v+1,0];VIEW='tour';FSEL=nm[0];talkTo(...nm)}
  else if(a==='floor'){FSEL=+b.dataset.f}
  else if(a==='talk'){talkTo(+b.dataset.v,+b.dataset.m)}
- else if(a==='talknext'){if(!TALK)return;if(TALK.i<TALK.lines.length-1)TALK.i++;else if(TALK.scene)TALK=null}
+ else if(a==='talknext'){if(!TALK)return;if(TALK.i<TALK.lines.length-1)TALK.i++;else if(TALK.scene)TALK=null;sayLine()}
  else if(a==='reply'){if(TALK&&!TALK.scene)TALK.reply=i}
  else if(a==='sit-in'){if(TALK&&!TALK.scene)startTour(TALK.v,TALK.m)}
  else if(a==='talkx'){TALK=null}
  else if(a==='mkchar'){CREATE={name:RW.me.name,nick:RW.me.nick||''}}
  else if(a==='mksave'){if(!CREATE)return;const nm=CREATE.name.trim().slice(0,16);if(!nm){toast('Give your gambler a name first.');document.getElementById('mkname')?.focus();return}
-  const first=!RW.me;RW.me={name:nm,nick:CREATE.nick.trim().slice(0,14)};saveRW();CREATE=null;if(first){TALK=doorScene();FSEL=0}else toast('Saved.')}
+  const first=!RW.me;RW.me={name:nm,nick:CREATE.nick.trim().slice(0,14)};saveRW();CREATE=null;if(first){TALK=doorScene();FSEL=0;sayLine()}else toast('Saved.')}
  else if(a==='mkx'){CREATE=null}
  else if((a==='create'||a==='sit')&&window.claudeHosted&&!window.claudeHosted.name()){toast('Add your name first, so other players know who you are.');document.getElementById('nick')?.focus();return}
  else if(a==='create'){createGame();return}
