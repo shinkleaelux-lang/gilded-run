@@ -565,6 +565,10 @@ body.athome #app{z-index:auto}
 .sign svg{display:block;width:100%;height:auto;overflow:visible}
 .sign:active{filter:drop-shadow(0 8px 14px #000c) brightness(1.35)}
 .sign:focus-visible{outline:2px solid #ffe2a6;outline-offset:4px;border-radius:8px}
+.sign.off{cursor:default;position:relative;filter:drop-shadow(0 8px 14px #000c) grayscale(.9) brightness(.38) contrast(1.1)}
+.sign.off:active{filter:drop-shadow(0 8px 14px #000c) grayscale(.9) brightness(.38) contrast(1.1)}
+.sign.off .nl{animation:none!important}
+.sign.off::after{content:'CLOSED';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font:700 13px/1 'Josefin Sans',sans-serif;letter-spacing:3px;color:#2a1a0c;background:#d8c49a;border:2px solid #6a5130;border-radius:3px;padding:6px 10px 4px;box-shadow:0 3px 8px #000a;filter:brightness(2.4) grayscale(0)}
 .sign.s-casino{grid-area:c;width:94%}
 .sign.s-hand{grid-area:h;width:86%}
 .sign.s-online{grid-area:o;width:84%}
@@ -1951,10 +1955,11 @@ daily:(n,sub)=>`<svg viewBox="0 0 330 118" aria-hidden="true"><path d="M14 22H31
 function nglow(svg){const i=svg.indexOf('<g filter="url(#ng)">'),j=svg.lastIndexOf('</g></svg>');if(i<0||j<0)return svg;let body=svg.slice(i+21,j);const cores=[];
  body=body.replace(/<path [^>]*stroke="#fff"[^>]*\/>|<text [^>]*fill="#fff"[^>]*>[^<]*<\/text>|<circle [^>]*fill="#fff"\/>/g,m=>{cores.push(m);return ''});
  return svg.slice(0,i)+'<g class="nl"><g filter="url(#ng)">'+body+'</g>'+cores.join('')+'</g></svg>'}
+const OPEN=()=>!!(RW.legend&&ARMK.every(w=>RW.hand&&RW.hand[w]));const SHUT=new Set(['tab-local','tab-online','tab-duel','daily','ddboard']);
 function neonWall(d,ddLive,stars){const nh=Object.keys(RW.hand||{}).length,up=s=>esc(s).toUpperCase();
  const cs=RW.me?`${FLOORS[curFloor()].name} · ${stars} of 36 stars`:'A story for one · climb the Palace',hs=nh?`${nh} of ${ARMK.length} · ${myArms().length} chosen`:'Win weapons',
   ds=d.done?`You scored ${d.score} · leaderboard`:ddLive?`Resume · round ${LS.round} of ${DDR}`:'Same shuffle for everyone · one try',n=ddNum(d.day);
- const s=(k,a,label,svg)=>`<button class="sign s-${k}" data-a="${a}" aria-label="${esc(label)}">${nglow(svg)}</button>`;
+ const op=OPEN(),s=(k,a,label,svg)=>!op&&SHUT.has(a)?`<button class="sign s-${k} off" data-a="shut" aria-disabled="true" aria-label="${esc(label)} Closed until you finish the Casino.">${svg.replace(/ filter="url\(#ng\)"/g,'')}</button>`:`<button class="sign s-${k}" data-a="${a}" aria-label="${esc(label)}">${nglow(svg)}</button>`;
  return NEONDEF+s('casino','tab-tour','The Casino. '+cs,NSIGN.casino(up(cs)))+s('hand','tab-hand','Your Hand. '+hs,NSIGN.hand(up(hs)))+s('online','tab-online','Online. Everyone plays from their own phone',NSIGN.online())
   +s('local','tab-local','Friends and Computers. Pass one phone around, or play the house',NSIGN.local())+s('duel','tab-duel','Duel. One rival, two Bankrolls',NSIGN.duel())+s('daily',d.done?'ddboard':'daily','Daily Deal #'+n+'. '+ds,NSIGN.daily(n,up(ds)))}
 function vHome(){const d=ddRec(),live=LS&&LS.phase!=='over'&&!LS.daily,ddLive=LS&&LS.daily===d.day&&LS.phase!=='over',stars=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
@@ -2445,7 +2450,7 @@ const _vp=vPlay;vPlay=function(){const h=_vp();if(!SHELL())return h;const T=docu
 
 app.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='INPUT'&&i!=null){L.names[+i]=e.target.value;save()}});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;if(S&&S.tut&&VIEW==='local'&&!tutGate(a,b))return;if(!NOTAP.has(a))sfx('tap');
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;if(a==='shut'||(SHUT.has(a)&&!OPEN()&&VIEW==='home')){toast(`Closed for now. Become Legend of the Palace and win all ${ARMK.length} weapons in the Casino to open it.`);return}if(S&&S.tut&&VIEW==='local'&&!tutGate(a,b))return;if(!NOTAP.has(a))sfx('tap');
  if(CREATE){const n=document.getElementById('mkname'),k=document.getElementById('mknick');if(n)CREATE.name=n.value;if(k)CREATE.nick=k.value}
  const g=ON?.data,seats=g?seatsOf(g):[];
  if(a==='bot'){const nx=CYC[(CYC.indexOf(L.bots[i]||false)+1)%CYC.length];L.bots[i]=nx;const n=L.names[i].trim();if(nx&&/^(Player \d+)?$/.test(n))L.names[i]='Computer '+(i+1);else if(!nx&&/^Computer \d+$/.test(n))L.names[i]='Player '+(i+1)}
