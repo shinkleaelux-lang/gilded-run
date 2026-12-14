@@ -679,6 +679,22 @@ body:has(>.vbg)::before,body:has(>.vbg)::after{display:none}
  .tbl .row.hp{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"por nm pill pts" "por mini mini mini";column-gap:12px}
  .tbl .rpor{grid-area:por;align-self:start}.tbl .rpor .pfr{--ps:88px!important}}
 @media (prefers-reduced-motion:reduce){.vbg *{animation:none!important}}
+.lesson{display:grid;gap:3px;margin:10px 0;padding:10px 12px;border:1px solid #3fae86;border-radius:4px;background:linear-gradient(180deg,rgba(63,174,134,.16),rgba(63,174,134,.04));font-size:14px;text-align:left}
+.lesson>span{justify-self:start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0c1a14;background:#7fdcb5;border-radius:2px;padding:2px 6px}
+.lesson b{color:var(--gold2,#f3dca0);font-size:15px}
+.lesson i{font-style:normal;color:#9ff5cf;font-size:13.5px}
+.ltip{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;text-align:left}
+.ltip blockquote{margin:0;font-style:italic}
+.ltip small{display:block;margin-top:4px;opacity:.8;font-style:normal}
+.lstar{color:#9ff5cf}
+.coach{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,420px);z-index:400;display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #7fdcb5;border-radius:6px;background:rgba(10,18,14,.96);box-shadow:0 0 0 1px rgba(127,220,181,.3),0 8px 24px rgba(0,0,0,.6);font-size:14.5px;line-height:1.35;cursor:pointer;animation:cin .3s ease-out}
+.coach b{color:#9ff5cf}.coach small{display:block;margin-top:3px;font-size:11.5px;opacity:.6}
+.coach::after{content:'';position:absolute;left:var(--ax,50%);bottom:-8px;width:14px;height:14px;background:rgba(10,18,14,.96);border-right:1px solid #7fdcb5;border-bottom:1px solid #7fdcb5;transform:rotate(45deg)}
+.coach .who{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7fdcb5;display:block;margin-bottom:2px}
+@keyframes cin{from{opacity:0;transform:translate(-50%,8px)}}
+.teach{box-shadow:0 0 0 2px #7fdcb5,0 0 18px rgba(127,220,181,.8)!important;border-radius:6px;animation:tpulse 1.4s ease-in-out infinite}
+  .fan .fc.teachf{filter:drop-shadow(0 0 4px #9ff5cf) drop-shadow(0 0 12px #7fdcb5)!important;animation:none}
+@keyframes tpulse{50%{box-shadow:0 0 0 3px #9ff5cf,0 0 28px rgba(127,220,181,1)}}
 .bossnote{display:grid;gap:2px;margin:10px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:4px;background:linear-gradient(180deg,rgba(214,177,90,.14),rgba(214,177,90,.04));font-size:14px}
 .bossnote span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
 .bossnote b{font-family:Limelight,serif;font-weight:400;font-size:18px;color:var(--iv)}
@@ -820,6 +836,13 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;-webkit-
 .actbox .btn{min-height:30px;padding:2px 10px;font-size:14px}
 .ticker{margin-top:2px;font-size:12px}
 .ticker summary{min-height:0;padding:2px 0}
+
+/* weapon reloads */
+.fc.used,.fc.used.peek,.fan .fc.used,.sh2 .fan .fc.used.peek,.sh2 .fan .fc.used:hover{filter:none}
+.fan .fc.used .card{filter:grayscale(1) brightness(.4)}
+.sh2 .fan .fc.used.peek .card,.sh2 .fan .fc.used:hover .card{filter:grayscale(1) brightness(.75)}
+.fc .back{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-14deg);width:118%;text-align:center;white-space:normal;font:700 clamp(8px,2.4cqw,12px)/1.15 'Josefin Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1a0f05;background:linear-gradient(#f6e3a8,#d6ac52);border:1px solid #7a5520;box-shadow:0 2px 6px rgba(0,0,0,.6);padding:2px 3px;font-style:normal;pointer-events:none;z-index:2}
+.play .turn .wleft{margin-left:auto;flex:none;white-space:nowrap;font:600 12px/1 'Josefin Sans',sans-serif;letter-spacing:.04em;color:#f3dca0;padding:4px 8px;border:1px solid var(--line);border-radius:999px}.play .turn .wleft b{color:var(--gold);letter-spacing:.1em;font-weight:400}.play .turn .wleft.none{opacity:.5}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08f"/><stop offset=".5" stop-color="#c9a03c"/><stop offset="1" stop-color="#8d6a1c"/></linearGradient>
@@ -858,25 +881,25 @@ const JEW=['#1d6b5c','#a3263a','#1f4f8a','#6d3a8c','#a8621a'];
 const IV='#f4ead4',INK='#17130e',JADE='#0f4a40';
 const ST={in:'Playing',stood:'Banked',bust:'Bust',run:'Empire Run'};
 /*E{*/const ACT={encore:['Encore','Choose a player still in the round to draw two cards right now.','Make another player draw two.'],curtain:['Curtain Call','Choose a player still in the round to stand now and bank their cards.','Make another player stand.'],charm:['Charm','Cancels the first duplicate you draw this round.','Cancels your first duplicate.']};
-/* Your Hand: weapons. Bring up to 3; each works once a game, one a round. tg: 1 aims at an opponent still in the round. */
+/* Your Hand: weapons. Bring up to 3; each works once a round, two a round, and reloads next round (the Derringer after DRL rounds). tg: 1 aims at an opponent still in the round. */
 const ARMS={
- letter:{n:'Letter Opener',who:'dizzy',tg:0,base:'Draw a card safely: a duplicate is set aside.',pk:[
+ letter:{n:'Letter Opener',who:'dizzy',tg:0,base:'+2 points. Draw two cards safely: a duplicate is set aside and pays +2.',pk:[
   [{t:'+1 point.',e:{pts:1}},{t:'If the card is set aside, +3 instead.',e:{consol:3}}],
   [{t:'+4 points.',e:{pts:4}},{t:'Gain 1 Heat.',e:{heatMe:1}}],
   [{t:'+2 points.',e:{pts:2}},{t:'If the card is set aside, +5 more.',e:{consol:5}}]]},
- switch:{n:'Switchblade',who:'lou',tg:1,base:'Cut an opponent’s highest number. They lose 1 Heat.',pk:[
+ switch:{n:'Switchblade',who:'lou',tg:1,base:'+3 points. Cut an opponent’s highest number. They lose 1 Heat.',pk:[
   [{t:'+3 points.',e:{pts:3}},{t:'They also lose their Window.',e:{win:1}}],
   [{t:'+3 points.',e:{pts:3}},{t:'A Derringer can’t stop it.',e:{ub:1}}],
   [{t:'Cut their two highest numbers.',e:{extra:1}},{t:'The cut card joins your hand, if it’s safe.',e:{steal:1}}]]},
- revolver:{n:'Revolver',who:'rex',tg:1,base:'An opponent draws a card now and loses their Window this round.',pk:[
+ revolver:{n:'Revolver',who:'rex',tg:1,base:'+3 points. An opponent draws a card now and loses their Window this round.',pk:[
   [{t:'+2 points.',e:{pts:2}},{t:'They lose 1 Heat too.',e:{heatT:1}}],
   [{t:'+3 points.',e:{pts:3}},{t:'They draw two.',e:{extra:1}}],
   [{t:'+2 points.',e:{pts:2}},{t:'Can hit a player who has already banked.',e:{banked:1}}]]},
- knuckles:{n:'Brass Knuckles',who:'benny',tg:1,base:'Shake down an opponent: take 5 of their points this round.',pk:[
+ knuckles:{n:'Brass Knuckles',who:'benny',tg:1,base:'Shake down an opponent: take a quarter of their points this round (at least 5).',pk:[
   [{t:'Take 2 more.',e:{take:2}},{t:'They lose 1 Heat too.',e:{heatT:1}}],
   [{t:'Take 2 more.',e:{take:2}},{t:'A Derringer can’t stop it.',e:{ub:1}}],
   [{t:'Take 3 more.',e:{take:3}},{t:'Take their action card too.',e:{steal:1}}]]},
- derringer:{n:'Derringer',who:'vera',tg:0,react:1,base:'Hidden: blocks the first card or weapon aimed at you.',pk:[
+ derringer:{n:'Derringer',who:'vera',tg:0,react:1,base:'Hidden: blocks the first card or weapon aimed at you. Reloads 4 rounds after it fires.',pk:[
   [{t:'+3 points when it fires.',e:{pts:3}},{t:'Blocks the first two attacks.',e:{extra:1}}],
   [{t:'Turns the attack back on the attacker.',e:{reflect:1}},{t:'+4 points when it fires.',e:{pts:4}}],
   [{t:'+3 points when it fires.',e:{pts:3}},{t:'Gain a Charm when it fires.',e:{charm:1}}]]},
@@ -884,11 +907,11 @@ const ARMS={
   [{t:'+3 points.',e:{pts:3}},{t:'Gain 1 Heat.',e:{heatMe:1}}],
   [{t:'+1 point.',e:{pts:1}},{t:'Also blocks the next attack on you this round.',e:{parry:1}}],
   [{t:'+1 point.',e:{pts:1}},{t:'The Charm saves you twice.',e:{extra:1}}]]},
- ring:{n:'Poison Ring',who:'ivy',tg:1,base:'An opponent loses all their Heat, and 3 points this round.',pk:[
+ ring:{n:'Poison Ring',who:'ivy',tg:1,base:'An opponent loses all their Heat, and 3 points this round plus 2 for each Heat lost.',pk:[
   [{t:'They lose 4 more points.',e:{take:4}},{t:'They also lose their Window.',e:{win:1}}],
   [{t:'They lose 4 more points.',e:{take:4}},{t:'You gain 1 Heat.',e:{heatMe:1}}],
   [{t:'They lose 2 more points.',e:{take:2}},{t:'A Derringer can’t stop it.',e:{ub:1}}]]},
- tommy:{n:'Tommy Gun',who:'proprietor',tg:2,base:'Every opponent still in draws a card and loses their Window.',pk:[
+ tommy:{n:'Tommy Gun',who:'proprietor',tg:2,base:'+4 points. Every opponent still in draws a card and loses their Window.',pk:[
   [{t:'+2 points.',e:{pts:2}},{t:'+3 for each player it busts.',e:{bustpay:3}}],
   [{t:'+3 points.',e:{pts:3}},{t:'They each lose 1 Heat.',e:{heatT:1}}],
   [{t:'+2 points.',e:{pts:2}},{t:'A Derringer can’t stop it.',e:{ub:1}}]]}};
@@ -937,7 +960,11 @@ const over=()=>S.players.some(p=>p.st==='run')||!actives().length;/*}E*/
 function newLocal(){const seats=L.names.map((n,i)=>({name:n.trim(),bot:L.bots[i]||false,icon:L.icons[i]||defIcon(i),pt:null})).filter(x=>x.name);if(seats.length<2)return;
  // one person against computers: they bring their weapons, and the computers bring as many
  if(seats.filter(x=>!x.bot).length===1){const mine=myArms();seats.forEach(x=>x.arms=x.bot?cpuArms(mine.length,x.bot):mine)}LS=S=makeGame(seats,{target:L.len==='quick'?QUICK:TARGET});startRound();VIEW='local'}
-/*E{*/function startRound(){S.players.forEach(p=>{if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in';p.adj=0;p.armR=false;p.parry=0;p.charm2=false;if(!p.arms)p.arms=[]});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
+/*E{*/const ARMN=2,DRL=4;
+// rounds until a used weapon is back (0 = ready)
+const armBack=a=>!a.u?0:a.w==='derringer'?Math.max(1,(a.ur!=null?a.ur:S.round)+DRL-S.round):1;
+function reload(p){(p.arms||[]).forEach(a=>{if(!a.u)return;if(a.ur==null)a.ur=S.round-1;if(S.round-a.ur>=(a.w==='derringer'?DRL:1)){a.u=false;a.ur=null;a.n=0}})}
+function startRound(){S.players.forEach(p=>{reload(p);p.armN=0;p.vend=null;if(p.nh!=null){p.heat=p.nh;p.nh=null}p.cards=[];p.mods=[];p.charm=null;p.act=null;p.win=false;p.wt=0;p.plays=0;p.st='in';p.adj=0;p.armR=false;p.parry=0;p.charm2=false;if(!p.arms)p.arms=[]});S.cur=S.dealer;S.tasks=[];S.pend=null;S.log=[];refillWin();
  if(S.daily){S.phase='play';S.draft=null;log(`Daily Deal, round ${S.round} of ${DDR}.`);snd('shuffle');return}
  const o=draftOrder();S.draft={offer:offer(S.players.length),order:o,k:0};S.phase='draft';log(`Round ${S.round} draft. ${N(o[0])} picks first.`);snd('shuffle');autoDraft()}
 function autoDraft(){while(S.phase==='draft'&&S.players[S.draft.order[S.draft.k]].bot)draftPick(botDraft(S.draft.order[S.draft.k]),1)}
@@ -980,32 +1007,35 @@ function nextRound(){S.players.forEach(p=>{S.disc.push(...p.cards,...p.mods);if(
 function stand(i){snd('stand');S.players[i].st='stood';S.hit={k:'stand',p:i};log(`${N(i)} stands on ${score(S.players[i])}.`);run()}
 function armTargets(i,w,e){e=e||{};const o=actTargets(i);if(w==='switch')return o.filter(j=>S.players[j].cards.some(c=>c.k==='num'));if(w==='revolver'&&e.banked)return S.players.map((q,j)=>j).filter(j=>j!==i&&(S.players[j].st==='in'||S.players[j].st==='stood'));return o}
 function canArm(i,k){const p=S.players[i],a=p&&p.arms&&p.arms[k];if(!a||a.u||ARMS[a.w].react||S.phase!=='play'||S.pend||S.cur!==i||p.st!=='in'||p.armR)return false;return ARMS[a.w].tg?armTargets(i,a.w,armEff(a.w,a.l,a.pk)).length>0:true}
-function useArm(i,k,to){if(!canArm(i,k))return false;const p=S.players[i],a=p.arms[k];a.u=true;p.armR=true;p.plays++;const c={k:'arm',v:a.w,l:a.l,pk:a.pk||[],id:2000+i*10+k};
+function useArm(i,k,to){if(!canArm(i,k))return false;const p=S.players[i],a=p.arms[k];a.u=true;a.ur=S.round;p.armN=(p.armN||0)+1;p.armR=p.armN>=ARMN;p.plays++;const c={k:'arm',v:a.w,l:a.l,pk:a.pk||[],id:2000+i*10+k};
  if(ARMS[a.w].tg===1){const t=armTargets(i,a.w,armEff(a.w,a.l,a.pk));if(to!=null&&t.includes(to))applyArm(c,i,to);else if(t.length===1)applyArm(c,i,t[0]);else{S.pend={c,from:i,t,play:true};return true}}
  else applyArm(c,i,i);run(false);return true}
 const charmOf=()=>({k:'act',v:'charm',id:1999});
+function vendetta(t,from){const q=S.players[t];if(!q||!q.arms)return;const u=q.arms.filter(a=>a.u&&!ARMS[a.w].react).sort((a,b)=>(a.ur!=null?a.ur:-1)-(b.ur!=null?b.ur:-1))[0];if(!u)return;
+ u.u=false;u.ur=null;u.n=0;q.vend=from;log(`Vendetta: ${N(t)}’s ${ARMS[u.w].n} reloads.`);fx({t:'arm',w:u.w,l:u.l|0,by:N(t),txt:`Vendetta! ${N(t)}’s ${ARMS[u.w].n} reloads.`})}
 // a hidden Derringer (or a Cane Sword's parry) blocks a card or weapon aimed at its owner
 function guardArm(c,from,t){const q=S.players[t];if(c.ub)return false;
  if(q.parry){q.parry=0;log(`${N(t)} parries ${N(from)} with the Cane Sword.`);snd('stand');fx({t:'arm',w:'cane',l:0,by:N(t),txt:`${N(t)} parries ${N(from)}.`});return true}
- const d=q.arms&&q.arms.find(a=>a.w==='derringer'&&!a.u);if(!d)return false;const e=armEff('derringer',d.l,d.pk);d.n=(d.n||0)+1;if(d.n>=1+(e.extra||0))d.u=true;
+ const d=q.arms&&q.arms.find(a=>a.w==='derringer'&&!a.u);if(!d)return false;const e=armEff('derringer',d.l,d.pk);d.n=(d.n||0)+1;if(d.n>=1+(e.extra||0)){d.u=true;d.ur=S.round}
  log(`${N(t)}’s Derringer blocks ${N(from)}.`);snd('stand');q.adj+=e.pts||0;if(e.charm&&!q.charm)q.charm=charmOf();
  const back=e.reflect&&S.players[from].st==='in';fx({t:'arm',w:'derringer',l:d.l,by:N(t),txt:back?`${N(t)} blocks ${N(from)} and turns it back on them.`:`${N(t)} blocks ${N(from)}.`});
  if(back){if(c.v==='tommy')doDraw(from);else apply({...c,rf:1},t,from)}return true}
 function applyArm(c,from,t){const P=S.players,me=P[from],q=P[t],l=c.l|0,w=c.v,e=armEff(w,l,c.pk);if(e.ub)c={...c,ub:1};
  if(t!==from&&!c.rf&&guardArm(c,from,t))return;
+ if(t!==from)vendetta(t,from);
  S.slam={c:{k:'arm',v:w,l,id:c.id},from,to:t,play:true};const f=N(from),pn=N(t);let txt='';me.adj+=e.pts||0;
  if(e.heatMe)me.heat=Math.min(HEATMAX,(me.heat||0)+e.heatMe);
  if(t!==from){if(e.heatT)q.heat=Math.max(0,(q.heat||0)-e.heatT);if(e.win)q.win=true}
- if(w==='letter'){const n=1+(e.extra||0);let kept=0,set=0;for(let k=0;k<n;k++){const d=take();if(!d)break;if(d.k==='num'&&me.cards.some(x=>x.v===d.v)&&!me.charm){S.disc.push(d);set++;me.adj+=e.consol||0}else{gain(from,d);kept++}if(me.st!=='in')break}
+ if(w==='letter'){me.adj+=2;const n=2+(e.extra||0);let kept=0,set=0;for(let k=0;k<n;k++){const d=take();if(!d)break;if(d.k==='num'&&me.cards.some(x=>x.v===d.v)&&!me.charm){S.disc.push(d);set++;me.adj+=(e.consol||0)+2}else{gain(from,d);kept++}if(me.st!=='in')break}
   txt=`${f} slits the deck open: ${kept} kept${set?`, ${set} set aside`:''}.`}
- else if(w==='switch'){const n=1+(e.extra||0);for(let k=0;k<n;k++){const nums=q.cards.filter(x=>x.k==='num');if(!nums.length)break;const hi=nums.reduce((a,b)=>b.v>a.v?b:a);q.cards.splice(q.cards.indexOf(hi),1);
+ else if(w==='switch'){me.adj+=3;const n=1+(e.extra||0);for(let k=0;k<n;k++){const nums=q.cards.filter(x=>x.k==='num');if(!nums.length)break;const hi=nums.reduce((a,b)=>b.v>a.v?b:a);q.cards.splice(q.cards.indexOf(hi),1);
    if(e.steal&&me.st==='in'&&!me.cards.some(x=>x.v===hi.v))gain(from,hi);else S.disc.push(hi)}
   q.heat=Math.max(0,(q.heat||0)-1);txt=`${f} cuts ${pn}’s highest card${e.steal?' and pockets it':''}.`}
- else if(w==='revolver'){const n=1+(e.extra||0);q.win=true;for(let k=0;k<n&&(q.st==='in'||q.st==='stood');k++)doDraw(t);txt=`${f} calls the shot: ${pn} draws ${n>1?'two':'a card'}${q.st==='bust'?' and busts':''}.`}
- else if(w==='knuckles'){const v=Math.min(5+(e.take||0),score(q));q.adj-=v;me.adj+=v;if(e.steal&&q.act){const a=q.act;q.act=null;if(!me.act)me.act=a}txt=v?`${f} shakes down ${pn} for ${v}.`:`${f} shakes down ${pn}, who has nothing to give.`}
- else if(w==='ring'){q.heat=0;const v=Math.min(3+(e.take||0),score(q));q.adj-=v;txt=`${f} slips poison to ${pn}: their Heat is gone${v?` and ${v} points with it`:''}.`}
+ else if(w==='revolver'){me.adj+=3;const n=1+(e.extra||0);q.win=true;for(let k=0;k<n&&(q.st==='in'||q.st==='stood');k++)doDraw(t);txt=`${f} calls the shot: ${pn} draws ${n>1?'two':'a card'}${q.st==='bust'?' and busts':''}.`}
+ else if(w==='knuckles'){const v=Math.min(Math.max(5+(e.take||0),Math.round(score(q)/4)),score(q));q.adj-=v;me.adj+=v;if(e.steal&&q.act){const a=q.act;q.act=null;if(!me.act)me.act=a}txt=v?`${f} shakes down ${pn} for ${v}.`:`${f} shakes down ${pn}, who has nothing to give.`}
+ else if(w==='ring'){const hl=q.heat||0;q.heat=0;const v=Math.min(3+(e.take||0)+2*hl,score(q));q.adj-=v;txt=`${f} slips poison to ${pn}: their Heat is gone${v?` and ${v} points with it`:''}.`}
  else if(w==='cane'){if(me.charm)me.adj+=3;else me.charm=charmOf();if(e.extra)me.charm2=true;if(e.parry)me.parry=1;txt=`${f} draws the Cane Sword and stands guarded.`}
- else if(w==='tommy'){for(const j of actTargets(from)){if(guardArm(c,from,j))continue;P[j].win=true;if(e.heatT)P[j].heat=Math.max(0,(P[j].heat||0)-e.heatT);doDraw(j);if(P[j].st==='bust')me.adj+=e.bustpay||0}txt=`${f} sprays the table: everyone else draws.`}
+ else if(w==='tommy'){me.adj+=4;for(const j of actTargets(from)){if(guardArm(c,from,j))continue;P[j].win=true;if(e.heatT)P[j].heat=Math.max(0,(P[j].heat||0)-e.heatT);doDraw(j);if(P[j].st==='bust')me.adj+=e.bustpay||0}txt=`${f} sprays the table: everyone else draws.`}
  log(txt);snd('slam');fx({t:'arm',w,l,by:f,txt})}/*}E*/
 
 /* card faces */
@@ -1140,13 +1170,13 @@ const sigOf=id=>ARMK.find(w=>ARMS[w].who===id);
 // computers at a local table bring as many weapons as the person does
 const cpuArms=(n,bot)=>n?ARMK.slice().sort(()=>Math.random()-.5).slice(0,n).map(w=>({w,l:bot==='hard'?1:0,pk:rpk(bot==='hard'?1:0)})):[];
 function armsTray(fi,my){const p=S.players[fi];if(!p.arms||!p.arms.length)return '';
- return `<div class="armpop" role="dialog" aria-label="Your weapons"><p class="aph">Your weapons <small>One a round. Each works once a game.</small></p><div class="arow">${p.arms.map((a,k)=>{const W=ARMS[a.w],ok=my&&canArm(fi,k);
+ return `<div class="armpop" role="dialog" aria-label="Your weapons"><p class="aph">Your weapons <small>Two a round. Each reloads next round.</small></p><div class="arow">${p.arms.map((a,k)=>{const W=ARMS[a.w],ok=my&&canArm(fi,k);
   return `<div class="ac${a.u?' used':''}"><div class="card">${armFace(a.w,a.l)}</div><b>${W.n}</b><small>${esc(armLine(a.w,a.l,a.pk))}</small>${W.react?`<span class="tag">${a.u?'Spent':'Hidden, ready'}</span>`:a.u?'<span class="tag">Used</span>':`<button class="btn${ok?'':' ghost'}" data-a="arm" data-i="${k}" ${ok?'':'disabled'}>${ok?'Use':p.armR?'Next round':'Not now'}</button>`}</div>`}).join('')}</div></div>`}
 const armBtn=(fi,my)=>{const p=S.players[fi];if(!p.arms||!p.arms.length)return '';const left=p.arms.filter(a=>!a.u).length,rdy=my&&p.arms.some((a,k)=>canArm(fi,k));
  return `<button class="sm ic armb${rdy?' rdy':''}" data-a="armopen" aria-expanded="${ARMOPEN}" aria-label="Weapons, ${left} left"><svg viewBox="0 0 40 30" width="30" height="22"><path d="M6 12C3 18 2 23 4 26C7 28 11 27 12 24L13 15ZM5 6C5 3 8 2 11 2H30V9H11C8 9 5 8 5 6ZM12 9H22V13H12Z" fill="currentColor"/><rect x="28" y="2" width="8" height="5" rx="2" fill="currentColor"/></svg><i>${left}</i></button>`};
 let ARMOPEN=false,HANDSEL=null;
 function vHand(){const own=RW.hand||{};
- return `<div class="hand-v"><p class="note">Beat a character in the Casino to win their weapon. Bring up to three to a table: each works once a game, one a round. Win all eight to unlock Ranked. Weapons earn experience in Ranked games; spend Gilt to raise them a level and unlock a perk.</p>
+ return `<div class="hand-v"><p class="note">Beat a character in the Casino to win their weapon. Bring up to three to a table: two a round, and each reloads next round. Win all eight to unlock Ranked. Weapons earn experience in Ranked games; spend Gilt to raise them a level and unlock a perk.</p>
  <p class="note"><b>${(RW.load||[]).filter(w=>own[w]).length} of 3</b> chosen · ${GEM} ${RW.gilt} Gilt</p>
  <div class="hgrid">${ARMK.map(w=>{const h=own[w],c=CH[ARMS[w].who];if(!h)return `<button class="hc lock" data-a="handsel" data-w="${w}"><div class="card"><svg viewBox="0 0 100 140"><rect x="4" y="4" width="92" height="132" rx="9" fill="#1a1510" stroke="#5a4a30" stroke-width="2"/><text x="50" y="78" font-size="30" fill="#5a4a30" text-anchor="middle" font-family="Limelight,serif">?</text></svg></div><b>Locked</b><small>Beat ${esc(c.name)}</small></button>`;
   const on=(RW.load||[]).includes(w),up=h.l<3&&h.xp>=ANEED[h.l+1];
@@ -1191,7 +1221,7 @@ function botArm(i,go){const P=S.players,p=P[i],lv=lvl(p);if(!p.arms||!p.arms.len
   else if(a.w==='cane'){if(!p.charm&&bustOdds(p)>=.18&&score(p)>=12)v=score(p)*bustOdds(p)*1.4+(e.pts||0)}
   else if(a.w==='revolver'||a.w==='tommy'){const f=q=>bustOdds(q)>=.14?bustOdds(q)*(score(q)+q.total/8):0;if(a.w==='tommy'){v=ts.reduce((s,j)=>s+f(P[j])*wt(P[j]),0)+(e.pts||0)}else pick(q=>f(q)*(q.st==='stood'?1.6:1)+(e.pts||0)/2)}
   else if(a.w==='switch')pick(q=>{const hi=Math.max(0,...q.cards.filter(x=>x.k==='num').map(x=>x.v));return score(q)>=16?hi*.6*(e.extra?1.7:1)+(e.pts||0)/2:0})
-  else if(a.w==='knuckles')pick(q=>{const want=5+(e.take||0),m=Math.min(want,score(q));return m>=want?m*.9+(e.steal&&q.act?3:0):0})
+  else if(a.w==='knuckles')pick(q=>{const want=Math.max(5+(e.take||0),Math.round(score(q)/4)),m=Math.min(want,score(q));return m>=want?m*.9+(e.steal&&q.act?3:0):0})
   else if(a.w==='ring')pick(q=>{const h=q.heat||0,pts=Math.min(3+(e.take||0),score(q));return score(q)>=10?h*.1*score(q)/hm(q)+h*1.5+pts:0});
   if(lv==='easy')v*=Math.random()*1.4;
   if(v>bv){bv=v;best=[k,to]}});
@@ -1662,6 +1692,38 @@ const FLOORS=[
  {name:'The Grand Lobby',sub:'Marble, mirrors and wandering eyes',rule:'Wide Window: four cards lie in the Window.',rules:{win:4},enc:[{who:['opaline']},{who:['benny','opaline']},{who:['concierge'],boss:{name:'The Velvet Rope',rule:'Go over 40 in a round and you bust. An Empire Run is always safe.',chip:'Over 40 busts',rules:{cap:40}}}]},
  {name:'The Ballroom',sub:'Champagne, an orchestra and cameras',rule:'Grand Finale: a Empire Run is worth +24.',rules:{runb:24},enc:[{who:['sterling']},{who:['vera','sterling']},{who:['vera'],k:'intro2',boss:{name:'Spotlight on Evens',rule:'Odd numbers score nothing. They still count toward an Empire Run, and a pair still busts.',chip:'Odd cards score 0',rules:{even:1}}}]},
  {name:'The Penthouse',sub:'Where the Palace is decided',rule:'No Charms: the Charm is left out of the draft.',rules:{nocharm:true},enc:[{who:['count']},{who:['ivy','count']},{who:['proprietor','count'],boss:{name:'Closed Window',rule:'The Window stays shut. Every card is drawn blind.',chip:'Every card drawn blind',rules:{win:0}}}]}];
+/* weapon lessons: the table after you win a weapon teaches it */
+const LESSON={
+ '0-1':{w:'letter',only:1,k:'setaside',goal:'set aside a duplicate with the Letter Opener',txt:'Lou and Dizzy both push their luck. When the odds of a duplicate turn ugly, slit the deck open instead of drawing blind.'},
+ '0-2':{w:'switch',k:'cut9',goal:'cut a 9 or higher',txt:'Rex sits on big numbers. Cut his best card before he banks it.'},
+ '1-0':{w:'revolver',only:1,k:'rbust',goal:'shoot a rival who then busts',txt:'Opaline rides her luck. When she’s holding a fistful of cards, make her draw one more.'},
+ '1-2':{w:'knuckles',k:'rob',goal:'rob the player with the biggest round',txt:'The Concierge banks big, steady rounds. Shake down whoever is having the best round.'},
+ '2-2':{w:'derringer',k:'block',goal:'block an attack with the Derringer',txt:'Vera comes at you with a Revolver, a Switchblade and Brass Knuckles tonight. Your hidden Derringer stops the first one.'},
+ '3-1':{w:'cane',k:'parry',goal:'survive a duplicate with the Cane Sword’s Charm',txt:'No Charms in the Penthouse draft. Draw the Cane Sword before a big push, not after.'},
+ '3-2':{w:'ring',k:'ring2',goal:'poison a rival who has 2 or more Heat',txt:'The Proprietor builds Heat round after round. Burn it off with the Poison Ring.'}};
+const TIPS={
+ letter:'When the odds turn ugly, sugar, slit one open instead of drawing blind. A duplicate just gets set aside.',
+ switch:'Don’t cut early, friend. Wait till somebody’s sitting on a big number, then take it off ’em.',
+ revolver:'The Revolver makes ’em draw when they’re already sweating. Wait till they’re holding a fistful of cards.',
+ knuckles:'Shake down whoever’s having the best round, sir or madam. Bigger round, bigger take.',
+ derringer:'Keep it hidden, darling. The first person who comes for you gets a nasty surprise.',
+ cane:'A Charm saves you from one duplicate. Draw the blade before you push your luck, not after.',
+ ring:'…Heat is pride. Take it from them.',
+ tommy:'When everyone is holding too many cards, pull the trigger. Then watch.'};
+// rival adjustments that smooth the climb (from the campaign simulator)
+const TOV={'2-0':{sterling:{arms:['switch']}},'2-1':{sterling:{arms:['switch']}},'2-2':{vera:{arms:['revolver','switch','knuckles'],l:2,bot:'normal'}},
+ '3-1':{ivy:{l:1},count:{l:1,bot:'normal'}},'3-2':{proprietor:{l:2},count:{l:1,bot:'normal'}}};
+const SHORTN={lou:'Lou',dizzy:'Dizzy',rex:'Rex',benny:'Benny',vera:'Vera',ivy:'Ivy',count:'The Count',proprietor:'The Proprietor',opaline:'Opaline',concierge:'The Concierge',sterling:'Sterling'};
+const tov=(v,m,id)=>(TOV[v+'-'+m]||{})[id]||{};
+function rivArms(v,m,id){const o=tov(v,m,id),l=o.l!=null?o.l:[1,2,2,3][v],ws=o.arms||(sigOf(id)?[sigOf(id)]:[]);return ws.map(w=>({w,l,pk:[0,1,0].slice(0,l)}))}
+const armOf=w=>({w,l:RW.hand[w].l|0,pk:(RW.hand[w].pk||[]).slice(0,RW.hand[w].l|0)});
+// what you bring: only the new weapon at a lesson table; at an exam the lesson weapon is always in your three
+function lessonArms(v,m){const L=LESSON[v+'-'+m],A=myArms();if(!L||!RW.hand||!RW.hand[L.w])return A;if(L.only)return[armOf(L.w)];
+ if(A.some(a=>a.w===L.w))return A;return[...A.slice(0,2),armOf(L.w)]}
+function lessonPanel(v,m){const L=LESSON[v+'-'+m];if(!L||!RW.hand||!RW.hand[L.w])return '';const W=ARMS[L.w];
+ return `<p class="lesson"><span>${L.only?'Lesson table':'Lesson'} · ${W.n}</span>${L.only?`<b>Bring only the ${W.n} you won from ${esc(CH[W.who].name)}.</b>`:''}<b${L.only?' style="font-size:14px;color:inherit"':''}>${esc(L.txt)}</b>${!L.only&&!myArms().some(a=>a.w===L.w)?`Your ${W.n} comes to this table in place of your third weapon.`:''}<i>★ Lesson star: ${esc(L.goal)}</i></p>`}
+function tipHtml(w){const id=ARMS[w].who,c=CH[id];if(!c||!TIPS[w])return '';const nx=Object.entries(LESSON).find(([k,L])=>L.w===w);
+ return `<div class="ltip">${porEl(c.pt,'smile',56)}<div><blockquote>“${esc(TIPS[w])}”</blockquote><small>${esc(SHORTN[id]||c.name)}’s tip.${nx?(LESSON[nx[0]].only?` Next: a lesson table where you bring only the ${ARMS[w].n}.`:` You’ll get a reminder at your next table when the moment comes.`):''}</small></div></div>`}
 const TOUR=FLOORS.map(F=>({name:F.name,rule:F.rule,rules:F.rules,boss:F.enc[2].boss,m:F.enc.map(e=>e.who.map(id=>[CH[id].name,CH[id].icon,CH[id].lvl,id]))}));
 const TOURT=150;
 const tk=(v,m)=>v+'-'+m;
@@ -1676,16 +1738,16 @@ const say=t=>esc(String(t||'').replace(/\{you\}/g,RW.me?.name||'friend'));
 const rec=id=>RW.rec[id]||{w:0,l:0};
 function startTour(v,m,ok){if(!TOUR[v]||!TOUR[v].m[m]||!tOpen(v,m))return;const V=TOUR[v];
  if(!ok&&busy()&&!(LS.tour&&LS.tour.v===v&&LS.tour.m===m)&&!armed('t'+v+m))return;
- LS=S=makeGame([{name:myName(),icon:MYICON,pt:null,arms:myArms()},...V.m[m].map(([n,ic,b,id])=>({name:n,icon:ic,bot:b,pt:CH[id].pt,cid:id,arms:sigOf(id)?[{w:sigOf(id),l:[1,2,2,3][v],pk:[0,1,0].slice(0,[1,2,2,3][v])}]:[]}))],{target:TOURT,rules:m===2?{...V.rules,...V.boss.rules,boss:1}:V.rules,tour:{v,m}});startRound();VIEW='local';TALK=null}
+ LS=S=makeGame([{name:myName(),icon:MYICON,pt:null,arms:lessonArms(v,m)},...V.m[m].map(([n,ic,b,id])=>({name:n,icon:ic,bot:tov(v,m,id).bot||b,pt:CH[id].pt,cid:id,arms:rivArms(v,m,id)}))],{target:TOURT,rules:m===2?{...V.rules,...V.boss.rules,boss:1}:V.rules,tour:{v,m}});startRound();VIEW='local';TALK=null}
 function tourResult(me){const t=S.tour,P=S.players,i=me[0],p=P[i],mx=Math.max(...P.map(q=>q.total)),win=p.total===mx;
  const second=Math.max(0,...P.filter((q,j)=>j!==i).map(q=>q.total));
- const st=win?1+((p.runs||0)>0?1:0)+(p.total-second>=50?1:0):0,prev=tStars(t.v,t.m);let g=0;
+ const LS_=LESSON[t.v+'-'+t.m],lok=!!(LS_&&S.lk&&S.lk[LS_.k]);const st=win?1+((p.runs||0)>0?1:0)+(LS_?(lok?1:0):(p.total-second>=50?1:0)):0,prev=tStars(t.v,t.m);let g=0;
  if(st>prev){g=(prev?0:30)+10*(st-prev);RW.tour[tk(t.v,t.m)]=st;RW.gilt+=g}
  P.forEach(q=>{if(!q.cid)return;const r=rec(q.cid);win?r.w++:r.l++;RW.rec[q.cid]=r});
  const lead=FLOORS[t.v].enc[t.m].who[0],host=t.m===2&&win&&!prev;
  if(host&&t.v===3)RW.legend=true;
  const won=[];if(win)P.forEach(q=>{const w=q.cid&&sigOf(q.cid);if(w&&!RW.hand[w]){RW.hand[w]={xp:0,l:0};won.push(w);if((RW.load||[]).filter(x=>RW.hand[x]).length<3)RW.load=[...(RW.load||[]).filter(x=>RW.hand[x]),w]}});
- S.tourRes={st,prev,g,run:(p.runs||0)>0,margin:p.total-second,win,lead,host,won}}
+ S.tourRes={st,prev,g,run:(p.runs||0)>0,margin:p.total-second,win,lead,host,won,lk:LS_?{goal:LS_.goal,ok:lok}:null}}
 /* talking: a short exchange before each table */
 let TALK=null,FSEL=null,CREATE=null;
 function talkTo(v,m){if(!tOpen(v,m))return;const e=FLOORS[v].enc[m],id=e.who[0],c=CH[id],r=rec(id);
@@ -1703,7 +1765,7 @@ function vTalk(){if(!TALK)return '';const c=CH[TALK.id],last=TALK.i>=TALK.lines.
  return `<div class="scrim"><div class="dlg talk"><div class="tk">${porEl(c.pt,ex,132)}<div><h2>${esc(c.name)}</h2><p class="ttl">${esc(c.title)}</p></div></div>
  <blockquote>“${say(text)}”</blockquote>
  ${enc&&TALK.reply!=null?`<p class="note">${enc.who.length>1?'At the table: '+enc.who.map(x=>esc(CH[x].name)).join(' and ')+'. ':''}${esc(FLOORS[TALK.v].rule)} First to ${TOURT}.</p>${enc.boss?`<p class="bossnote"><span>Boss challenge</span><b>${esc(enc.boss.name)}</b>${esc(enc.boss.rule)}</p>`:''}`:''}
- <div class="opts">${btns}</div></div></div>`}
+ ${enc&&TALK.reply!=null?lessonPanel(TALK.v,TALK.m):''}<div class="opts">${btns}</div></div></div>`}
 const doorScene=()=>({scene:'door',id:'ambrose',i:0,lines:['Evening. Invitation? …Ah. The Proprietor’s own seal. I haven’t seen one of these in years.','Welcome to the Empire Palace. Four floors of cards, and every table has a story.','Start in the Cellar, behind the bookcase. Beat the host of each floor and the elevator will take you higher.','Reach the Penthouse and you’ll meet the one who sent for you. Good luck, {you}.'],end:'Head down to the Cellar'});
 function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduce((a,V,v)=>a+V.m.reduce((b,x,m)=>b+tStars(v,m),0),0);
  const me=RW.me;
@@ -1714,7 +1776,7 @@ function vCasino(){const cf=curFloor(),sel=FSEL??cf,F=FLOORS[sel],all=TOUR.reduc
  ${F.enc.map((e,m)=>{const ok=tOpen(sel,m),c=CH[e.who[0]],r=rec(e.who[0]),met=r.w+r.l>0;
   return `<button class="enc${ok?'':' lock'}" data-a="talk" data-v="${sel}" data-m="${m}" ${ok?'':'disabled'}>${porEl(c.pt,ok?'neutral':'neutral',60,true)}<span class="ei"><b>${ok?esc(c.name):'???'}</b><small>${ok?esc(c.title)+(e.who.length>1?' · with '+esc(CH[e.who[1]].name):''):'Win the table before this one'}</small>${ok&&met?`<small>Your record: ${r.w}–${r.l}</small>`:''}</span><span class="er">${m===2?`<span class="pill run">Host</span>${ok?`<small class="bch">${esc(e.boss.name)}</small>`:''}`:''}${starStr(tStars(sel,m))}<small>${LV[c.lvl]}</small></span></button>`}).join('')}</section>
  ${Object.keys(RW.rec).length?`<section class="floor"><h3>People you’ve met</h3><div class="met">${Object.keys(RW.rec).filter(id=>CH[id]).map(id=>{const r=rec(id);return `<div>${porEl(CH[id].pt,r.w>r.l?'wince':r.w<r.l?'smug':'neutral',44,true)}<span>${esc(CH[id].name)}<small>${r.w}–${r.l}</small></span></div>`}).join('')}</div></section>`:''}
- <p class="note">Each table is first to ${TOURT}. Stars: one for winning, one for winning with a Empire Run, one for winning by 50 or more.</p>`}
+ <p class="note">Each table is first to ${TOURT}. Stars: one for winning, one for winning with a Empire Run, one for winning by 50 or more. At a lesson table, the third star is the lesson instead.</p>`}
 function tower(cf,sel){const Y=[[78,150,128],[150,232,180],[232,322,232],[336,416,232]].reverse();// cellar, lobby, ballroom, penthouse from the bottom up
  const fl=FLOORS.map((F,v)=>{const[y0,y1,w]=Y[v],x0=150-w/2,open=floorOpen(v),cur=v===cf,s=F.enc.reduce((a,e,m)=>a+tStars(v,m),0),win=Math.floor((w-24)/16);
   return `<g class="fl${open?'':' lock'}${v===sel?' sel':''}" data-a="floor" data-f="${v}" role="button" tabindex="0" aria-label="${esc(F.name)}${open?`, ${s} of 9 stars`:', locked'}">
@@ -1960,7 +2022,7 @@ setInterval(()=>{if(TUT)tutDraw()},250);addEventListener('resize',()=>{if(TUT)tu
 const vTutAsk=()=>TUTASK?`<div class="scrim"><div class="dlg talk"><div class="tk">${porEl(CH.ambrose.pt,'smile',110)}<div><h2>Ambrose</h2><p class="ttl">The doorman</p></div></div><blockquote>First night at the Empire Palace? Sit with me for one game. I’ll show you how the cards work before the tables take your money.</blockquote><div class="opts"><button class="btn" data-a="tutgo">Show me a game</button><button class="btn ghost" data-a="tutno">I know how to play</button></div><p class="note" style="text-align:center">About three minutes. Replay it any time from How to play.</p></div></div>`:'';
 const vRoad=()=>ROAD?`<div class="road"><h2>The road ahead</h2><p class="lead">You know the cards. Here’s how the Palace works.</p>
  <div class="stop now"><div class="n">1</div><div><h3>The Casino</h3><p>Climb four floors and play the twelve characters who live there. Beat one and they hand you their weapon. Beat the Proprietor at the top to become a Legend.</p><span class="tag">Start here · single player</span></div></div>
- <div class="stop"><div class="n">2</div><div><h3>Your Hand</h3><p>Bring up to three weapons to any table. Each works once a game. A Revolver forces a draw, a Derringer blocks an attack, a Tommy Gun hits everyone.</p><span class="tag lk">Opens with your first weapon</span></div></div>
+ <div class="stop"><div class="n">2</div><div><h3>Your Hand</h3><p>Bring up to three weapons to any table. Two a round, and each reloads next round. A Revolver forces a draw, a Derringer blocks an attack, a Tommy Gun hits everyone.</p><span class="tag lk">Opens with your first weapon</span></div></div>
  <div class="stop"><div class="n">3</div><div><h3>Ranked</h3><p>Win all eight weapons and take them online against live players. Weapons earn experience only here: spend Gilt to raise them a level and choose a perk. Climb from the Lobby to the Penthouse.</p><span class="tag lk">Opens with all eight weapons</span></div></div>
  <div class="stop"><div class="n">★</div><div><h3>Every day</h3><p>Claim your stipend, finish three quests, and play the Daily Deal: the same shuffle as everyone else, one try.</p></div></div>
  <div class="opts"><button class="btn" data-a="tab-tour">Head down to the Cellar</button><button class="btn ghost" data-a="roadx">Back to the lobby</button></div></div>`:'';
@@ -2104,7 +2166,7 @@ function vPlay(){const fi=focusIdx(),p=S.players[fi],cp=S.players[S.cur],sc=scor
  ${others.length?`<section class="tbl" aria-label="The table">${others.map(i=>{const q=S.players[i],now=play&&i===S.cur;
   return `<div class="row ${q.st}${now?' now':''}${q.pt&&q.pt.img?' hp':''}" data-p="${i}" title="${q.bot?LV[lvl(q)]+' computer':'Player'}">${q.pt&&q.pt.img?`<span class="rpor">${porEl(q.pt,exprOf(q),84,false,q,1.7)}</span><span class="nm">${esc(dn(q))}</span>`:`<span class="nm">${nameI(q,22)}</span>`}<span class="pill ${now?'you':q.st}${now&&q.bot?' think':''}">${now?(q.bot?'Thinking':'Turn'):SHORT[q.st]}</span><span class="pips">${pips(q)}</span><span class="mini">${spread(q)}</span><span class="pts"><b>${score(q)}</b><small>${DUEL()?'':q.total}${q.heat?(DUEL()?'':' · ')+'×'+hm(q).toFixed(1):''}</small></span>${DUEL()?duelRow(q):''}</div>`}).join('')}</section>`:''}
  <section class="stage${play&&p.st==='in'&&sc>=15?' hot':''}${my&&sc>=30?' pulse':''}" style="--pot:${Math.min(1,sc/50).toFixed(2)}" aria-live="polite">
-  <div class="turn">${p.pt?porEl(p.pt,exprOf(p),52,true,p):''}<h1>${p.pt?esc(dn(p)):nameI(p,30)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span></div>
+  <div class="turn">${p.pt?porEl(p.pt,exprOf(p),52,true,p):''}<h1>${p.pt?esc(dn(p)):nameI(p,30)}</h1><span${play&&cp.bot?' class="think"':''}>${tag}</span>${wLeft()}</div>
   ${bossBar(p,sc)}<div class="stats"><div class="big"><b>${sc}</b>${BR().cap&&S.tour?`<small class="capof">/${BR().cap}</small>`:''}this round</div>${DUEL()?duelMe(p):`<div class="sp">Total ${p.total}</div>`}<div class="sp"><span class="lbl2">Run</span>${distinct(p)}/${RUN}</div><div class="sp" title="Heat grows each round you bank and resets when you bust">${heatPips(p)}×${hm(p).toFixed(1)}</div>${p.charm?'<div class="sp">✦ Charm</div>':''}</div>
   <div class="hand${p.st==='bust'?' busted':p.st==='stood'?' banked':''}">${spread(p,false)||`<p class="empty">${my?'No cards yet. Draw, or take from the Window.':'No cards yet.'}</p>`}${p.st==='stood'&&p.cards.length?`<div class="stamp"><small>Banked</small><b>${sc}</b></div>`:p.st==='bust'?'<div class="stamp bust"><b>Bust</b></div>':''}</div>
   <div class="picks"><div class="window${p.win?' used':''}${wn()?'':' shut'}"><div class="wlab"><b>Window</b><small>${!wn()?'Shut by the house tonight':p.win?'Used this round':'Take one, once a round'}</small></div><div class="wcards">${S.win.map((c,k)=>{const dup=c.k==='num'&&p.cards.some(x=>x.v===c.v),ok=canW&&!dup;
@@ -2150,8 +2212,8 @@ function vModal(){const net=VIEW==='net',host=net&&ON.data?.host===ME;
    return `<div class="scrim"><div class="dlg">${legend?'<p class="legend big">Legend of the Palace</p>':''}<h2>${r.st?'You win the table':'The house wins'}</h2><p>${esc(F.name)}, table ${S.tour.m+1} of 3.</p>
    <div class="tk sm2">${porEl(c.pt,ex,76)}<div><b>${esc(c.name)}</b><blockquote>“${say(line)}”</blockquote></div></div>
    <div class="bigstars">${[0,1,2].map(k=>`<span style="animation-delay:${.2+k*.25}s;${k<r.st?'':'opacity:.25'}">★</span>`).join('')}</div>
-   ${(r.won||[]).map(w=>`<div class="wonarm"><div class="card">${armFace(w,0)}</div><div><b>You won ${esc(CH[ARMS[w].who].name)}’s ${ARMS[w].n}!</b><small>${esc(armLine(w,0))} It’s in Your Hand${(RW.load||[]).includes(w)?' and comes to your next table':''}.</small></div></div>`).join('')}
-   <p class="note">${r.st?`Win ✓ · Empire Run ${r.run?'✓':'✗'} · Won by 50 or more ${r.margin>=50?'✓':`✗ (by ${r.margin})`}`:'Win to earn stars and open the next table.'}${r.g?` · +${r.g} Gilt`:''}${r.host&&nx?` · The elevator to ${esc(FLOORS[nx[0]].name)} is open.`:''}</p>
+   ${(r.won||[]).map(w=>`<div class="wonarm"><div class="card">${armFace(w,0)}</div><div><b>You won ${esc(CH[ARMS[w].who].name)}’s ${ARMS[w].n}!</b><small>${esc(armLine(w,0))} It’s in Your Hand${(RW.load||[]).includes(w)?' and comes to your next table':''}.</small></div></div>`).join('')}${(r.won||[]).map(tipHtml).join('')}
+   <p class="note">${r.st?`Win ✓ · Empire Run ${r.run?'✓':'✗'} · ${r.lk?`<span class="lstar">Lesson: ${esc(r.lk.goal)} ${r.lk.ok?'✓':'✗'}</span>`:`Won by 50 or more ${r.margin>=50?'✓':`✗ (by ${r.margin})`}`}`:'Win to earn stars and open the next table.'}${r.g?` · +${r.g} Gilt`:''}${r.host&&nx?` · The elevator to ${esc(FLOORS[nx[0]].name)} is open.`:''}</p>
    ${xpGain()}${tally()}<div class="opts">${nx&&tOpen(...nx)?`<button class="btn" data-a="tournext">Meet ${esc(CH[FLOORS[nx[0]].enc[nx[1]].who[0]].name)}</button>`:''}<button class="btn${nx&&tOpen(...nx)?' ghost':''}" data-a="again">Replay this table</button><button class="btn ghost" data-a="tourmenu">Back to the Palace</button></div></div></div>`}
   return `<div class="scrim"><div class="dlg"><h2>${w.join(' &amp; ')} ${w.length>1?'share the win':'wins'}</h2><p>Final score ${mx} after ${S.round} rounds.</p>${xpGain()}${tally()}${net&&ON.data?.ranked?rkRes():''}<div class="opts">${net&&ON.data?.ranked?'<button class="btn" data-a="rq">Play ranked again</button>':''}${net?`${meIn()&&!ON.data?.ranked?'<button class="btn" data-a="again">Rematch</button>':''}<button class="btn ghost" data-a="games">All games</button>`:'<button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="setup">Change players</button>'}</div></div></div>`}
  return ''}
@@ -2322,9 +2384,12 @@ function showdown(){const P=S.players,r=S.res||[0,0],d=S.dmg||[0,0],ko=P.findInd
  if(ko>=0){at(2500,()=>{const k=document.createElement('div');k.className='sdko';k.textContent='Knockout';el.appendChild(k);k.animate([{transform:'translate(-50%,-50%) scale(3)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.5,0,.9,.6)'});setTimeout(()=>{bigShake(18,el.querySelector('.sdbox'));sfx('slam')},380)});at(4300,end)}
  else at(3300,end)}
 // your weapons sit fanned out above the buttons, so they are always in view
+// how many weapons you can still use this round, shown beside 'your turn'
+function wLeft(){const fi=focusIdx(),p=S.players[fi];if(!SHELL()||!p||!p.arms||!p.arms.length||S.phase!=='play'||S.cur!==fi||!mine(fi)||p.bot||p.st!=='in')return '';const n=Math.max(0,ARMN-(p.armN||0));
+ return `<span class="wleft${n?'':' none'}" title="Weapons you can still use this round"><b>${'◆'.repeat(n)}${'◇'.repeat(ARMN-n)}</b> ${n===1?'1 weapon':n+' weapons'} left</span>`}
 function fanHTML(){const fi=focusIdx(),p=S.players[fi];if(!p||!p.arms||!p.arms.length)return '';const my=S.phase==='play'&&fi===S.cur&&mine(S.cur)&&!p.bot&&p.st==='in'&&!S.pend,n=p.arms.length;
  return `<div class="fan" role="group" aria-label="Your weapons. Drag one onto your rival; tap for details.">${p.arms.map((a,k)=>{const ok=my&&!a.u&&canArm(fi,k)&&!DEALT(),m=k-(n-1)/2;
-  return `<div class="fc${ok?' rdy':''}${a.u?' used':''}" data-k="${k}" title="${esc(ARMS[a.w].n)}" style="--r:${(m*10).toFixed(1)}deg;--y:${(Math.abs(m)*m*0+Math.abs(m)*9).toFixed(1)}px;--d:${k*.25}s"><div class="card">${armFace(a.w,a.l)}</div></div>`}).join('')}</div>`}
+  return `<div class="fc${ok?' rdy':''}${a.u?' used':''}" data-k="${k}" title="${esc(ARMS[a.w].n)}" style="--r:${(m*10).toFixed(1)}deg;--y:${(Math.abs(m)*m*0+Math.abs(m)*9).toFixed(1)}px;--d:${k*.25}s"><div class="card">${armFace(a.w,a.l)}</div>${a.u?`<i class="back">${armBack(a)>1?`Back in ${armBack(a)}`:'Back next round'}</i>`:''}</div>`}).join('')}</div>`}
 const _rd=render;render=function(){_rd();if(S&&DUEL()&&VIEW==='local'&&(S.phase==='end'||S.phase==='over')&&S.sdR!==S.round&&S.res){S.sdR=S.round;setTimeout(showdown,250)}};
 
 // the shell console is used in every game except the scripted tutorial
@@ -2496,6 +2561,47 @@ function start(d){applyFelt();const o=(d&&d.v===2?d:migrate(d&&d.players?d:null)
  L=o.L||freshL();L.icons=L.names.map((n,i)=>(L.icons||[])[i]||defIcon(i));L.bots=(L.bots||[]).map(b=>b===true?'normal':b||false);LS=upgrade(o.S||null);if(LS){LS.menu=false;LS.players.forEach(p=>{if(p.bot===true)p.bot='normal'})}
  VIEW=o.VIEW==='local'&&LS?'local':'home';S=VIEW==='local'?LS:null;if(S&&S.phase==='play'&&S.tasks&&S.tasks.length&&!S.pend)run(false);render();BOOT=false;cloudIn()}
 window.claude?.hot?.snapshot?.(()=>snap());
+
+/* weapon lessons: watch for the lesson goal, and coach once when the moment comes */
+{const human=i=>S&&S.players[i]&&!S.players[i].cid;const lk=k=>{S.lk=S.lk||{};S.lk[k]=1};
+ const _aa=applyArm;applyArm=function(c,from,t){const P=S.players,w=c.v;let pre=null;
+  if(S.tour&&human(from)&&t!=null&&P[t]){const q=P[t];pre={hi:Math.max(0,...q.cards.filter(x=>x.k==='num').map(x=>x.v)),heat:q.heat||0,sc:score(q),top:Math.max(...P.filter((x,j)=>j!==from&&x.st==='in').map(score),0)}}
+  const d0=S.disc.length;_aa(c,from,t);
+  if(!pre)return;const q=P[t];
+  if(w==='letter'&&S.disc.length>d0)lk('setaside');
+  if(w==='switch'&&pre.hi>=9&&from!==t)lk('cut9');
+  if(w==='revolver'&&q.st==='bust')lk('rbust');
+  if(w==='knuckles'&&pre.sc>0&&pre.sc>=pre.top)lk('rob');
+  if(w==='ring'&&pre.heat>=2)lk('ring2');
+  if(w==='cane')S.lkCane=S.round};
+ const _ga=guardArm;guardArm=function(c,from,t){const r=_ga(c,from,t);if(r&&S.tour&&human(t)&&S.players[t].arms&&S.players[t].arms.some(a=>a.w==='derringer'))lk('block');return r};
+ const _gn=gain;gain=function(i,c,src){const p=S&&S.players[i],had=!!(p&&p.charm);const r=_gn.apply(this,arguments);if(S&&S.tour&&had&&human(i)&&S.lkCane===S.round&&c&&c.k==='num'&&p.st==='in'&&(!p.charm||p.charm2===false))lk('parry');return r};
+}
+function coachMsg(i,L){const P=S.players,me=P[i],k=me.arms.findIndex(a=>a.w===L.w);if(k<0)return null;
+ if(L.w==='derringer')return me.arms[k].u?null:`Your <b>Derringer</b> is hidden and ready. When Vera comes for you, it blocks her first shot.`;
+ if(!canArm(i,k))return null;const keep=me.arms;me.arms=[keep[k]];let pick=null;try{pick=botArm(i,true)}finally{me.arms=keep}if(!pick)return null;
+ const q=pick[1]!=null?P[pick[1]]:null,n=q?esc(q.name):'';
+ if(L.w==='letter')return `About a <b>${Math.round(bustOdds(me)*100)}% chance</b> your next card is a duplicate. Use the <b>Letter Opener</b> instead of drawing blind.`;
+ if(L.w==='switch'){const hi=Math.max(...q.cards.filter(x=>x.k==='num').map(x=>x.v));return `${n} is on <b>${score(q)} with a ${hi} showing</b>. Now’s the time: <b>cut it with the Switchblade</b>.`}
+ if(L.w==='revolver')return `${n} is holding <b>${q.cards.length} cards</b>. Make them draw another with the <b>Revolver</b>.`;
+ if(L.w==='knuckles')return `${n} has <b>${score(q)} this round</b>. Shake them down with the <b>Brass Knuckles</b>.`;
+ if(L.w==='cane')return `You’re on <b>${score(me)}</b> with about a <b>${Math.round(bustOdds(me)*100)}% chance</b> of a duplicate. Draw the <b>Cane Sword</b> before you push.`;
+ if(L.w==='ring')return `${n} has <b>${q.heat} Heat</b>. Burn it off with the <b>Poison Ring</b>.`;
+ return null}
+function coach(){document.querySelectorAll('.coach').forEach(x=>x.remove());document.querySelectorAll('.teach,.teachf').forEach(x=>x.classList.remove('teach','teachf'));
+ if(!S||!S.tour||VIEW!=='local'||S.phase!=='play'||S.pend||TALK)return;const L=LESSON[S.tour.v+'-'+S.tour.m];if(!L)return;
+ const i=S.players.findIndex(p=>!p.cid);if(i<0)return;const me=S.players[i],a=(me.arms||[]).find(x=>x.w===L.w);if(!a)return;
+ if(!S.coach&&!S.coached&&S.cur===i&&me.st==='in'&&(L.w==='derringer'||me.cards.length)){const t=coachMsg(i,L);if(t){S.coach={txt:t,r:S.round,n:me.cards.length+me.plays};S.coached=1}}
+ const C=S.coach;if(!C)return;
+ if(S.cur!==i||S.round!==C.r||me.st!=='in'||(L.w!=='derringer'&&a.u)||(L.w==='derringer'&&me.cards.length+me.plays>C.n+1)){S.coach=null;return}
+ const k=me.arms.indexOf(a),card=ARMOPEN?document.querySelectorAll('.armpop .ac')[k]:null,btn=document.querySelector(`.fan .fc[data-k="${k}"] .card`)||document.querySelector('.armb');
+ if(L.w!=='derringer'){if(card)card.classList.add('teach');else if(btn&&btn.closest('.fc'))btn.closest('.fc').classList.add('teachf');else if(btn)btn.classList.add('teach')}
+ const anchor=card||btn;if(!anchor)return;const r=anchor.getBoundingClientRect(),c=CH[ARMS[L.w].who];
+ const d=document.createElement('div');d.className='coach';d.innerHTML=`${porEl(c.pt,'smile',44)}<div><span class="who">${esc(SHORTN[ARMS[L.w].who]||c.name)}’s tip</span>${C.txt}<small>Tap to dismiss</small></div>`;
+ d.addEventListener('click',e=>{e.stopPropagation();S.coach=null;d.remove();document.querySelectorAll('.teach').forEach(x=>x.classList.remove('teach'))});
+ document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.style.top=Math.max(8,(card?r.top:r.top)-h-14)+'px';
+ const dr=d.getBoundingClientRect();d.style.setProperty('--ax',Math.max(16,Math.min(dr.width-24,r.left+r.width/2-dr.left-7))+'px')}
+{const _rc=render;render=function(){const x=_rc.apply(this,arguments);try{coach()}catch(e){}return x}}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>
