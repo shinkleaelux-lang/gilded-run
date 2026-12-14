@@ -2349,6 +2349,10 @@ const _ua=useArm;useArm=function(i,k,to){const P=S.players,a=P[i]&&P[i].arms&&P[
 // drag a weapon from the tray onto the rival
 let DRAG=null;
 function dragTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('.row[data-p]')}
+// a targeted weapon dropped anywhere on the table goes to the only rival it can hit, or asks which one
+function dragTs(d){const p=S&&S.players[S.cur],a=p&&p.arms&&p.arms[d.k];return a&&ARMS[a.w].tg?armTargets(S.cur,a.w,armEff(a.w,a.l,a.pk)):[]}
+function dragAim(d,x,y){const el=document.elementFromPoint(x,y),home=!el||!!el.closest('.fan,.armpop,.bar,.fx,.scrim'),r=el&&el.closest('.row[data-p]'),ts=d.ts||(d.ts=dragTs(d));d.free=!home;
+ if(r&&ts.includes(+r.dataset.p))return r;return !home&&ts.length===1?document.querySelector(`.row[data-p="${ts[0]}"]`):null}
 app.addEventListener('pointerdown',e=>{if(!SHELL()||DEALT())return;const fc=e.target.closest('.fan .fc');
  if(fc){const k=+fc.dataset.k,a=S.players[focusIdx()].arms[k],cd=fc.querySelector('.card'),r=cd.getBoundingClientRect();e.preventDefault();DRAG={k,w:a.w,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,src:cd,fan:fc,ok:fc.classList.contains('rdy'),ghost:null,on:false,tgt:null,pid:e.pointerId};const D=DRAG;D.pt=setTimeout(()=>{if(DRAG===D&&!D.on){fc.classList.add('peek');D.peek=1}},260);return}
  const cd=e.target.closest('.armpop .ac .card');if(!cd)return;const ac=cd.closest('.ac'),btn=ac.querySelector('[data-a=arm]:not([disabled])');if(!btn)return;
@@ -2357,17 +2361,19 @@ app.addEventListener('pointerdown',e=>{if(!SHELL()||DEALT())return;const fc=e.ta
 document.addEventListener('pointermove',e=>{if(!DRAG||e.pointerId!==DRAG.pid)return;
  if(!DRAG.on){if(!DRAG.ok||Math.hypot(e.clientX-DRAG.x0,e.clientY-DRAG.y0)<6)return;DRAG.on=true;clearTimeout(DRAG.pt);if(DRAG.fan){DRAG.fan.classList.remove('peek');DRAG.fan.classList.add('lift')}const g=DRAG.src.cloneNode(true);g.className='dghost card';g.style.width=DRAG.src.offsetWidth+'px';document.body.appendChild(g);DRAG.ghost=g;document.body.classList.add('dragging');sfx('swish')}
  DRAG.ghost.style.transform=`translate(${e.clientX-DRAG.dx}px,${e.clientY-DRAG.dy}px) rotate(${Math.max(-14,Math.min(14,(e.clientX-DRAG.x0)/14))}deg) scale(1.08)`;
- const t=ARMS[DRAG.w].tg?dragTarget(e.clientX,e.clientY):null;if(t!==DRAG.tgt){DRAG.tgt?.classList.remove('droptgt');t?.classList.add('droptgt');DRAG.tgt=t}});
+ const t=ARMS[DRAG.w].tg?dragAim(DRAG,e.clientX,e.clientY):null;if(t!==DRAG.tgt){DRAG.tgt?.classList.remove('droptgt');t?.classList.add('droptgt');DRAG.tgt=t}});
 function dragEnd(e){if(!DRAG||e.pointerId!==DRAG.pid)return;const d=DRAG;DRAG=null;document.body.classList.remove('dragging');d.tgt?.classList.remove('droptgt');clearTimeout(d.pt);d.fan?.classList.remove('peek');if(!d.on){if(d.fan&&!d.peek){ARMOPEN=!ARMOPEN;render()}return}
- const g=d.ghost,self=!ARMS[d.w].tg,ok=d.tgt||(self&&!e.target.closest?.('.row[data-p]'));
+ const g=d.ghost,self=!ARMS[d.w].tg;if(!self)dragAim(d,e.clientX,e.clientY);const ok=d.tgt||(self?!e.target.closest?.('.row[data-p]'):d.free&&d.ts.length>0);
  if(!ok){const r=d.src.getBoundingClientRect();g.animate([{transform:g.style.transform},{transform:`translate(${r.left}px,${r.top}px) scale(1)`}],{duration:220,easing:'ease-out'}).onfinish=()=>{g.remove();d.fan?.classList.remove('lift')};return}
  const tr=(d.tgt||document.querySelector('.hand')||document.body).getBoundingClientRect(),to=d.tgt?+d.tgt.dataset.p:null,gw=g.offsetWidth;
  g.animate([{transform:g.style.transform,opacity:1},{transform:`translate(${tr.left+tr.width/2-gw/2}px,${tr.top+tr.height/2-gw*.7}px) rotate(-8deg) scale(1.3)`,opacity:1,offset:.7},{transform:`translate(${tr.left+tr.width/2-gw/2}px,${tr.top+tr.height/2-gw*.7}px) rotate(0deg) scale(.6)`,opacity:0}],{duration:240,easing:'cubic-bezier(.5,0,.9,.6)'}).onfinish=()=>g.remove();
  setTimeout(()=>{if(!S||S.phase!=='play'||S.pend||!mine(S.cur)||S.players[S.cur].bot||(HOLD&&HOLD===S))return;const me=S.cur,pre=S.players.map(q=>score(q)),st=S.players.map(q=>q.st);ARMOPEN=false;LASTFX=[];LASTSND=[];
   if(!useArm(me,d.k,to))return;if(VIEW==='net'){S.drv=ME;push()}else botEmo(st);render();
   if(to!=null)setTimeout(()=>{const row=document.querySelector(`.row[data-p="${to}"]`),dl=score(S.players[to])-pre[to];hitAt(row,effTxt(d.w,dl))},60);
-  else setTimeout(()=>{const h=document.querySelector('.hand');if(h){flash(h,'240,200,120');shock(h.getBoundingClientRect(),false);dmgPop(h.getBoundingClientRect(),'Guarded','good')}},60)},170)}
-document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
+  else if(self)setTimeout(()=>{const h=document.querySelector('.hand');if(h){flash(h,'240,200,120');shock(h.getBoundingClientRect(),false);dmgPop(h.getBoundingClientRect(),'Guarded','good')}},60)},170)}
+document.addEventListener('pointerup',dragEnd);
+// tapping anywhere outside the open weapon tray closes it (that tap does nothing else)
+document.addEventListener('click',e=>{if(!ARMOPEN||!document.querySelector('.armpop'))return;if(e.target.closest&&e.target.closest('.armpop,.fan,.armb'))return;e.stopPropagation();e.preventDefault();ARMOPEN=false;render()},true);document.addEventListener('pointercancel',dragEnd);
 // the showdown: both hands face off, the winner hits the loser for the difference
 function countUp(el,to,ms){const t0=performance.now();let last=-1;const f=now=>{const k=Math.min(1,(now-t0)/ms),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v;if(v!==last&&v%3===0&&k<1)sfx('tick');last=v;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function showdown(){const P=S.players,r=S.res||[0,0],d=S.dmg||[0,0],ko=P.findIndex(q=>q.total<=0);
