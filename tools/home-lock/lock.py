@@ -5,10 +5,10 @@ def rep(a,b):
     assert s.count(a)==1,('count',s.count(a),a[:60]);s=s.replace(a,b)
 # CSS: closed signs are dark, unlit and carry a CLOSED card
 rep(".sign.s-casino{grid-area:c;width:94%}",
-".sign.off{cursor:default;position:relative;filter:drop-shadow(0 8px 14px #000c) grayscale(.9) brightness(.38) contrast(1.1)}\n"
-".sign.off:active{filter:drop-shadow(0 8px 14px #000c) grayscale(.9) brightness(.38) contrast(1.1)}\n"
+".sign.off{cursor:default;position:relative}.sign.off:active{filter:drop-shadow(0 8px 14px #000c)}\n"
+".sign.off svg{filter:grayscale(.9) brightness(.38) contrast(1.1)}\n"
 ".sign.off .nl{animation:none!important}\n"
-".sign.off::after{content:'CLOSED';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font:700 13px/1 'Josefin Sans',sans-serif;letter-spacing:3px;color:#2a1a0c;background:#d8c49a;border:2px solid #6a5130;border-radius:3px;padding:6px 10px 4px;box-shadow:0 3px 8px #000a;filter:brightness(2.4) grayscale(0)}\n"
+".sign.off::after{content:'CLOSED';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font:700 13px/1 'Josefin Sans',sans-serif;letter-spacing:3px;color:#3a2410;background:#f3e6c4;border:2px solid #b08a4a;border-radius:3px;padding:6px 10px 4px;box-shadow:0 3px 8px #000a}\n"
 ".sign.s-casino{grid-area:c;width:94%}")
 # who has opened the Palace: Legend of the Palace and every weapon won
 rep("function neonWall(d,ddLive,stars){",
